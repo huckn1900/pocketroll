@@ -366,6 +366,44 @@ stated as facts about the film; skin stays warm (`skinBias 21`), apart from RETU
 and GOLD's dense neutral-warm. The name is the common noun inside the title. Tuning bumps
 `version`; no frame, still or grade from the film was copied.
 
+Twelfth stock: **CODE 500** — inspiration: The Matrix (1999, written and directed by the
+Wachowskis; cinematography Bill Pope ASC) — the *simulated* world. Verified specs (American
+Cinematographer production notes via Special Features 35mm; ShotOnWhat technical listing;
+Mental Floss): scenes inside the simulated world were given a deliberate **green cast** while
+the real world was made bluer and darker — an intentional colour separation, not a filter; on
+screen the film renders that world as falling green code; shot entirely in Sydney (118
+first-unit days on Fox stages and converted warehouses, 90-day second unit, four months of
+martial-arts training under Yuen Woo-ping); the lobby shootout was filmed at 300 fps lit by
+~1,000 ceiling PAR cans; bullet time used a rig of 120 still cameras plus two film cameras.
+The negative is documented as Kodak Vision **200T 5274, 500T 5279 and 800T 5289** on Super 35
+and VistaVision apertures (Pan-Arri 435, Panaflex Platinum/Panastar, Photo-Sonics; Panavision
+Primo spherical primes; digital intermediate; released 2.39:1). No source maps a speed to a
+scene, so the simulated 500 is stated as the **midpoint blend of the documented range — ours**,
+not a claim about any scene (`iso_sim`). The green split-tone, deep-but-open blacks and low
+saturation are our own reading of that documented green cast; grain/halation are inference from
+a mid-speed negative finished in a DI — never stated as facts about the film. Skin stays
+un-dyed (`skinBias 7`, green is not a cool cast in the r−b metric); visibly apart from GOLD's
+olive warmth and from NATSU/UMI's daylight greens on the same scene
+(`test/probe-skin.txt` 14 stocks, `scratch/matrix-compare.png`). The name is the common noun
+for what the film itself shows that world as — not the title, no claim to it. Tuning bumps
+`version`; no frame, still or grade from the film was copied.
+
+Thirteenth stock: **DESERT 800** — inspiration: the same picture's *other* world (The Matrix
+1999, same directors and same cinematographer Bill Pope ASC), which the film itself names
+"the desert of the real". A separate study with its own formula — the two worlds of one film
+never share a profile. Verified specs: the real world was made **bluer and darker** than the
+simulated one (American Cinematographer); the pod wall held six liquid-filled pods on a
+30-by-60-foot wall lit from inside with underwater lights. The documented negative range is
+the same three Kodak Vision speeds (ShotOnWhat); mapping a speed to the real-world scenes is
+**our inference, not documented** — dark blue interiors imply high-speed negative, so the
+simulated 800 sits at the **top of the documented range and is ours**, not a claim to any
+stock (`iso_sim`). The cool steel curve, crushed-but-open blacks, teal-shifted midtones and
+coarse grain are our own reading of that documented bluer-and-darker world — never stated as
+facts about the film. Skin stays un-dyed (`skinBias 2`, critical pass like ANIKI/CHUKLOK);
+apart from ANIKI (pale grey-blue night with sodium accents) and from CODE (green vs blue).
+The name is the common noun from the line inside the film — not the title, no claim to it.
+Tuning bumps `version`; no frame, still or grade from the film was copied.
+
 Future directions (not confirmed): Lost in Translation, Paris, Texas. Each would arrive as its
 own studied profile under the same contract.
 

@@ -2049,6 +2049,114 @@
     "band": "#d8c9a9",
     "label": "ASTEROID"
    }
+  },
+  {
+   "id": "code",
+   "brand": "PocketRoll",
+   "name": "Code 500",
+   "type": "cinema_original",
+   "collection": "cinema",
+   "version": 3,
+   "iso": 500,
+   "iso_sim": true,
+   "status": "original",
+   "story": "The simulated world as green light: olive-tinted interiors, deep blacks, gold-green highlights, colour washed almost out. An original colour simulation from the Cinema Collection, built from a visual study of The Matrix (1999, written and directed by the Wachowskis; cinematography Bill Pope ASC): scenes inside the simulated world were given a deliberate green cast, and the real world was made bluer and darker — stated in American Cinematographer production notes; on screen the film itself renders this world as falling green code. Shot entirely in Sydney — 118 first-unit days on Fox stages and converted warehouses plus a 90-day second unit, after four months of martial-arts training under Yuen Woo-ping (American Cinematographer, via Special Features 35mm); the lobby shootout runs about three minutes on screen and took ten days to shoot, filmed at 300 frames per second and lit from the ceiling by nearly 1,000 PAR cans (American Cinematographer); bullet time was shot with a rig of 120 still cameras plus two film cameras, the first test an exploding trash can (Mental Floss, via Special Features 35mm). The negative is documented as Kodak Vision 200T 5274, 500T 5279 and 800T 5289 on Super 35 and VistaVision apertures, Pan-Arri 435, Panavision Panaflex Platinum/Panastar and Photo-Sonics bodies with Panavision Primo spherical primes, finished as a digital intermediate and released at 2.39:1 (ShotOnWhat technical listing). Which speed covered which scene is not documented; the simulated 500 here is the midpoint blend of that documented range — ours, not a claim about any scene. The green split-tone, deep-but-open blacks, low saturation and gentle highlights below are our own reading of that documented green cast; grain and halation are inference from a mid-speed negative finished in a digital intermediate — stated nowhere as facts about the film. No frame, still or poster from the film was copied; every parameter here is our own colour science.",
+   "inspiration": "The Matrix (1999) — written and directed by the Wachowskis; cinematography Bill Pope ASC; the film gives scenes inside the simulated world a green cast on purpose (American Cinematographer) and shows that world on screen as falling green code. The name “Code” is the common noun for what the film itself shows — not the title, and no claim to it. Inspiration reference only — never our brand, never on our artwork; the film title appears nowhere commercially without prior legal review.",
+   "filter_params": {
+    "contrast": 1.14,
+    "black_lift": 0.015,
+    "white_point": 0.95,
+    "saturation": 0.58,
+    "grain_size": 1.05,
+    "grain_strength": 0.24,
+    "tint_highlights": "#c8b85e",
+    "tint_shadows": "#18331d",
+    "halation": 0.24,
+    "vignette": 0.12,
+    "fade": 0,
+    "wb": [
+     1,
+     1.12,
+     0.88
+    ],
+    "exposure": 0.04,
+    "highlights": 0.55,
+    "shadows": -0.25,
+    "rgb_matrix": [
+     0.82,
+     0.12,
+     0.06,
+     0.03,
+     0.92,
+     0.05,
+     0.02,
+     0.32,
+     0.66
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0,
+   "leak_strength": 0,
+   "tier": "pro",
+   "can": {
+    "body": "#3d5a44",
+    "band": "#d8c9a9",
+    "label": "CODE"
+   }
+  },
+  {
+   "id": "desert",
+   "brand": "PocketRoll",
+   "name": "Desert 800",
+   "type": "cinema_original",
+   "collection": "cinema",
+   "version": 3,
+   "iso": 800,
+   "iso_sim": true,
+   "status": "original",
+   "story": "The real world as blue-black: dark industrial interiors, underwater-lit pods, cool steel light, heavy grain. An original colour simulation from the Cinema Collection, built from a separate visual study of the same picture’s other world — The Matrix (1999, written and directed by the Wachowskis; cinematography Bill Pope ASC): the real world was made bluer and darker than the simulated one — stated in American Cinematographer production notes; the film itself names it “the desert of the real”. The pod wall in the real world held six liquid-filled pods on a 30-by-60-foot wall lit from inside with underwater lights (American Cinematographer); same Sydney shoot, same cinematographer as Code 500 — two worlds of one film, each built here from its own documented colour behaviour, never sharing a formula. The negative is documented as Kodak Vision 200T 5274, 500T 5279 and 800T 5289 (ShotOnWhat technical listing); no source maps a speed to a scene. Dark blue interiors imply high-speed negative, but that is our inference, not documented — so the simulated 800 sits at the top of the documented range and is ours, not a claim to any stock. The cool steel curve, the crushed-but-open blacks, the dry low saturation and the coarse grain are our own reading of that documented bluer-and-darker world — stated nowhere as facts about the film. No frame, still or poster from the film was copied; every parameter here is our own colour science.",
+   "inspiration": "The Matrix (1999) — written and directed by the Wachowskis; cinematography Bill Pope ASC; in the film the real world is named “the desert of the real” and is graded bluer and darker than the simulated world (American Cinematographer). The name “Desert” is the common noun from that line inside the film — not the title, and no claim to it. Inspiration reference only — never our brand, never on our artwork; the film title appears nowhere commercially without prior legal review.",
+   "filter_params": {
+    "contrast": 1.16,
+    "black_lift": 0.01,
+    "white_point": 0.9,
+    "saturation": 0.54,
+    "grain_size": 1.2,
+    "grain_strength": 0.34,
+    "tint_highlights": "#8f9aa6",
+    "tint_shadows": "#0b1a26",
+    "halation": 0.22,
+    "vignette": 0.15,
+    "fade": 0,
+    "wb": [
+     0.96,
+     1,
+     1.06
+    ],
+    "exposure": -0.04,
+    "highlights": 0.5,
+    "shadows": -0.34,
+    "rgb_matrix": [
+     0.95,
+     0.04,
+     0.01,
+     0.03,
+     0.78,
+     0.19,
+     0.02,
+     0.08,
+     0.9
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0,
+   "leak_strength": 0,
+   "tier": "pro",
+   "can": {
+    "body": "#2b4257",
+    "band": "#d8c9a9",
+    "label": "DESERT"
+   }
   }
  ]
 }
