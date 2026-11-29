@@ -1563,6 +1563,60 @@
     "band": "#d8c9a9",
     "label": "HUAYANG"
    }
+  },
+  {
+   "id": "legenda",
+   "brand": "PocketRoll",
+   "name": "Legenda 400",
+   "type": "cinema_original",
+   "collection": "cinema",
+   "version": 2,
+   "iso": 400,
+   "iso_sim": true,
+   "status": "original",
+   "story": "One golden hour that never ends, and a blue sea behind the windows. An original colour simulation from the Cinema Collection, built from a visual study of The Legend of 1900 (La leggenda del pianista sull’oceano, 1998, directed by Giuseppe Tornatore, cinematography by Lajos Koltai): interiors lit by practical lamps — gaslight and early incandescent bulbs — keep one consistent golden glow across the ship, while the evening outside turns melancholic blue; contrast is heavy yet the darkest engine-room scenes keep detail in the shadows instead of crushing them, highlights bloom gently around the lamps, skin stays warm and natural against mahogany and gold, and a slight desaturation across the whole frame keeps the palette elegant rather than neon. The negative stock is not documented for this film, so this speed is ours; grain and bloom follow our own reading of early-90s 35mm practice and are stated nowhere as facts about the film. No frame, still or poster from the film was copied; every parameter here is our own colour science.",
+   "inspiration": "The Legend of 1900 (La leggenda del pianista sull’oceano, 1998) — directed by Giuseppe Tornatore, cinematography by Lajos Koltai, who received the 1999 European Film Award for Best Cinematographer for this film and David di Donatello Best Cinematography; production design Francesco Frigeri, costumes Maurizio Millenotti. Inspiration reference only — never our brand, never on our artwork; the film title appears nowhere commercially without prior legal review.",
+   "filter_params": {
+    "contrast": 1.12,
+    "black_lift": 0.02,
+    "white_point": 0.93,
+    "saturation": 0.9,
+    "grain_size": 1.18,
+    "grain_strength": 0.28,
+    "tint_highlights": "#efb366",
+    "tint_shadows": "#1f2e3c",
+    "halation": 0.26,
+    "vignette": 0.14,
+    "fade": 0,
+    "wb": [
+     1.07,
+     1,
+     0.92
+    ],
+    "exposure": -0.15,
+    "highlights": 0.6,
+    "shadows": -0.2,
+    "rgb_matrix": [
+     0.88,
+     0.08,
+     0.04,
+     0.05,
+     0.84,
+     0.11,
+     0.03,
+     0.08,
+     0.89
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0,
+   "leak_strength": 0,
+   "tier": "pro",
+   "can": {
+    "body": "#35271c",
+    "band": "#d8c9a9",
+    "label": "LEGENDA"
+   }
   }
  ]
 }

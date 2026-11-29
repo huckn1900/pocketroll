@@ -206,6 +206,23 @@ Verified against the engine: skin-band stays warm on the SUBJECT crop (`test/pro
 `skinBias >= 0`, compared against Gold 200), tones sit darker than Gold 200 but faces stay in the
 readable band. Tuning bumps `version`; no frame, still or grade from the film was copied.
 
+Third stock: **LEGENDA 400** — inspiration: The Legend of 1900 (La leggenda del pianista
+sull'oceano, 1998, directed by Giuseppe Tornatore; cinematography Lajos Koltai, 1999 European
+Film Award and David di Donatello for Best Cinematography; production design Francesco Frigeri,
+costumes Maurizio Millenotti — credits verified via IMDb, the Italian Cinema Database and the
+URANIA cinematographer interview). The negative stock is **not documented** anywhere for this
+film, so the speed is ours (`iso_sim`) and grain/bloom are stated as our inference from early-90s
+35mm practice, never as facts about the film. The documented visual language (ColorCulture
+colourist analysis + Koltai interviews): one consistent golden glow across the ship's interiors
+from practical gaslight and incandescent sources, heavy contrast yet shadow detail kept — never
+crushed — highlights blooming gently around lamps, skin warm and natural against mahogany and
+gold, evening light turning melancholic blue, a slight desaturation across the whole frame. The
+profile expresses this with a warm WB gain, amber highlight split-tone against a blue shadow tone,
+a gentle halation, a lifted toe for engine-room blacks, and muted-but-rich saturation. Verified
+against the engine with `test/probe-skin.txt` (now checks all three collection stocks against
+Gold 200): skin-band stays warm, tones darker than Gold 200 but readable. Tuning bumps
+`version`; no frame, still or grade from the film was copied.
+
 Future directions (not confirmed): Chungking Express, Lost in Translation, Paris, Texas. Each
 would arrive as its own studied profile under the same contract.
 
