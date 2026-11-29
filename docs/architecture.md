@@ -192,8 +192,22 @@ bloom are our own inference, documented nowhere for the film; profile copy never
 fact. Tuning a profile's parameters bumps its `version`. It is an original colour science; no
 frame, still or grade from the film was copied.
 
-Future directions (not confirmed): In the Mood for Love, Chungking Express, Lost in Translation,
-Paris, Texas. Each would arrive as its own studied profile under the same contract.
+Second stock: **HUAYANG 500** — inspiration: In the Mood for Love (花樣年華, 2000, directed by
+Wong Kar-wai; cinematography Christopher Doyle, Pung-Leung Kwan, Mark Lee Ping-bin; production
+design William Chang). From verified technical specs (ShotOnWhat / Wikipedia): shot on 35mm
+Kodak Vision 500T 5279 and 800T 5289 on Arriflex 35 BL4/535 bodies with Zeiss lenses, released
+in 1.66:1. The palette lives in production design, costumes and practical tungsten light — not a
+post tint — so the profile expresses amber tungsten warmth via a warm WB gain and warm-highlight
+split-tone, a green-teal shadow tone for the walls and rooms, a channel matrix whose red row stays
+strong so the cheongsam red survives global desaturation, dense blacks with a slightly lifted toe
+so cloth texture stays readable, and grain following the documented behaviour of a fast tungsten
+negative. Bloom around practical lamps is our own inference; the profile copy states it as such.
+Verified against the engine: skin-band stays warm on the SUBJECT crop (`test/probe-skin.txt`,
+`skinBias >= 0`, compared against Gold 200), tones sit darker than Gold 200 but faces stay in the
+readable band. Tuning bumps `version`; no frame, still or grade from the film was copied.
+
+Future directions (not confirmed): Chungking Express, Lost in Translation, Paris, Texas. Each
+would arrive as its own studied profile under the same contract.
 
 ## Photo persistence & backup layer (Round⑨, tightened in Round⑮)
 

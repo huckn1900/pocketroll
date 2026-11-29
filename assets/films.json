@@ -1509,6 +1509,60 @@
     "band": "#d8c9a9",
     "label": "HANABI"
    }
+  },
+  {
+   "id": "huayang",
+   "brand": "PocketRoll",
+   "name": "Huayang 500",
+   "type": "cinema_original",
+   "collection": "cinema",
+   "version": 2,
+   "iso": 500,
+   "iso_sim": true,
+   "status": "original",
+   "story": "Amber tungsten interiors, deep blacks that keep their texture, reds that stay vivid. An original colour simulation from the Cinema Collection, built from a visual study of In the Mood for Love (花樣年華, 2000, directed by Wong Kar-wai, cinematography by Christopher Doyle, Pung-Leung Kwan and Mark Lee Ping-bin): the film was shot on 35mm Kodak Vision 500T 5279 and 800T 5289 on Arriflex 35 BL4 and 535 bodies with Zeiss lenses, released in 1.66:1. The heat of the palette lives in William Chang’s production design and costumes — the cheongsam, the curtains, the neon street and the amber rooms — and in practical tungsten light itself, not in a tint laid over the frames; flesh stays warm but natural, blacks are dense yet hold cloth detail, and lit areas roll off soft into the glow of lamps. Grain here follows the documented behaviour of a fast tungsten negative; bloom around practical lights is our own inference, not documented for the film. No frame, still or poster from the film was copied; every parameter here is our own colour science.",
+   "inspiration": "In the Mood for Love (花樣年華, 2000) — directed by Wong Kar-wai, cinematography by Christopher Doyle, Pung-Leung Kwan and Mark Lee Ping-bin, production design by William Chang. Inspiration reference only — never our brand, never on our artwork; the film title appears nowhere commercially without prior legal review.",
+   "filter_params": {
+    "contrast": 1.05,
+    "black_lift": 0.03,
+    "white_point": 0.94,
+    "saturation": 0.95,
+    "grain_size": 1.35,
+    "grain_strength": 0.42,
+    "tint_highlights": "#e6a95f",
+    "tint_shadows": "#27463f",
+    "halation": 0.32,
+    "vignette": 0.16,
+    "fade": 0,
+    "wb": [
+     1.06,
+     1,
+     0.9
+    ],
+    "exposure": -0.12,
+    "highlights": 0.62,
+    "shadows": -0.12,
+    "rgb_matrix": [
+     0.92,
+     0.05,
+     0.03,
+     0.04,
+     0.8,
+     0.16,
+     0.06,
+     0.07,
+     0.87
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0,
+   "leak_strength": 0,
+   "tier": "pro",
+   "can": {
+    "body": "#3a221c",
+    "band": "#d8c9a9",
+    "label": "HUAYANG"
+   }
   }
  ]
 }
