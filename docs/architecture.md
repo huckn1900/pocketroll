@@ -286,6 +286,47 @@ daylight, punchier contrast, gritty grain, a warm sodium-leaning highlight tone 
 urban shadows, faces un-dyed (`skinBias >= 0`). Tuning bumps `version`; no frame, still or grade
 from the film was copied.
 
+Eighth stock: **ANIKI 200** — inspiration: Brother (大佬, released as Brother, 2000–2001,
+written, directed and edited by Takeshi Kitano — his first film outside Japan and first in
+English; set in Los Angeles; cinematography Katsumi Yanagijima, the same DP as the earlier Kitano
+studies — credits verified via IMDb fullcredits and NZIFF). Verified specs (IMDb technical
+listing): 35mm spherical negatives **Eastman EXR 100T 5248 and Kodak Vision 320T 5277** on
+Arriflex 35 III/535B and Moviecam Compact bodies with Cooke S4 and Revolution lenses, graded at
+Consolidated Film Industries (Hollywood) and printed at Tokyo Laboratory Ltd. on Vision Premier,
+theatrical release 1.85:1. Because two speeds were documented, no single stock speed can be read
+off the film: the simulated 200 is explicitly our blend between them (`iso_sim`). Documented
+visual language: Kitano composes static group shots as tableaux — "a strange Noh cinema-drama"
+rather than a realistic crime film (The Guardian review), built on long quiet passages in which
+violence coils out of sight (Ebert review); a period trade magazine (InCamera, April 2001)
+called its colour his "trade mark blues". Kitano's yakuza character is addressed in the film as
+"aniki" — the slang behind the Chinese title's "big brother" (NY Times review) — which is where
+the roll's name comes from; the film title stays an inspiration reference only. The blue-steel
+night tones with sodium practicals are our own reading of that documented headline and LA
+setting, never stated as facts about the film; heavier grain is inference from mixed-speed night
+practice. Faces stay un-dyed against cold rooms (`skinBias >= 0`, same lesson as CHUKLOK);
+visibly darker, cooler and grainier than CHUKLOK and RETURN. Tuning bumps `version`; no frame,
+still or grade from the film was copied.
+
+Ninth stock: **NATSU 100** — inspiration: Kikujiro (菊次郎の夏 / Kikujiro no Natsu, lit.
+"Kikujiro's Summer", 1999, written, directed and co-edited by Takeshi Kitano, who stars;
+cinematography Katsumi Yanagijima; music Joe Hisaishi; entered in competition at Cannes 1999 —
+verified via Wikipedia and the Cannes catalogue). The name is a common noun inside the title
+("夏" = summer); the proper name Kikujiro — Kitano's own father, a fact the director
+acknowledged — stays in the inspiration reference only. Verified technology (Sightlines): shot on
+35mm photochemical film finished by traditional lab means, just before digital intermediate
+workflows became standard; the negative stock itself is **not documented**, so the speed is ours
+(`iso_sim`) and fine grain is inference from period low-speed daylight practice. Documented
+visual language (Sightlines craft notes; MUBI Notebook close-up): the film borrows its structure
+from the boy's summer-vacation diary ("What I Did Last Summer"), its camera is static, its
+compositions frontal and symmetrical, its blocking tableaus in a stillness reviewers trace to
+Ozu; Kitano described in a Sight & Sound interview wanting a road movie something like The
+Wizard of Oz, and The Guardian noted the same tableau staging runs through Brother. The profile
+expresses an unhurried warm summer daylight — lifted airy blacks, soft contrast, living greens
+under cream highlights, fine grain, gentle sun halation, warm skin (`skinBias 17`) — our own
+reading of the documented summer setting and diary structure, stated nowhere as facts about the
+film, and clearly apart from GOLD 200's denser neutral-warm shape and from the cold Kitano
+night stock above. Tuning bumps `version`; no frame, still or grade from the film was copied.
+
 Future directions (not confirmed): Lost in Translation, Paris, Texas. Each would arrive as its
 own studied profile under the same contract.
 

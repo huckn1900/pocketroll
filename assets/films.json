@@ -1833,6 +1833,114 @@
     "band": "#d8c9a9",
     "label": "RETURN"
    }
+  },
+  {
+   "id": "aniki",
+   "brand": "PocketRoll",
+   "name": "Aniki 200",
+   "type": "cinema_original",
+   "collection": "cinema",
+   "version": 3,
+   "iso": 200,
+   "iso_sim": true,
+   "status": "original",
+   "story": "Kitano’s blues on the LA boulevards: still group tableaux, then sudden violence. An original colour simulation from the Cinema Collection, built from a visual study of Brother (大佬; released as Brother, 2000–2001, written, directed and edited by Takeshi Kitano — his first film outside Japan and his first in English): cinematography Katsumi Yanagijima; shot on 35mm spherical on Arriflex 35 III and 535B and Moviecam Compact bodies with Cooke S4 and Revolution lenses, graded at Consolidated Film Industries in Hollywood and printed at Tokyo Laboratory Ltd., released at 1.85:1 (IMDb technical listing). Reviewers of the period described the staging: static group shots composed as tableaux, “a strange Noh cinema-drama” rather than a realistic crime film (The Guardian), built on long quiet passages in which violence coils out of sight (Roger Ebert); a trade magazine of the period called its colour Kitano’s “trade mark blues” (InCamera, April 2001). The documented negatives were two speeds — Eastman EXR 100T 5248 and Kodak Vision 320T 5277 — so a single roll’s speed cannot be read off them: this simulated 200 is our blend between the two, stated as ours; the blue-steel nights with sodium practicals below are our own reading of that documented headline and Los Angeles setting, never stated as facts about the film. No frame, still or poster from the film was copied; every parameter here is our own colour science.",
+   "inspiration": "Brother (大佬, released as Brother, 2000–2001) — written, directed and edited by Takeshi Kitano; set in Los Angeles; cinematography Katsumi Yanagijima; music Joe Hisaishi. Kitano’s yakuza character is addressed in the film as “aniki” — the slang for the big brother the Chinese title names (New York Times). The same tableau staging critics noted here runs through Kikujiro, his family film of the same DP. Inspiration reference only — never our brand, never on our artwork; the film title appears nowhere commercially without prior legal review.",
+   "filter_params": {
+    "contrast": 1.2,
+    "black_lift": 0.015,
+    "white_point": 0.88,
+    "saturation": 0.62,
+    "grain_size": 1.35,
+    "grain_strength": 0.45,
+    "tint_highlights": "#c97a3f",
+    "tint_shadows": "#0d1622",
+    "halation": 0.45,
+    "vignette": 0.26,
+    "fade": 0,
+    "wb": [
+     0.93,
+     1,
+     1.06
+    ],
+    "exposure": -0.3,
+    "highlights": 0.52,
+    "shadows": -0.34,
+    "rgb_matrix": [
+     0.94,
+     0.05,
+     0.01,
+     0.04,
+     0.79,
+     0.17,
+     0.02,
+     0.06,
+     0.92
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0,
+   "leak_strength": 0,
+   "tier": "pro",
+   "can": {
+    "body": "#14202c",
+    "band": "#d8c9a9",
+    "label": "ANIKI"
+   }
+  },
+  {
+   "id": "natsu",
+   "brand": "PocketRoll",
+   "name": "Natsu 100",
+   "type": "cinema_original",
+   "collection": "cinema",
+   "version": 1,
+   "iso": 100,
+   "iso_sim": true,
+   "status": "original",
+   "story": "A long summer afternoon, unhurried: a child’s picture-diary road trip in held, symmetrical wide shots. An original colour simulation from the Cinema Collection, built from a visual study of Kikujiro no Natsu (菊次郎の夏, lit. “Kikujiro’s Summer”, 1999, written, directed and co-edited by Takeshi Kitano, who also stars; cinematography Katsumi Yanagijima; music Joe Hisaishi): shot on 35mm photochemical film finished by traditional lab means, just before digital intermediate workflows became standard (Sightlines), and entered in competition at Cannes 1999. The film’s structure is borrowed from the boy’s summer-vacation diary (MUBI Notebook), its camera is static, its compositions frontal and symmetrical, its blocking tableaus, in a stillness reviewers trace to Ozu (Sightlines craft notes) — Kitano’s deliberate pivot toward a gentle film aimed at the whole family. The negative stock is not documented for this film, so this speed is ours; the warm soft daylight with living greens below is our own reading of the documented summer setting and diary structure — stated nowhere as facts about the film. Fine grain is our inference from period low-speed daylight practice. No frame, still or poster from the film was copied; every parameter here is our own colour science.",
+   "inspiration": "Kikujiro (菊次郎の夏, Kikujiro’s Summer, 1999) — written, directed and co-edited by Takeshi Kitano, who stars as the escort; cinematography Katsumi Yanagijima; music Joe Hisaishi. Kitano described in a Sight & Sound interview wanting a road movie something like The Wizard of Oz (via MUBI Notebook); the title names his own father. Its held tableaux are the same staging critics found in Brother — The Guardian noted both. Inspiration reference only — never our brand, never on our artwork; the film title appears nowhere commercially without prior legal review.",
+   "filter_params": {
+    "contrast": 1.04,
+    "black_lift": 0.035,
+    "white_point": 0.96,
+    "saturation": 0.8,
+    "grain_size": 0.95,
+    "grain_strength": 0.22,
+    "tint_highlights": "#f2d9a4",
+    "tint_shadows": "#2e3b28",
+    "halation": 0.28,
+    "vignette": 0.1,
+    "fade": 0,
+    "wb": [
+     1.04,
+     1,
+     0.94
+    ],
+    "exposure": 0.08,
+    "highlights": 0.55,
+    "shadows": -0.08,
+    "rgb_matrix": [
+     0.9,
+     0.06,
+     0.04,
+     0.03,
+     0.86,
+     0.11,
+     0.02,
+     0.12,
+     0.86
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0,
+   "leak_strength": 0,
+   "tier": "pro",
+   "can": {
+    "body": "#3f4a2c",
+    "band": "#d8c9a9",
+    "label": "NATSU"
+   }
   }
  ]
 }
