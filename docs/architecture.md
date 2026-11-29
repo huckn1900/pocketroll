@@ -223,8 +223,40 @@ against the engine with `test/probe-skin.txt` (now checks all three collection s
 Gold 200): skin-band stays warm, tones darker than Gold 200 but readable. Tuning bumps
 `version`; no frame, still or grade from the film was copied.
 
-Future directions (not confirmed): Chungking Express, Lost in Translation, Paris, Texas. Each
-would arrive as its own studied profile under the same contract.
+Fourth stock: **CHUNHING 400** — inspiration: Chungking Express (重慶森林 / Chun Hing Sam Lam,
+literally "Chungking Jungle", 1994, directed by Wong Kar-wai; cinematography Andrew Lau Wai-keung
+on the first story and Christopher Doyle on the second — credits verified via the Criterion
+technical listing and IMDb). Facts from the BFI interviews (Wong's own 1995 Sight & Sound
+interview and Doyle's restoration interview): shot in ~23 days during a break from Ashes of Time,
+largely handheld with no tripod, available light "grabbing what we can get", improvised coverage;
+the second story shot at night for night using street sodium lamps plus a little fill; Wong
+deliberately uses wide-angle lenses for people and hand movement for a sense of motion. Released
+1.66:1 (Criterion). The negative stock is **not documented** (no ShotOnWhat entry exists), so the
+speed is ours (`iso_sim`) and grain/bloom are inference from fast-period night practice. The
+profile expresses the documented neon-drenched night with an amber highlight split-tone against a
+blue-shadow tone, a warm WB gain, stronger halation than any other stock (glow around practical
+neon), and a channel matrix that keeps saturated hues alive; the specific neon hues are our
+reading of the documented look, stated nowhere as facts about the film. Verified with
+`test/probe-skin.txt`: skin-band stays warm (`skinBias 26–37`). Tuning bumps `version`; no
+frame, still or grade from the film was copied.
+
+Fifth stock: **CHUKLOK 800** — inspiration: Fallen Angels (墜落天使, 1995, directed by
+Wong Kar-wai; cinematography Christopher Doyle, who left the shoot in April 1995 for Chen Kaige
+and reshoots were done later with him; production design and editing William Chang — all from the
+BFI Sight & Sound interview filmed on this film's set). Verified specs (ShotOnWhat): shot on
+35mm with ARRI camera bodies and Kinoptik lenses, theatrical release 1.85:1. Documented practice:
+night-for-night shooting into the small hours (a TST beauty salon scene shot at 2 a.m. in a real
+grimy salon with lurid green walls chosen by Chang), almost no static shots, characters carried
+over from Chungking Express. The negative stock is **not documented**, so the speed is ours
+(`iso_sim`) and the heavy grain is inference from night-for-night at fast speeds, never stated as
+a fact about the film. This profile is deliberately *not* a twin of CHUNHING: a cold nocturne —
+cool WB, muted saturation, deep cold shadows, a sage-to-parchment highlight tone so faces stay
+un-dyed against green rooms, heavier grain. Verified with `test/probe-skin.txt`: skin-band stays
+warm (`skinBias ≥ 0`), visibly distinct from every other collection stock. Tuning bumps
+`version`; no frame, still or grade from the film was copied.
+
+Future directions (not confirmed): Lost in Translation, Paris, Texas. Each would arrive as its
+own studied profile under the same contract.
 
 ## Photo persistence & backup layer (Round⑨, tightened in Round⑮)
 

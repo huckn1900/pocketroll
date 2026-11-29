@@ -1617,6 +1617,114 @@
     "band": "#d8c9a9",
     "label": "LEGENDA"
    }
+  },
+  {
+   "id": "chuning",
+   "brand": "PocketRoll",
+   "name": "Chunhing 400",
+   "type": "cinema_original",
+   "collection": "cinema",
+   "version": 2,
+   "iso": 400,
+   "iso_sim": true,
+   "status": "original",
+   "story": "Neon-drenched nights in the busiest part of the city, shot fast. An original colour simulation from the Cinema Collection, built from a visual study of Chungking Express (original title Chun Hing Sam Lam — literally Chungking Jungle, 1994, directed by Wong Kar-wai): shot in 23 days during a break from Ashes of Time, with two cinematographers — Andrew Lau Wai-keung on the first story, Christopher Doyle on the second — largely handheld and available-light, improvised, taking what the street gave rather than what was planned; the pair’s signature neon-drenched look of Hong Kong nights was honed here, and the film experiments with motion blur so the cityscape seems to dissolve as you pass it. Released at 1.66:1. The negative stock is not documented for this film, so this speed is ours, and the specific neon hues below are our own reading of the documented neon-drenched atmosphere — stated nowhere as facts about the film. Grain and bloom follow our inference of fast 35mm practice at the period’s practical speeds. No frame, still or poster from the film was copied; every parameter here is our own colour science.",
+   "inspiration": "Chungking Express (Chun Hing Sam Lam, 1994) — directed by Wong Kar-wai; cinematography Andrew Lau Wai-keung (first story) and Christopher Doyle (second story); production design William Chang. First story set in the Chungking mansions. Inspiration reference only — never our brand, never on our artwork; the film title appears nowhere commercially without prior legal review.",
+   "filter_params": {
+    "contrast": 1.08,
+    "black_lift": 0.03,
+    "white_point": 0.95,
+    "saturation": 0.92,
+    "grain_size": 1.25,
+    "grain_strength": 0.34,
+    "tint_highlights": "#f29a3f",
+    "tint_shadows": "#1d3340",
+    "halation": 0.45,
+    "vignette": 0.22,
+    "fade": 0,
+    "wb": [
+     1.08,
+     1,
+     0.93
+    ],
+    "exposure": -0.1,
+    "highlights": 0.58,
+    "shadows": -0.14,
+    "rgb_matrix": [
+     0.92,
+     0.06,
+     0.02,
+     0.03,
+     0.8,
+     0.17,
+     0.04,
+     0.06,
+     0.9
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0,
+   "leak_strength": 0,
+   "tier": "pro",
+   "can": {
+    "body": "#46301f",
+    "band": "#d8c9a9",
+    "label": "CHUNHING"
+   }
+  },
+  {
+   "id": "chuklok",
+   "brand": "PocketRoll",
+   "name": "Chuklok 800",
+   "type": "cinema_original",
+   "collection": "cinema",
+   "version": 2,
+   "iso": 800,
+   "iso_sim": true,
+   "status": "original",
+   "story": "A cold nocturne: night-for-night shooting into the small hours, almost nothing static. An original colour simulation from the Cinema Collection, built from a visual study of Fallen Angels (墜落天使, 1995, directed by Wong Kar-wai): shot on 35mm with ARRI camera bodies and Kinoptik lenses by cinematographer Christopher Doyle, who left the shoot in April 1995 for Chen Kaige in Shanghai — the director reshoots much of the film with him afterwards; scenes were shot at two in the morning in real locations chosen by production designer William Chang, including a grimy beauty salon with lurid green walls and coloured bulbs; characters from Chungking Express return here (Cop 223 and a silent girl), the third story developed during that shoot having become this film. Released at 1.85:1. The negative stock is not documented for this film, so this speed is ours; the cool green-teal night below is our own reading of those documented locations and night-for-night practice — the salon’s green is a real wall, not a grade, and no hue here is stated as a fact about the film. Heavy grain is our inference from night-for-night shooting at fast speeds. No frame, still or poster from the film was copied; every parameter here is our own colour science.",
+   "inspiration": "Fallen Angels (墜落天使, 1995) — directed by Wong Kar-wai; cinematography Christopher Doyle (with reshoots after his temporary departure); production design and editing William Chang. Characters from Chungking Express reappear. Inspiration reference only — never our brand, never on our artwork; the film title appears nowhere commercially without prior legal review.",
+   "filter_params": {
+    "contrast": 1.14,
+    "black_lift": 0.02,
+    "white_point": 0.9,
+    "saturation": 0.74,
+    "grain_size": 1.5,
+    "grain_strength": 0.5,
+    "tint_highlights": "#d9b072",
+    "tint_shadows": "#14202b",
+    "halation": 0.3,
+    "vignette": 0.22,
+    "fade": 0,
+    "wb": [
+     0.98,
+     1,
+     1.02
+    ],
+    "exposure": -0.3,
+    "highlights": 0.48,
+    "shadows": -0.28,
+    "rgb_matrix": [
+     0.82,
+     0.08,
+     0.1,
+     0.06,
+     0.84,
+     0.1,
+     0.04,
+     0.1,
+     0.86
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0,
+   "leak_strength": 0,
+   "tier": "pro",
+   "can": {
+    "body": "#1e2b31",
+    "band": "#d8c9a9",
+    "label": "CHUKLOK"
+   }
   }
  ]
 }
