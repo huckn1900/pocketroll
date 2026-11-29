@@ -92,8 +92,14 @@ await send('Page.enable');
 await send('Runtime.enable');
 
 const rows = [];
-for (let i = 0; i < DEVICES.length; i++) {
-  const d = DEVICES[i];
+/* DEVICE_FILTER=<substring> tests only the named devices — for chasing one layout case without
+   re-running the whole matrix. */
+const TESTS = process.env.DEVICE_FILTER
+  ? DEVICES.filter(d => d.name.toLowerCase().includes(process.env.DEVICE_FILTER.toLowerCase()))
+  : DEVICES;
+
+for (let i = 0; i < TESTS.length; i++) {
+  const d = TESTS[i];
   await send('Emulation.setDeviceMetricsOverride', { width: d.w, height: d.h, deviceScaleFactor: d.dpr, mobile: true });
   // iPhone home indicator / notch, Android 3-button bar; a page must reserve them.
   await send('Emulation.setSafeAreaInsetsOverride', { insets: insetsFor(d) }).catch(() => {});
@@ -133,6 +139,7 @@ console.log(`\n${rows.length} viewports tested · ${rows.length - bad.length} cl
 if (bad.length) for (const b of bad) console.log(`  problem: ${b.device} → ` + JSON.stringify({
   noScroll: b.noScroll, overflowX: b.overflowX, dockInView: b.dockInView,
   stripClears: b.portrait ? b.stripClearsDock : b.stripClearsRail,
+  bodyPadBottom: b.bodyPadBottom, dockTop: b.dockTop, stripBottom: b.stripBottom,
   stage: b.stage, shapeOk: shapeOk(b.stage.aspect), deck: b.deck?.fits, tabs: b.deck?.tabsInView, gallery: b.gallery?.fits,
   insetClash: b.insetClash, centring: b.portrait ? [b.shutterCentreOff, b.symmetric] : [b.railOnAppEdge, b.controlsRightOfStage, b.railSymmetric],
   smallestText: b.smallestText, minTap: b.minTapPx, footOneLine: b.footOneLine, plateOverflow: b.plateOverflow }));

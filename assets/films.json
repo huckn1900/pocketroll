@@ -2259,7 +2259,8 @@
     "band": "#efe6d2",
     "label": "KODACOLOR"
    },
-   "process": "C-22"
+   "process": "C-22",
+   "display_brand": "Kodak"
   },
   {
    "id": "scala200",
@@ -2364,7 +2365,8 @@
     "band": "#efe6d2",
     "label": "VERICOLOR"
    },
-   "process": "VERICOLOR"
+   "process": "VERICOLOR",
+   "display_brand": "Kodak"
   },
   {
    "id": "hie100",

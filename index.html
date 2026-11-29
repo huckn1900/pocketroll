@@ -226,11 +226,16 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
   transition:opacity .3s;pointer-events:none}
 .shotpeek.on{opacity:1;filter:brightness(.72)}
 /* while the exposed frame is held on the glass, the live finder chrome steps out: a frame that
-   is already taken has no focus aid, no meter, no readout — only its number */
+   is already taken has no focus aid, no meter, no readout — only its number. Vanish at once,
+   not faded: a fading ISO caption ghosts over the frame's own number in the same corner. */
 .vf-stage.peeking .vf-overlay,.vf-stage.peeking .vf-corner,
-.vf-stage.peeking .vf-flash{opacity:0;transition:opacity .2s}
+.vf-stage.peeking .vf-flash{opacity:0}
+/* the held frame's number: it arrives with the frame and vanishes the moment the live
+   finder returns — the image may fade out, the text must not linger as a ghost over the
+   ISO caption that comes back in the same corner */
 .shotpeek b{position:absolute;left:22px;bottom:8px;font-family:'PC Mono',ui-monospace,monospace;
-  font-size:9px;letter-spacing:.12em;color:var(--led)}
+  font-size:9px;letter-spacing:.12em;color:var(--led);opacity:0}
+.shotpeek.on b{opacity:1}
 /* shutter press: the dome travels and the iris flashes — feedback at the finger, not a dialog */
 @keyframes fired{from{transform:scale(.94);
   box-shadow:inset 0 0 20px rgba(255,255,255,.5), 0 0 0 4px #efe6d3, 0 0 0 8px rgba(57,52,45,.12)}
@@ -361,9 +366,6 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .frames.pullout{animation:pull .6s forwards}
 @keyframes pull{to{transform:translateX(-105%)}}
 
-/* ── footer ── */
-footer{text-align:center;font-size:8px;letter-spacing:.22em;color:var(--sub);margin-top:var(--gap);padding-bottom:6px}
-
 /* ── pages (camera deck / archive / settings) ── */
 .modal{position:fixed;inset:0;background:rgba(20,16,12,.55);display:none;z-index:40}
 .modal.open{display:block}
@@ -399,8 +401,6 @@ footer{text-align:center;font-size:8px;letter-spacing:.22em;color:var(--sub);mar
 /* a third, quieter line exists only when it adds information (a lab the category does not
    imply, a retired stock) — dimmer, so the name stays the loudest thing in the list */
 .item .d.op{color:var(--dimmer);margin-top:3px}
-.badge{font-size:8px;letter-spacing:.1em;color:var(--dim);border:1px solid #4a4238;border-radius:4px;padding:3px 6px;align-self:center;white-space:nowrap}
-.badge.heritage{color:#ff8a3d;border-color:#7a5a3a}
 /* license tiers: free demo shows 5+5; locked profiles preview but unlock with a Pro code.
    Round 36 dropped the standalone PRO tag — a card states its tier inside its single status
    badge (UNLOCKED · PRO / LOCKED · PRO), so the film's name keeps the widest line. A locked
@@ -578,7 +578,8 @@ footer{text-align:center;font-size:8px;letter-spacing:.22em;color:var(--sub);mar
      in both places: the rail itself, and the body's right padding that reserves it. */
   :root{--rail:clamp(112px, 16vw, 138px)}
   body{max-width:940px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,300px);
-    gap:8px 14px;padding:8px calc(var(--rail) + 8px) 8px 14px;align-content:start}
+    gap:8px 14px;padding:calc(8px + env(safe-area-inset-top)) calc(var(--rail) + 8px + env(safe-area-inset-left) + env(safe-area-inset-right))
+    calc(8px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));align-content:start}
   .head{grid-column:1/-1}
   .vfbox{grid-column:1;grid-row:2;align-self:start;margin-top:0}
   /* freed vertical room goes to the LCD, and the box keeps the body's shape. app.js sizes this
@@ -599,15 +600,20 @@ footer{text-align:center;font-size:8px;letter-spacing:.22em;color:var(--sub);mar
      two 1fr rows are equal by definition, so ARCHIVE is the exact midpoint between the top
      edge and the shutter and the camera deck is the exact midpoint between the shutter and
      the bottom edge — the portrait thumb row's rule, turned 90 degrees. In a wide browser the
-     app stays capped, so the rail rides the app's right edge, not the window's. */
+     app stays capped, so the rail rides the app's right edge, not the window's. A notch or
+     home indicator eats into the page from the sides and bottom: the rail grows past the inset
+     so its plastic sits under the notch but the buttons stay inside the inset edge, and the
+     vertical insets keep the top and bottom entries clear of the indicator band. */
   .dock{position:fixed;left:auto;right:max(0px, calc((100vw - 940px) / 2));top:0;bottom:0;transform:none;
-    width:var(--rail);max-width:none;padding:12px 10px;background:var(--cream)}
+    width:calc(var(--rail) + env(safe-area-inset-left) + env(safe-area-inset-right));max-width:none;
+    padding:calc(12px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right))
+      calc(12px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+    background:var(--cream)}
   .dockrow{grid-template-columns:1fr;grid-template-rows:1fr auto 1fr;gap:10px;height:100%}
   .dockrow .sidebtn{justify-self:center;align-self:center}
   .dockrow .shutter{justify-self:center}
   /* toasts read against the screen, not under the rail, so they centre in the content area */
   .toast{left:calc(50% - var(--rail) / 2);bottom:26px}
-  footer{display:none}
 }
 .roll-card{background:var(--dark);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer}
 /* A record card reads as a small printed sheet: the record text takes the left column and the
@@ -662,7 +668,7 @@ footer{text-align:center;font-size:8px;letter-spacing:.22em;color:var(--sub);mar
 .favbtn.on{border-color:var(--red);color:#ffd9c2}
 .fmeta{font-family:'PC Mono',ui-monospace,monospace;font-size:9px;color:var(--dim);padding:6px 10px;letter-spacing:.03em}
 /* roll record fields */
-.rollmeta{margin:8px 0 10px;border:1px solid #3a332b;border-radius:8px;padding:6px 10px}
+.rollmeta{margin:8px 0 10px;border:1px solid #3a332b;border-radius:8px;padding:6px 10px;background:var(--dark)}
 .rollmeta .mrow{display:flex;justify-content:space-between;font-family:'PC Mono',ui-monospace,monospace;
   font-size:10px;color:#cfc5b4;padding:3px 0;letter-spacing:.04em}
 .rollmeta .mrow span:first-child{color:var(--dim)}
@@ -771,7 +777,6 @@ footer{text-align:center;font-size:8px;letter-spacing:.22em;color:var(--sub);mar
    instead of spilling over its neighbours */
 .frame .num{font-size:var(--fs-micro);left:6px;top:6px}
 .frame .edge{font-size:9px;left:6px;bottom:6px;right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-footer{font-size:10px}
 .toast{font-size:var(--fs-meta);padding:11px 16px}
 .devmask .step{font-size:var(--fs-head)}
 .updatebar{font-size:var(--fs-label);padding:10px}
@@ -800,7 +805,6 @@ footer{font-size:10px}
    a dark panel reads as content, not as a ghost); only a line that adds nothing is dimmer. */
 .item .d{font-size:var(--fs-meta);line-height:1.45;margin-top:5px;color:var(--dim)}
 .item .d.op{font-size:var(--fs-label);color:var(--dimmer)}
-.badge{font-size:var(--fs-micro)}
 .stchip{font-size:var(--fs-micro);padding:4px 8px;border-radius:5px;letter-spacing:.08em}
 .getpro{font-size:var(--fs-head);padding:14px}
 .prohint{font-family:var(--prose);font-size:var(--fs-meta);font-weight:400;line-height:var(--lh-prose);

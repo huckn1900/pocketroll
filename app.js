@@ -560,13 +560,23 @@ function landscapeRoom(){
   if (!stage) return 140;
   const sr = stage.getBoundingClientRect();
   const pb = parseFloat(getComputedStyle(document.body).paddingBottom) || 8;
-  let bottom = sr.bottom;
+  /* the strip and the develop bar sit in the rows UNDER the box, so the room the box may
+     take is the viewport minus the header, their OWN heights and the gaps between rows.
+     Measuring their current offset instead would be circular — their position is exactly
+     what this function sizes — and on very short rotated screens that circle converged on
+     a page taller than the viewport. Heights are stable layout facts, so this is not. */
+  let below = 0;
   const strip = document.querySelector('.strip');
-  if (strip && strip.offsetParent !== null) bottom = Math.max(bottom, strip.getBoundingClientRect().bottom);
+  if (strip && strip.offsetParent !== null) below += strip.offsetHeight + 12;
   const dev = $('developMain');
-  if (dev && dev.offsetParent !== null) bottom = Math.max(bottom, dev.getBoundingClientRect().bottom);
-  const below = bottom - sr.bottom;   // the strip and the develop bar ride the box's bottom, so their offset is fixed
-  return Math.max(140, Math.floor(innerHeight - pb - below - sr.top));
+  if (dev && dev.offsetParent !== null) below += dev.offsetHeight + 12;
+  /* the housing prints below the glass too (ISO caption, bezel padding): reserving only the
+     stage would let the page grow past the viewport by that strip of chrome. The housing is
+     the stage's parent, so its chrome = housing minus glass — a stable layout fact, not the
+     position this function is trying to decide. */
+  const housing = stage.parentElement;
+  const chrome = housing ? Math.max(0, housing.offsetHeight - stage.offsetHeight) : 0;
+  return Math.max(100, Math.floor(innerHeight - pb - below - sr.top - chrome));
 }
 /* a screen with no signal is dark, not holding the last frame: a frozen picture on a dead
    sensor would claim the camera is still working. Painted once, until a feed comes back. */
@@ -593,15 +603,38 @@ function renderViewfinder(){
   if (!sw || !sh) return;
   const gate = state.cam?.gate?.aspect;   // what this body prints, when it prints at all
   const stage = $('vfStage');
-  const cssW = stage.clientWidth || 320;
   let box = gate ? Math.min(1.6, Math.max(0.7, gate)) : 1.333;
   if (!gate && matchMedia('(orientation:portrait)').matches){
     // the window is the compact's own screen: it takes the feed's shape, standing tall when
     // the phone is held portrait, and grows only into the vertical space the page leaves free
     const feed = Math.min(1.333, Math.max(0.5, FEED_OVERRIDE || sw / sh));
-    const cur = stage.clientHeight || Math.round(cssW / 1.333);
-    const tall = Math.max(140, Math.min(Math.round(cssW / feed), cur + finderSlack()));
-    box = cssW / tall;
+    /* the page column's width is a layout fact (body is capped at 560 minus its padding);
+       reading the stage's own width would be circular once this branch narrows it. */
+    const pageW = Math.max(120, Math.min(innerWidth, 560) - 52);
+    const cur = stage.clientHeight || Math.round(pageW / 1.333);
+    /* 70px is the physical floor: a compact's LCD strip is small, and on the shortest real
+       window (an SE-class phone with browser bars AND the home-indicator inset) the header,
+       the plate and the filmstrip together already spend most of the screen. Anything larger
+       than this floor pushes the filmstrip under the thumb row, which is the one thing this
+       layout may never do. */
+    const tall = Math.max(70, Math.min(Math.round(pageW / feed), cur + finderSlack()));
+    /* the window never flattens: a compact's LCD is never wider than the feed it shows. When
+       the room is shorter than that shape at full page width, the window takes its own shape
+       at a narrower width — a short viewport (SE-class with browser bars) gets a smaller
+       honest window, not a squashed one, and the housing narrows with it so the bezel never
+       frames empty plastic. The width is DERIVED from the height, so the shape stays exactly
+       the feed's; it is never clamped up to a separate floor. */
+    const w = Math.max(80, Math.round(tall * feed));
+    const housing = stage.parentElement;
+    if (Math.abs(stage.offsetWidth - w) > 1 || stage.style.height) {
+      stage.style.width = w >= pageW ? '' : w + 'px';
+      stage.style.height = '';
+    }
+    if (housing) {
+      const hw = w >= pageW ? '' : (w + 24) + 'px';
+      if (housing.style.width !== hw) { housing.style.width = hw; housing.style.marginInline = hw ? 'auto' : ''; }
+    }
+    box = tall > 0 ? w / tall : feed;
   }
   if (Math.abs(vfAspect - box) > 0.005){
     vfAspect = box;
@@ -611,6 +644,7 @@ function renderViewfinder(){
     // a rotated page sizes the box from the room it can spare, at this body's own shape —
     // the thumb rail is fixed and spends none of that room, so it only ever goes to the LCD
     const housing = stage.parentElement;
+    if (housing.style.width) { housing.style.width = ''; housing.style.marginInline = ''; }   // a portrait narrowing must not survive the rotation
     const cs = getComputedStyle(housing);
     const availW = (housing.clientWidth || 320) - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
     const w = Math.max(120, Math.min(availW, Math.round(landscapeRoom() * box)));
@@ -769,7 +803,10 @@ function download(url, n){
    (the roll in the camera), storage/archive.js (developed rolls, scans, whole-roll zip) and
    storage/backup.js (export, validation, plan, restore). app.js keeps the shelf UI only. */
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-function fmtDate(iso){ const d = new Date(iso); return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); }
+/* printed dates must not follow the browser locale — the whole app is printed in English, so
+   a Chinese browser must still read "29 Nov 2026", not 2026年11月29日. */
+const PRINT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function fmtDate(iso){ const d = new Date(iso); return `${d.getDate()} ${PRINT_MONTHS[d.getMonth()]} ${d.getFullYear()}`; }
 /* Every picture the shelf shows comes from data — a record on the device or a crafted backup
    file — so its URL is validated against the formats this app writes and placed through a real
    element. An untrusted string never becomes markup, a CSS value, or a link. */
@@ -1143,11 +1180,17 @@ function lookSwatches(f){
   return LOOK_CACHE[f.id];
 }
 /* The card title. Some stocks carry the brand inside their own name (LomoChrome Metropolis,
-   CineStill 400D), so printing brand + name says it twice and pushes the real name into an
-   ellipsis — the title states the brand once, however the profile happens to be written. */
+   CineStill 400D, Kodacolor, Eastman Double-X), so printing brand + name says it twice and
+   pushes the real name into an ellipsis — the title states the brand once, however the profile
+   happens to be written: if any brand word already appears in the name, the name stands alone.
+   A profile may also carry display_brand — the name that was actually printed on the box
+   ("Kodak Kodacolor", "Kodak Vericolor") — when the rights holder is named differently
+   ("Eastman Kodak"); the title uses the box name, the rights holder stays in the data. */
 function filmTitle(f){
-  const b = String(f.brand || ''), n = String(f.name || '');
-  return n.toLowerCase().startsWith(b.toLowerCase()) ? n : `${b} ${n}`.trim();
+  const raw = String(f.display_brand || f.brand || '');
+  const b = raw.toLowerCase(), n = String(f.name || '');
+  if (b && (n.toLowerCase().includes(b) || b.split(/\s+/).some(t => t.length >= 4 && n.toLowerCase().includes(t)))) return n;
+  return `${raw} ${n}`.trim();
 }
 
 /* One short line about how the stock behaves in use — taken from the profile's own text. The
@@ -1419,10 +1462,13 @@ async function openFilmPreview(f){
      being made. In a test build a Pro stock is open, and the line says exactly that —
      opening it here does not claim the free web demo owns it permanently. */
   let statusLine;
+  /* status is optional on profiles that are still manufactured (Double-X 5222 still ships as
+     Kodak's X-ray film) — never read it unguarded. */
+  const disc = String(f.status || '').startsWith('disc');
   if (st === 'sel') statusLine = 'IN THE CAMERA NOW';
   else if (st === 'soon') statusLine = 'IN DEVELOPMENT';
-  else if (st === 'lock') statusLine = 'PRO STOCK · UNLOCKS WITH YOUR PRO CODE';
-  else if (st === 'unlock') statusLine = f.status.startsWith('disc') ? 'DISCONTINUED PRO STOCK · OPEN FOR TESTING HERE' : 'PRO STOCK · OPEN FOR TESTING HERE';
+  else if (st === 'lock') statusLine = disc ? 'DISCONTINUED PRO STOCK · UNLOCKS WITH YOUR PRO CODE' : 'PRO STOCK · UNLOCKS WITH YOUR PRO CODE';
+  else if (st === 'unlock') statusLine = disc ? 'DISCONTINUED PRO STOCK · OPEN FOR TESTING HERE' : 'PRO STOCK · OPEN FOR TESTING HERE';
   else statusLine = 'AVAILABLE NOW';
   // the lab process belongs with the stock's identity, not buried in a footnote
   $('pvMeta').textContent = `${f.iso_sim ? `${f.iso} · SIMULATED ISO` : `${f.iso}`} · ${TYPE_TAG[f.type]} · ${statusLine}${f.process ? ` · PROCESS ${f.process}` : ''} · samples rendered by the POCKETROLL engine on a neutral body`;
@@ -1447,7 +1493,7 @@ async function openFilmPreview(f){
   } else if (st === 'avail' || st === 'unlock'){
     btn.textContent = 'LOAD FILM'; btn.disabled = false;
     btn.onclick = () => tryLoadFilm(f);
-    $('pvHint').textContent = f.status.startsWith('disc')
+    $('pvHint').textContent = disc
       ? 'historical stock · its original lab process no longer exists, so this is an approximation — open here for testing'
       : f.tier !== 'free'
       ? 'test build: open here so the science can be checked · in the released web this stock unlocks with a Pro code'
@@ -1455,7 +1501,12 @@ async function openFilmPreview(f){
   } else if (st === 'lock'){
     btn.textContent = 'UNLOCK WITH PRO'; btn.disabled = false;
     btn.onclick = proHint;
-    $('pvHint').textContent = 'finished stock · unlocks with your Pro code · buy once in ⚙ Settings';
+    /* a discontinued stock must say what the rendering IS, on both states of the page: the
+       original lab process no longer exists, so what the engine draws is an approximation —
+       the same statement the historical-stock convention asks for in docs/architecture.md. */
+    $('pvHint').textContent = disc
+      ? 'discontinued stock · its original lab process no longer exists, so the rendering here is an approximation · unlocks with your Pro code · buy once in ⚙ Settings'
+      : 'finished stock · unlocks with your Pro code · buy once in ⚙ Settings';
   } else {
     btn.textContent = 'COMING SOON'; btn.disabled = true; btn.onclick = null;
     $('pvHint').textContent = 'preview of the current tuned version · not loadable yet';
@@ -1475,7 +1526,7 @@ const MANUAL_EDITION = '03';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v52';
+const BUILD = 'pocketroll-v53';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW

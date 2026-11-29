@@ -10,3 +10,10 @@ node_modules/
 scripts/node_modules/
 scripts/.gh-cf/
 reels/
+# scratch work: probes, screenshots, one-off scripts, local dev server
+scratch/
+list.txt
+scripts/dev-server.mjs
+test/extract-context.mjs
+test/private-*.json
+test/private-resp.txt

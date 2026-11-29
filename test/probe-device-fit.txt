@@ -19,6 +19,8 @@
     out.dockInView = inView(dock);
     out.dockPadBottom = getComputedStyle(dock).paddingBottom;
     out.bodyPadTop = getComputedStyle(document.body).paddingTop;
+    out.bodyPadBottom = getComputedStyle(document.body).paddingBottom;
+    out.dockTop = Math.round(rect(dock).top);
 
     const stage = document.getElementById('vfStage');
     const sr = rect(stage);
@@ -30,6 +32,7 @@
     const strip = document.querySelector('.strip');
     out.stripInView = inView(strip);
     out.stripClearsDock = rect(strip).bottom <= rect(dock).top + 2;
+    out.stripBottom = Math.round(rect(strip).bottom);
 
     const cp = document.getElementById('counterPlate');
     out.plateOverflow = cp.scrollWidth > cp.clientWidth + 1;
