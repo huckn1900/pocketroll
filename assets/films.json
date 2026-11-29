@@ -1941,6 +1941,114 @@
     "band": "#d8c9a9",
     "label": "NATSU"
    }
+  },
+  {
+   "id": "budapest",
+   "brand": "PocketRoll",
+   "name": "Budapest 200",
+   "type": "cinema_original",
+   "collection": "cinema",
+   "version": 1,
+   "iso": 200,
+   "iso_sim": true,
+   "status": "original",
+   "story": "Storybook pastels: rose-tinted interiors, lilac shadows, an airy matte light with soft shoulders. An original colour simulation from the Cinema Collection, built from a visual study of The Grand Budapest Hotel (2014, written and directed by Wes Anderson; cinematography Robert Yeoman ASC, his eighth film with Anderson, Oscar and BAFTA-nominated for this one — Kodak): shot entirely in Germany (American Cinematographer, March 2014), set in the fictional mountain resort of Zubrowka; Anderson built an image library whose main reference was the Library of Congress photochrom-print collection of alpine resorts — “sort of like Google Earth for 1905”, Yeoman said — plus a DVD library of Ernst Lubitsch’s 1930s comedies, studied “to familiarize ourselves with the 1.37:1 aspect ratio” used for the 1930s sequences with unusually generous headroom, while the 1960s chapter is 2.40:1 anamorphic on Technovision Techno-Cookes, which Yeoman chose because “they’re not sharp and crisp like Panavision Primo anamorphics” and falloff at the edges in a quality he found interesting (American Cinematographer). The documented camera bodies are Arricam ST with Cooke S4, Technovision/Cooke and Angenieux Optimo lenses; the negative is documented as a single stock — 35mm Kodak Vision3 200T 5213 — with a 2K digital intermediate, rushes at ARRI Film & TV Services Berlin and theatrical prints on Vision 2383 (IMDb technical listing). Unlike films that documented two speeds, this one names one: the simulated 200 follows that documented speed, stated honestly as a simulation, not a claim to the stock. The rose-and-lilac split-tone, the matte flat curve, the lifted blacks and gentle halation below are our own reading of that documented picture-book style and tinted-print reference library — stated nowhere as facts about the film; the fine grain is inference from a documented 200-speed negative. No frame, still or poster from the film was copied; every parameter here is our own colour science.",
+   "inspiration": "The Grand Budapest Hotel (2014) — written and directed by Wes Anderson; cinematography Robert Yeoman ASC; shot entirely in Germany in a fictional Eastern-European resort; three period aspect ratios (1.37 for the 1930s chapter, 2.40 anamorphic for the 1960s, 1.85 for the present-day frame), per the American Cinematographer March 2014 article and the IMDb technical listing. The name “Budapest” is the city word inside the title — not the title itself, and no claim to it. Inspiration reference only — never our brand, never on our artwork; the film title appears nowhere commercially without prior legal review.",
+   "filter_params": {
+    "contrast": 0.95,
+    "black_lift": 0.045,
+    "white_point": 0.9,
+    "saturation": 0.75,
+    "grain_size": 0.9,
+    "grain_strength": 0.18,
+    "tint_highlights": "#e8b6ad",
+    "tint_shadows": "#4a3b4e",
+    "halation": 0.3,
+    "vignette": 0.12,
+    "fade": 0,
+    "wb": [
+     1.03,
+     1,
+     1
+    ],
+    "exposure": 0.05,
+    "highlights": 0.45,
+    "shadows": -0.1,
+    "rgb_matrix": [
+     0.88,
+     0.05,
+     0.07,
+     0.04,
+     0.84,
+     0.12,
+     0.1,
+     0.05,
+     0.85
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0,
+   "leak_strength": 0,
+   "tier": "pro",
+   "can": {
+    "body": "#8f5563",
+    "band": "#d8c9a9",
+    "label": "BUDAPEST"
+   }
+  },
+  {
+   "id": "asteroid",
+   "brand": "PocketRoll",
+   "name": "Asteroid 200",
+   "type": "cinema_original",
+   "collection": "cinema",
+   "version": 1,
+   "iso": 200,
+   "iso_sim": true,
+   "status": "original",
+   "story": "A desert postcard shot into hard noon: chalky whites, ochre dust, dry light, deep shade. An original colour simulation from the Cinema Collection, built from a visual study of Asteroid City (2023, written and directed by Wes Anderson; cinematography Robert Yeoman ASC, his eleventh Anderson feature, all of them shot on film — Kodak): shot on Kodak 35mm colour and black-and-white film stocks on an Arricam ST, framing the action variously at 1.37:1 with Cooke S4 primes and 2.40:1 with ARRI Master Anamorphics (Kodak’s interview with Yeoman; Cinematography World no. 16), in and around Chinchón, Spain, over 35 shooting days from August 30, 2021 (Kodak); the town itself was built from scratch in the Spanish desert, its production designer Adam Stockhausen drawing the whole eponymous set from Bad Day at Black Rock “down to the tar paper” (IndieWire). Yeoman named Bad Day at Black Rock (1955, DP William C. Mellor ASC) and Paris, Texas (Wim Wenders, DP Robby Müller) as references, praising them because “they were not afraid to shoot in the harsh midday sun in the desert and actively used that as an expressive element in their stories” (Kodak interview); the film premiered in competition at Cannes 2023 to a six-minute standing ovation (Cinematography World). The exact negative speeds are not documented in any source we found, so this 200 is ours; the hard-contrast sun curve, the warm ochre highlights against cool dusty shade, and the dry low-saturation midtones are our own reading of that documented practice — stated nowhere as facts about the film; grain is our inference from period desert practice. No frame, still or poster from the film was copied; every parameter here is our own colour science.",
+   "inspiration": "Asteroid City (2023) — written and directed by Wes Anderson; cinematography Robert Yeoman ASC; set in a mid-1950s desert town framed as a story-within-a-stage-play; the town was built from scratch near Chinchón, Spain; its visual references were Bad Day at Black Rock and Paris, Texas (Yeoman’s own account via Kodak; production design via IndieWire). The name “Asteroid” is the common noun inside the title, not the title itself. Inspiration reference only — never our brand, never on our artwork; the film title appears nowhere commercially without prior legal review.",
+   "filter_params": {
+    "contrast": 1.18,
+    "black_lift": 0.02,
+    "white_point": 0.94,
+    "saturation": 0.68,
+    "grain_size": 1.05,
+    "grain_strength": 0.3,
+    "tint_highlights": "#e6a45c",
+    "tint_shadows": "#23343f",
+    "halation": 0.42,
+    "vignette": 0.14,
+    "fade": 0,
+    "wb": [
+     1.06,
+     1,
+     0.92
+    ],
+    "exposure": 0.02,
+    "highlights": 0.6,
+    "shadows": -0.3,
+    "rgb_matrix": [
+     0.92,
+     0.05,
+     0.03,
+     0.05,
+     0.8,
+     0.15,
+     0.06,
+     0.06,
+     0.88
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0,
+   "leak_strength": 0,
+   "tier": "pro",
+   "can": {
+    "body": "#7a4a2b",
+    "band": "#d8c9a9",
+    "label": "ASTEROID"
+   }
   }
  ]
 }

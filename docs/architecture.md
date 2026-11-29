@@ -327,6 +327,45 @@ reading of the documented summer setting and diary structure, stated nowhere as 
 film, and clearly apart from GOLD 200's denser neutral-warm shape and from the cold Kitano
 night stock above. Tuning bumps `version`; no frame, still or grade from the film was copied.
 
+Tenth stock: **BUDAPEST 200** — inspiration: The Grand Budapest Hotel (2014, written and directed
+by Wes Anderson; cinematography Robert Yeoman ASC, his eighth Anderson film, Oscar and BAFTA
+nominated for this one — verified via the Kodak interview and IMDb). Verified specs (American
+Cinematographer March 2014; IMDb technical listing): shot entirely in Germany in a fictional
+Eastern-European mountain resort; Anderson's reference library was mainly the Library of Congress
+photochrom-print collection of alpine resorts ("sort of like Google Earth for 1905", Yeoman said)
+plus Ernst Lubitsch's 1930s comedies, studied to work in the 1.37:1 ratio used for the 1930s
+chapter with unusually generous headroom, while the 1960s chapter is 2.40:1 anamorphic on
+Technovision Techno-Cookes chosen precisely because they "are not sharp and crisp like Panavision
+Primo anamorphics" and fall off at the edges in a quality Yeoman found interesting; camera bodies
+Arricam ST with Cooke S4 and Angenieux Optimo lenses. Unlike every earlier study, this film
+documents **one** negative: Kodak Vision3 200T 5213, with a 2K digital intermediate at ARRI Film
+& TV Services Berlin and theatrical prints on Vision 2383 — so the simulated 200 follows the
+documented speed, stated as a simulation, not a claim to the stock. The rose-and-lilac split-tone,
+the matte flat curve with lifted blacks, the soft shoulder and gentle halation are our own reading
+of that documented picture-book style and tinted-print library, never stated as facts about the
+film; fine grain is inference from the documented 200-speed negative. Visibly apart from every
+other stock — the only airy pastel matte here; faces stay un-dyed (`test/probe-skin.txt`:
+`skinBias >= 0`). The name is the city word inside the title, not the title itself. Tuning bumps
+`version`; no frame, still or grade from the film was copied.
+
+Eleventh stock: **ASTEROID 200** — inspiration: Asteroid City (2023, written and directed by Wes
+Anderson; cinematography Robert Yeoman ASC, his eleventh Anderson feature, all of them shot on
+film — Kodak). Verified specs (Kodak interview with Yeoman; Cinematography World no. 16;
+IndieWire on the production design): shot on Kodak 35mm colour **and** black-and-white film stocks
+on an Arricam ST, framing variously at 1.37:1 with Cooke S4 primes and 2.40:1 with ARRI Master
+Anamorphics; the eponymous town was built from scratch in the Spanish desert near Chinchón over
+35 shooting days from August 30, 2021, its design drawn from Bad Day at Black Rock "down to the
+tar paper"; Yeoman names Bad Day at Black Rock (DP William C. Mellor ASC) and Paris, Texas (DP
+Robby Müller) as references because "they were not afraid to shoot in the harsh midday sun in the
+desert and actively used that as an expressive element in their stories"; premiered in competition
+at Cannes 2023 to a six-minute standing ovation. The exact negative speeds are **not documented**
+in any source found, so this 200 is ours (`iso_sim`); grain is inference from period desert
+practice. The profile expresses that documented hard-noon practice as we read it — punchy contrast,
+chalky whites, warm ochre highlights against cool dusty shade, dry low-saturation midtones — never
+stated as facts about the film; skin stays warm (`skinBias 21`), apart from RETURN's concrete grey
+and GOLD's dense neutral-warm. The name is the common noun inside the title. Tuning bumps
+`version`; no frame, still or grade from the film was copied.
+
 Future directions (not confirmed): Lost in Translation, Paris, Texas. Each would arrive as its
 own studied profile under the same contract.
 
