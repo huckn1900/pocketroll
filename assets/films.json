@@ -1725,6 +1725,114 @@
     "band": "#d8c9a9",
     "label": "CHUKLOK"
    }
+  },
+  {
+   "id": "umi",
+   "brand": "PocketRoll",
+   "name": "Umi 100",
+   "type": "cinema_original",
+   "collection": "cinema",
+   "version": 1,
+   "iso": 100,
+   "iso_sim": true,
+   "status": "original",
+   "story": "The quietest sea: bright, still daylight with almost nothing moving. An original colour simulation from the Cinema Collection, built from a visual study of Ano Natsu, Ichiban Shizukana Umi — literally “That Summer, the Quietest Sea” (1991, directed by Takeshi Kitano; released abroad as A Scene at the Sea): cinematography Katsumi Yanagijima, art direction Osamu Sasaki, editing by Kitano, music Joe Hisaishi; shot on 35mm spherical on Arriflex cameras at Tokyo Laboratory, released at 1.85:1. The film is built almost entirely of fixed-frame compositions — the only camera movements are lateral tracking shots — and its emphasis on seascapes (its very first shot is the glittering sea seen through a garbage-truck windshield) is what reviewers of the period called its visual restraint. The negative stock is not documented for this film, so this speed is ours; the clean, low-saturation sea tones below are our own reading of that documented restraint — stated nowhere as facts about the film. Fine grain is our inference from period low-speed daylight practice. No frame, still or poster from the film was copied; every parameter here is our own colour science.",
+   "inspiration": "A Scene at the Sea (Ano Natsu, Ichiban Shizukana Umi, 1991) — directed and edited by Takeshi Kitano; cinematography Katsumi Yanagijima; art direction Osamu Sasaki; music Joe Hisaishi. Its structure is the deliberate converse of Kids Return — the same cinematographer, and the two scores deliberately similar. Inspiration reference only — never our brand, never on our artwork; the film title appears nowhere commercially without prior legal review.",
+   "filter_params": {
+    "contrast": 1.02,
+    "black_lift": 0.03,
+    "white_point": 0.97,
+    "saturation": 0.7,
+    "grain_size": 0.9,
+    "grain_strength": 0.18,
+    "tint_highlights": "#e6e4d8",
+    "tint_shadows": "#25333f",
+    "halation": 0.12,
+    "vignette": 0.08,
+    "fade": 0,
+    "wb": [
+     0.97,
+     1,
+     1.03
+    ],
+    "exposure": 0.06,
+    "highlights": 0.55,
+    "shadows": -0.06,
+    "rgb_matrix": [
+     0.86,
+     0.1,
+     0.04,
+     0.04,
+     0.84,
+     0.12,
+     0.02,
+     0.1,
+     0.88
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0,
+   "leak_strength": 0,
+   "tier": "pro",
+   "can": {
+    "body": "#16303a",
+    "band": "#d8c9a9",
+    "label": "UMI"
+   }
+  },
+  {
+   "id": "return",
+   "brand": "PocketRoll",
+   "name": "Return 400",
+   "type": "cinema_original",
+   "collection": "cinema",
+   "version": 1,
+   "iso": 400,
+   "iso_sim": true,
+   "status": "original",
+   "story": "The other side of that summer: a bleaker, realistic city, shot plainly and cut to a minimum. An original colour simulation from the Cinema Collection, built from a visual study of Kids Return (キッズ・リターン, 1996, directed by Takeshi Kitano): cinematography by Katsumi Yanagijima — the same cinematographer as A Scene at the Sea, whose sea is the deliberate conceptual opposite of this film’s stylised urban backdrop — shot on 35mm with Eastman EXR 100T 5248 and EXR 500T 5296 negatives on Arriflex 35 BL4 and 535B bodies with Zeiss Super Speed and Angenieux HR lenses at Tokyo Laboratory, released at 1.85:1. It was Kitano’s first film after his 1995 scooter accident; his laconic style here is shown in long takes and long shots trimmed to a minimum by editing. The documented negatives were two different speeds, so a single roll’s speed cannot be read off them — this simulated 400 is our blend, stated as ours; grain follows their documented mixed-speed practice as our inference, and the concrete-grey tones are our own reading of the documented urban backdrop, never stated as facts about the film. No frame, still or poster from the film was copied; every parameter here is our own colour science.",
+   "inspiration": "Kids Return (キッズ・リターン, 1996) — directed and edited by Takeshi Kitano; cinematography Katsumi Yanagijima; art direction Norihiro Isoda; music Joe Hisaishi. The deliberate counterpart of A Scene at the Sea — same cinematographer, mirrored scores. Inspiration reference only — never our brand, never on our artwork; the film title appears nowhere commercially without prior legal review.",
+   "filter_params": {
+    "contrast": 1.16,
+    "black_lift": 0.015,
+    "white_point": 0.94,
+    "saturation": 0.78,
+    "grain_size": 1.45,
+    "grain_strength": 0.45,
+    "tint_highlights": "#d8b287",
+    "tint_shadows": "#232c33",
+    "halation": 0.25,
+    "vignette": 0.16,
+    "fade": 0,
+    "wb": [
+     0.98,
+     1,
+     1.02
+    ],
+    "exposure": -0.12,
+    "highlights": 0.5,
+    "shadows": -0.22,
+    "rgb_matrix": [
+     0.88,
+     0.08,
+     0.04,
+     0.04,
+     0.8,
+     0.16,
+     0.03,
+     0.08,
+     0.89
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0,
+   "leak_strength": 0,
+   "tier": "pro",
+   "can": {
+    "body": "#33352d",
+    "band": "#d8c9a9",
+    "label": "RETURN"
+   }
   }
  ]
 }

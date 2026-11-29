@@ -255,6 +255,37 @@ un-dyed against green rooms, heavier grain. Verified with `test/probe-skin.txt`:
 warm (`skinBias ≥ 0`), visibly distinct from every other collection stock. Tuning bumps
 `version`; no frame, still or grade from the film was copied.
 
+Sixth stock: **UMI 100** — inspiration: A Scene at the Sea (あの夏、静かな海 / Ano Natsu,
+Ichiban Shizukana Umi — literally "That Summer, the Quietest Sea", 1991, directed and edited by
+Takeshi Kitano; cinematography Katsumi Yanagijima, art direction Osamu Sasaki, music Joe
+Hisaishi — credits verified via the BFI Sight & Sound review and IMDb). Verified specs (IMDb
+technical listing): 35mm spherical on Arriflex cameras at Tokyo Laboratory Ltd., theatrical
+release 1.85:1; the negative stock is **not documented**, so the speed is ours (`iso_sim`) and
+the fine grain is inference from period low-speed daylight practice. Documented visual language
+(BFI review): the film is built almost entirely of fixed-frame compositions — the only camera
+movements are lateral tracking shots — its emphasis on seascapes (its first shot is the glittering
+sea through a garbage-truck windshield) is what reviewers called its visual restraint, and its
+structure is the deliberate converse of Kids Return, with the two Hisaishi scores deliberately
+similar. The profile expresses a bright, calm, low-saturation daylight with clean highlight
+roll-off, minimal grain and halation, cool sea-shadow tone and near-neutral skin (verified:
+`skinBias >= 0`, env cooler than skin). Tuning bumps `version`; no frame, still or grade from the
+film was copied.
+
+Seventh stock: **RETURN 400** — inspiration: Kids Return (キッズ・リターン, 1996, directed and
+edited by Takeshi Kitano; cinematography Katsumi Yanagijima — the same DP as A Scene at the Sea,
+whose sea is the conceptual opposite of this film's stylised urban backdrop, per the BFI review;
+art direction Norihiro Isoda — credits verified via Kinema Club and IMDb). Verified specs (IMDb
+technical listing): 35mm negatives **Eastman EXR 100T 5248 and EXR 500T 5296** on Arriflex 35
+BL4/535B bodies with Zeiss Super Speed and Angenieux HR lenses at Tokyo Laboratory Ltd.,
+theatrical release 1.85:1; Kitano's first film after his 1995 scooter accident, laconic long
+takes trimmed to a minimum by editing (Kinema Club review). Because two speeds were documented,
+no single stock speed can be read off the film: the simulated 400 is explicitly our blend between
+the documented 100T and 500T negatives (`iso_sim`), grain follows their mixed-speed practice as
+our inference. The profile sits apart from every other collection stock: concrete-grey urban
+daylight, punchier contrast, gritty grain, a warm sodium-leaning highlight tone against cool
+urban shadows, faces un-dyed (`skinBias >= 0`). Tuning bumps `version`; no frame, still or grade
+from the film was copied.
+
 Future directions (not confirmed): Lost in Translation, Paris, Texas. Each would arrive as its
 own studied profile under the same contract.
 
