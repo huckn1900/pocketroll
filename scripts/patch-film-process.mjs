@@ -24,6 +24,13 @@ const PROCESS = {
   fp4plus: 'B&W', delta3200: 'B&W', acros2: 'B&W', fomapan100: 'B&W', tmax100: 'B&W',
   // P30 is a monochrome developed in a B&W process (Ferrania recommends hand processing)
   'ferrania-p30': 'B&W',
+  // landmark stocks — the lab each one ran on is part of what made it historic.
+  // Double-X and HIE are ordinary B&W chemistry (their story is in the emulsion, not the lab,
+  // and the B&W category already names it); Kodacolor's line became C-22, Vericolor never ran
+  // in Ektacolor chemistry, and Agfa Scala's direct-positive AP-44 existed at designated labs
+  // only — those three are NOT implied by their shelf category, so the card prints them.
+  doublex: 'B&W', hie100: 'B&W',
+  kodacolor: 'C-22', vericolor: 'VERICOLOR', scala200: 'AP-44',
 };
 
 const doc = JSON.parse(fs.readFileSync('assets/films.json', 'utf8'));
@@ -40,8 +47,8 @@ fs.writeFileSync('assets/films.json', JSON.stringify(doc, null, 1));
 const again = JSON.parse(fs.readFileSync('assets/films.json', 'utf8')).films;
 const bad = again.filter(f => (f.collection === 'cinema' ? f.type !== 'cinema_original' : !f.process)
   || (f.type === 'slide' && !['E-6', 'D-70'].includes(f.process))
-  || (f.type === 'bw' && f.process !== 'B&W')
-  || (f.type === 'color_negative' && !['C-41', 'ECN-2'].includes(f.process))
+  || (f.type === 'bw' && !['B&W', 'AP-44'].includes(f.process))
+  || (f.type === 'color_negative' && !['C-41', 'ECN-2', 'C-22', 'VERICOLOR'].includes(f.process))
   || (f.type === 'motion_negative' && f.process !== 'ECN-2'));
 console.log(`assets/films.json: ${again.length} films, ${changed} process changes`);
 if (bad.length) throw new Error('process/type mismatch: ' + bad.map(f => f.id).join(', '));

@@ -407,6 +407,35 @@ Tuning bumps `version`; no frame, still or grade from the film was copied.
 Future directions (not confirmed): Lost in Translation, Paris, Texas. Each would arrive as its
 own studied profile under the same contract.
 
+## Landmark stocks in the classic library (added 2026-11-29, v52)
+
+Five real brand stocks chosen for what they changed about film, not for popularity. They are
+**ordinary catalog profiles** — they carry `brand` and `process`, sit in the CLASSIC library
+under their real categories (B&W / COLOR tabs), and take no `collection:'cinema'`; the naming
+rule is the same as the rest of the library (real stock names in descriptions, covered by the
+MANUAL TRADEMARKS section; product/Pack titles never use them).
+
+| id | stock | why it is a landmark | documented facts | process |
+|---|---|---|---|---|
+| `doublex` | Eastman Double-X 25 (5222) | the B&W negative Hollywood still shoots today | datasheet H-1-5222 (thegrainarchive / Kodak PDF): since 1959, EI 250 daylight / 200 tungsten at gamma 0.65, RMS granularity 14 in D-96, long toe; contrast readings diverge because development changes it | plain `B&W` — its identity is the emulsion, not a lab, so no third shelf line |
+| `kodacolor` | Kodak Kodacolor | first colour negative sold to consumers | launched 1941-12-08 the day after Pearl Harbor, ASA 25 daylight, early colours muted, improved around 1950; sold 1942–1955 (Talbert chronology); the C-22 name belongs to the 1956 Universal ASA 32 | `C-22` |
+| `scala200` | Agfa Scala 200 | the only B&W slide film ever sold commercially — develops straight to a positive | rated 200, push/pull accepted; fine grain, deep blacks, thin midtones reputation; processed only in Agfa-Gevaert's "Scala process AP-44" at designated labs; discontinued 2005 (5ftmag / 125px datasheet / iconpublications) | `AP-44` |
+| `vericolor` | Kodak Vericolor | a colour negative built so indoor tungsten light prints without a colour-correction filter | Kodak E-37 datasheet: own chemistry Type I (VR) at ~100°F on the Vericolor Color Processor Model 145 — never Ektacolor chemistry; red-filter readings slightly lower than Ektacolor; Talbert: from 1971 USA / 1972 UK, Vericolor II Professional Type S / Type L and Commercial SO-172, Type L replaced by Ektacolor Pro Gold 100T. II box-speed numbers are not readable in the sources reached, so its 100 is `iso_sim` | `VERICOLOR` |
+| `hie100` | Kodak HIE | pushed still photography into infrared and out again | B&W + IR to ~900 nm and some UV; still sensitive to visible light but greens fall away; foliage goes white, water and sky go dark; the highlight "glow" is the HIE emulsion's own artefact, not a property of IR light; needs strong filters; Kodak published no usable box speed → the 100 card is `iso_sim`, a working convention of ours; discontinued 2007, replaced by Ilford SFX (Wikipedia / Lomography / 35mmc) | plain `B&W` |
+
+**Historical-stock convention.** A discontinued stock uses `status: 'discontinued (YYYY)'` +
+`era`, and the preview then prints the existing approximation line ("its original lab process
+no longer exists, so this is an approximation"); stocks still in production (Double-X) carry no
+status. The shelf prints the lab only when the category does not imply it (`IMPLIED_LAB`), which
+is why C-22 / AP-44 / VERICOLOR print as a third dark line and the two B&W stocks do not.
+
+**Tuning lesson (Scala).** The engine's curve semantics are sign-based (`app.js` L90–102):
+`shadows` negative **lifts** the whole shadow range (negative-fade), positive **crushes** the
+toe toward black; `highlights` positive rolls the shoulder off, while a reversal clips near-hard
+at a lowered `white_point`. A direct positive is therefore `shadows:+`, low `highlights`, high
+contrast, lowered white point — the first Scala profile used `shadows:-0.55`, which is fade, and
+read as a washed grey print (verified on the six-grid real-scene render, not by assertions).
+
 ## Photo persistence & backup layer (Round⑨, tightened in Round⑮)
 
 - **Storage**: IndexedDB `pocketroll-db` (version 2) holds two stores — `rolls` and `scans`.

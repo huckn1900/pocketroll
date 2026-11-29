@@ -2157,6 +2157,267 @@
     "band": "#d8c9a9",
     "label": "DESERT"
    }
+  },
+  {
+   "id": "doublex",
+   "brand": "Eastman Kodak",
+   "name": "Eastman Double-X 5222",
+   "type": "bw",
+   "iso": 250,
+   "era": "1959–now",
+   "story": "The 1959 panchromatic motion-picture black-and-white stock, unchanged since — Hollywood still shoots black-and-white films on it today. A long toe, thick grain that dances hardest through grey midtones, silver tones over deep blacks; reviews split on contrast because the developer decides it. Kodak's sheet gives EI 250 daylight, 200 tungsten — that is the number on this card.",
+   "filter_params": {
+    "contrast": 1.08,
+    "black_lift": 0.012,
+    "white_point": 0.9,
+    "saturation": 1,
+    "grain_size": 1.45,
+    "grain_strength": 0.42,
+    "tint_highlights": "#d2c2a4",
+    "tint_shadows": "#23292b",
+    "halation": 0.18,
+    "vignette": 0.12,
+    "fade": 0.02,
+    "wb": [
+     1.02,
+     1,
+     0.98
+    ],
+    "exposure": 0,
+    "highlights": 0.65,
+    "shadows": -0.3,
+    "rgb_matrix": [
+     0.35,
+     0.43,
+     0.22,
+     0.33,
+     0.46,
+     0.21,
+     0.31,
+     0.44,
+     0.25
+    ],
+    "grain_color": false
+   },
+   "leak_prob": 0.1,
+   "leak_strength": 0.45,
+   "tier": "pro",
+   "can": {
+    "body": "#2f2d29",
+    "band": "#d8c9a9",
+    "label": "DOUBLE-X"
+   },
+   "process": "B&W"
+  },
+  {
+   "id": "kodacolor",
+   "brand": "Eastman Kodak",
+   "name": "Kodacolor 25",
+   "type": "color_negative",
+   "iso": 25,
+   "status": "discontinued (1955)",
+   "era": "1941–1955",
+   "story": "Kodak's first consumer colour negative — released December 8, 1941, the day after Pearl Harbor, and the first film that made colour prints something an ordinary camera could order from a lab: development came with the roll. Early versions were slow and their colours muted, exactly as period reviews say; an improved version came in 1950, and the line ended in 1955. The C-22 lab it later became known by only arrived in 1956. What those first prints actually looked like is barely documented — this rendering is our reading of the era, not a claim about the film.",
+   "filter_params": {
+    "contrast": 1.1,
+    "black_lift": 0.03,
+    "white_point": 0.96,
+    "saturation": 0.55,
+    "grain_size": 0.8,
+    "grain_strength": 0.14,
+    "tint_highlights": "#d9b583",
+    "tint_shadows": "#463322",
+    "halation": 0.1,
+    "vignette": 0.08,
+    "fade": 0.1,
+    "wb": [
+     1.04,
+     1,
+     0.94
+    ],
+    "exposure": 0.12,
+    "highlights": 0.45,
+    "shadows": -0.15,
+    "rgb_matrix": [
+     0.85,
+     0.12,
+     0.03,
+     0.05,
+     0.72,
+     0.23,
+     0.02,
+     0.18,
+     0.8
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0.12,
+   "leak_strength": 0.5,
+   "tier": "pro",
+   "can": {
+    "body": "#7a4d2a",
+    "band": "#efe6d2",
+    "label": "KODACOLOR"
+   },
+   "process": "C-22"
+  },
+  {
+   "id": "scala200",
+   "brand": "Agfa",
+   "name": "Agfa Scala 200",
+   "type": "bw",
+   "iso": 200,
+   "status": "discontinued (2005)",
+   "era": "until 2005",
+   "story": "The only black-and-white slide film ever sold commercially. It develops straight to a positive — lay it on a lightbox and the image is there as shot. That cost it a lab: only its own AP-44 process, at designated labs, which is why it died with 2005. Very fine grain, deep blacks, and a reputation for thin midtones; rated 200, and pushing or pulling it was accepted. Our rendering keeps the fine grain, the deep blacks, and that thinned-out middle.",
+   "filter_params": {
+    "contrast": 1.35,
+    "black_lift": 0,
+    "white_point": 0.94,
+    "saturation": 1,
+    "grain_size": 0.7,
+    "grain_strength": 0.06,
+    "tint_highlights": "#efe9dd",
+    "tint_shadows": "#101214",
+    "halation": 0.04,
+    "vignette": 0.05,
+    "fade": 0,
+    "wb": [
+     1,
+     1,
+     1
+    ],
+    "exposure": -0.03,
+    "highlights": 0.2,
+    "shadows": 0.6,
+    "rgb_matrix": [
+     0.34,
+     0.42,
+     0.24,
+     0.32,
+     0.44,
+     0.24,
+     0.3,
+     0.42,
+     0.28
+    ],
+    "grain_color": false
+   },
+   "leak_prob": 0.06,
+   "leak_strength": 0.35,
+   "tier": "pro",
+   "can": {
+    "body": "#2b3136",
+    "band": "#d8c9a9",
+    "label": "SCALA"
+   },
+   "process": "AP-44"
+  },
+  {
+   "id": "vericolor",
+   "brand": "Eastman Kodak",
+   "name": "Vericolor II",
+   "type": "color_negative",
+   "iso": 100,
+   "iso_sim": true,
+   "status": "discontinued",
+   "era": "from 1971",
+   "story": "Kodak's fast-lab colour negative line, from 1971 in the USA and 1972 in the UK: it ran on its own chemicals — Type I, VR — at roughly 100°F through Kodak's own Vericolor Color Processor Model 145, never Ektacolor chemistry. Kodak's E-37 sheet states the documented print behaviour: a normally exposed Vericolor negative needs a slightly lower red-filter density reading than the corresponding area of an Ektacolor negative. Vericolor II followed — Talbert's chronology lists Professional Type S and Type L film and Commercial SO-172 roll film, with Ektacolor Pro Gold 100T replacing Type L. II's box-speed numbers are not readable in the sources we reached; this card carries the line's roll-film number — ours, not a claim. The colour here is our reading of a clean commercial print, not a claim about the emulsion.",
+   "filter_params": {
+    "contrast": 1.12,
+    "black_lift": 0.02,
+    "white_point": 0.94,
+    "saturation": 1.02,
+    "grain_size": 0.9,
+    "grain_strength": 0.18,
+    "tint_highlights": "#e2b98d",
+    "tint_shadows": "#3f2f24",
+    "halation": 0.14,
+    "vignette": 0.07,
+    "fade": 0.03,
+    "wb": [
+     1,
+     1,
+     0.97
+    ],
+    "exposure": 0.05,
+    "highlights": 0.55,
+    "shadows": -0.22,
+    "rgb_matrix": [
+     0.82,
+     0.13,
+     0.05,
+     0.04,
+     0.82,
+     0.14,
+     0.03,
+     0.14,
+     0.83
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0.08,
+   "leak_strength": 0.4,
+   "tier": "pro",
+   "can": {
+    "body": "#455058",
+    "band": "#efe6d2",
+    "label": "VERICOLOR"
+   },
+   "process": "VERICOLOR"
+  },
+  {
+   "id": "hie100",
+   "brand": "Eastman Kodak",
+   "name": "Kodak HIE",
+   "type": "bw",
+   "iso": 100,
+   "iso_sim": true,
+   "status": "discontinued (2007)",
+   "era": "until 2007",
+   "story": "Kodak's infrared black-and-white: sensitive to visible light with green weakened, to infrared out to 900 nm, and to some ultraviolet. Foliage goes pale, skies go dark — and the blooming glow on highlights is an artifact of HIE's own emulsion, not of infrared light. Kodak published no usable box speed for it; shooters worked behind strong red filters and metered low, so the 100 on this card is a working convention of ours, not a claim. Discontinued in 2007.",
+   "filter_params": {
+    "contrast": 1.18,
+    "black_lift": 0.01,
+    "white_point": 0.88,
+    "saturation": 1,
+    "grain_size": 1.5,
+    "grain_strength": 0.4,
+    "tint_highlights": "#e9dfc6",
+    "tint_shadows": "#0c1113",
+    "halation": 0.55,
+    "vignette": 0.1,
+    "fade": 0,
+    "wb": [
+     1.12,
+     1,
+     0.8
+    ],
+    "exposure": 0,
+    "highlights": 0.85,
+    "shadows": -0.35,
+    "rgb_matrix": [
+     0.52,
+     0.4,
+     0.08,
+     0.5,
+     0.42,
+     0.08,
+     0.34,
+     0.4,
+     0.26
+    ],
+    "grain_color": false
+   },
+   "leak_prob": 0.1,
+   "leak_strength": 0.45,
+   "tier": "pro",
+   "can": {
+    "body": "#33302a",
+    "band": "#efe6d2",
+    "label": "HIE"
+   },
+   "process": "B&W"
   }
  ]
 }
