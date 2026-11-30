@@ -612,29 +612,22 @@ function renderViewfinder(){
        reading the stage's own width would be circular once this branch narrows it. */
     const pageW = Math.max(120, Math.min(innerWidth, 560) - 52);
     const cur = stage.clientHeight || Math.round(pageW / 1.333);
-    /* 70px is the physical floor: a compact's LCD strip is small, and on the shortest real
-       window (an SE-class phone with browser bars AND the home-indicator inset) the header,
-       the plate and the filmstrip together already spend most of the screen. Anything larger
-       than this floor pushes the filmstrip under the thumb row, which is the one thing this
-       layout may never do. */
-    const tall = Math.max(70, Math.min(Math.round(pageW / feed), cur + finderSlack()));
-    /* the window never flattens: a compact's LCD is never wider than the feed it shows. When
-       the room is shorter than that shape at full page width, the window takes its own shape
-       at a narrower width — a short viewport (SE-class with browser bars) gets a smaller
-       honest window, not a squashed one, and the housing narrows with it so the bezel never
-       frames empty plastic. The width is DERIVED from the height, so the shape stays exactly
-       the feed's; it is never clamped up to a separate floor. */
-    const w = Math.max(80, Math.round(tall * feed));
-    const housing = stage.parentElement;
+    /* 70px is the physical floor for the glass: a compact's LCD strip is small, and on the
+       shortest real window (an SE-class phone with browser bars AND the home-indicator inset)
+       the header, the plate and the filmstrip together already spend most of the screen. */
+    const room = Math.max(70, cur + finderSlack());
+    /* THE HOUSING NEVER NARROWS: a compact's body is as wide as the page, so the dark box
+       keeps its natural full width and its edges meet the screen's edges on every phone.
+       Only the glass shrinks when the room cannot spare that shape's height — never by
+       flattening (the shape stays exactly the feed's): at a narrower width, centred inside
+       the housing the way a small LCD sits centred in a wide camera face. */
+    const w = Math.max(80, Math.min(pageW, Math.round(room * feed)));
     if (Math.abs(stage.offsetWidth - w) > 1 || stage.style.height) {
       stage.style.width = w >= pageW ? '' : w + 'px';
       stage.style.height = '';
+      stage.style.marginInline = w >= pageW ? '' : 'auto';
     }
-    if (housing) {
-      const hw = w >= pageW ? '' : (w + 24) + 'px';
-      if (housing.style.width !== hw) { housing.style.width = hw; housing.style.marginInline = hw ? 'auto' : ''; }
-    }
-    box = tall > 0 ? w / tall : feed;
+    box = feed;
   }
   if (Math.abs(vfAspect - box) > 0.005){
     vfAspect = box;
@@ -1526,7 +1519,7 @@ const MANUAL_EDITION = '03';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v53';
+const BUILD = 'pocketroll-v54';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
