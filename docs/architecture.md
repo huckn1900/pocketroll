@@ -32,9 +32,11 @@ pocketroll/
 ├── app.js              FilmEngine, profiles/casts, app state, every renderer, boot & wiring
 ├── storage/
 │   ├── database.js     IndexedDB v2 (rolls + scans), openDB/getAll/put/delete, storage estimate
-│   ├── current-roll.js the roll in the camera: identity, record, save/drop/restore, scan save
+│   ├── current-roll.js the roll in the camera: identity, record, save/drop/restore, scan save,
+│   │                   plus the waiting shelf: pending-marked rolls and loading one when the chamber is empty
 │   ├── archive.js      developed rolls, legacy migration, thumbs, whole-roll zip export
-│   └── backup.js       schemaVersion 2 payload, validation (rolls + inCamera), restore plan, merge committed in one transaction
+│   └── backup.js       schemaVersion 2 payload (rolls + scans + inCamera + waiting), validation,
+│                       restore plan, merge committed in one transaction; size gates before parsing
 ├── film/
 │   ├── roll-manager.js applying stock, threading a new roll, the lifecycle gate
 │   └── development.js  back door, the one-tank develop run, bell, contact sheet
@@ -73,11 +75,16 @@ Every content item/pack carries:
 
 ## Current implementation status (web prototype)
 
-- The shipped library is measured from `assets/`, not written in docs: **28 film profiles** and
-  **18 camera bodies**. Distribution today — films: 5 `free/current`, 21 `pro/current`, 1
-  `pro/discontinued (2009)` (Kodachrome 64, D-70 lab, rendered as an approximation), 1
-  `expansion/coming`; bodies: 5 `free/ready`, 13 `pro` (premium compacts such as Contax T2,
-  MJU-II, GR1v, TC-01, L35AF). `scripts/patch-tiers.mjs` tags every profile with
+- The shipped library is measured from `assets/`, not written in docs: **46 film profiles** and
+  **18 camera bodies**. Distribution today — films: 5 `free/current`, 22 `pro/current`, 5
+  `pro/discontinued` (Kodachrome 64 D-70 shut down 2009; Kodacolor 1955; Scala 200 2005;
+  Vericolor; HiE-100 2007 — each rendered as an approximation, stated on the shelf), 13
+  `pro/original` (the CINEMA COLLECTION: original POCKETROLL stocks carrying
+  `collection:'cinema'`, never a real brand stock), 1 `expansion/coming` (COMING SOON, not
+  purchasable). Bodies: 5 `free/ready`, 13 `pro` (premium compacts such as Contax T2,
+  MJU-II, GR1v, TC-01, L35AF). The status fields — current / original / discontinued / expansion —
+  are kept distinct in the data; the shelf prints what each record actually says.
+  `scripts/patch-tiers.mjs` tags every profile with
   `tier: free|pro|expansion` — the free five are gold200, portra400, hp5plus, velvia50, colorplus
   (one per film family) and trip35, instamatic, af35m, lca, t4. Adding content = adding a profile
   file plus its entitlement; nothing else changes.
@@ -466,20 +473,40 @@ read as a washed grey print (verified on the six-grid real-scene render, not by 
   same record the Pro APK's RollManager/gallery will ship, so the archive format doubles as the
   interchange format.
 - **Backup & Restore** (`schemaVersion: 2`): one JSON export carrying counts + rolls + scans + the
-  roll currently in the camera — a user holding only an undeveloped roll is exportable, because the
-  exposures in the chamber are what they own right now (`backupPayload()` answers eligibility, so
-  `backupAll()` never refuses a live roll). Import validates structure first: shelf records and the
-  `inCamera` record are held to the same standard (identity, body, stock, gate, real exposures with
-  an image source this app can actually write), unusable records are reported as skipped, never
-  silently repaired. The plan — "will restore N rolls · N frames · N scans · latent frames go back
-  into the camera · what you already kept stays kept" — is shown before CONFIRM. Re-imports merge by
-  id (refresh, never pile up).
+  roll currently in the camera + the **waiting rolls** — a user holding only undeveloped rolls is
+  exportable, because the exposures in the chamber and the ones on the waiting shelf are what they
+  own right now (`backupPayload()` answers eligibility, `counts.latent` = chamber + waiting frames).
+  A file over 40 MB is refused before parsing; frames beyond 6 MB in one roll are refused, not
+  half-read. Import validates structure first: shelf records, the `inCamera` record and every
+  `waiting` entry are held to the same standard (identity, body, stock, gate, real exposures with
+  an image source this app can actually write) **and the gear they name must really exist**:
+  `validateCurrentRoll()` resolves `camId`/`filmId` through the library — or, for legacy backups
+  without ids, the exact printed names — and refuses a record naming a body or stock this app does
+  not have, naming what is missing. A bad gear record is never silently loaded into whichever
+  camera happens to be selected. Unusable records are reported as skipped, usable ones are kept; a
+  file with nothing usable leaves the archive intact. The plan — "will restore N rolls · N frames ·
+  N scans · latent frames go back into the camera / wait in storage until this roll resolves ·
+  N undeveloped roll(s) rejoin the waiting shelf · what you already kept stays kept" — is shown
+  before CONFIRM, including the case where the file names the very roll the camera holds (that
+  entry is skipped and the plan says so). Re-imports merge by id (refresh, never pile up).
+- **Pending rolls — a camera never holds two shooting rolls**: the chamber is exactly one record
+  with no marker; any other undeveloped roll carries `pending: true` in its store record and shows
+  on the **waiting shelf** of the deck roll page, stating why it waits (a roll is in the camera —
+  resolve it first) until LOAD is allowed. Waiting rolls survive refresh and restart
+  (`loadArchives()` keeps the newest shooting record as the chamber and demotes the rest, marked,
+  with a plain note). `loadWaitingRoll()` only loads into an empty, undeveloped camera and clears
+  the marker when the store agrees. An import into an occupied camera never overwrites the chamber
+  roll; an import whose roll is the chamber's own id is skipped.
 - **The restore is atomic**: the merged shelf is computed in memory, then committed as **one**
-  IndexedDB readwrite transaction across both stores (`idbApply()`) — including the delete that
-  clears the chamber's old record when an empty camera takes the imported roll. The transaction
-  completes or aborts as a unit, so no partial restore is possible; the app applies the restored
-  state (rolls, scans, camera, frames, counter, film) only after the store agrees, and a failed
-  write leaves both the database and the current camera state exactly as they were.
+  IndexedDB readwrite transaction across both stores (`idbApply()`) — including the waiting records,
+  and the delete that clears the chamber's old record when an empty camera takes the imported roll.
+  The transaction completes or aborts as a unit, so no partial restore is possible; the app applies
+  the restored state (rolls, scans, camera, frames, counter, film) only after the store agrees, and
+  a failed write leaves both the database and the current camera state exactly as they were.
+- **On a degraded device nothing is claimed that did not land**: with no IndexedDB the app never
+  reports scans or undeveloped rolls as restored. Developed rolls go into the small localStorage
+  shelf (up to six, survives a refresh); scans and undeveloped rolls stay in the file; the toast
+  says exactly what stayed in the file instead of reporting success.
 - **Backup data is untrusted**: image URLs are validated against the formats the app writes
   (`safeImageURL()` — canvas data URLs, blob URLs) and placed through real elements
   (`document.createElement('img')` + `img.src`) or an escaped CSS `url()` (`cssUrl()`), never

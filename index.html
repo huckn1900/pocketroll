@@ -1077,6 +1077,13 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
         <button class="darkbtn" id="developRoll" style="display:none">DEVELOP ROLL</button>
         <button class="darkbtn" id="sheetBtn" style="display:none">CONTACT SHEET ↓</button>
         <button class="darkbtn small" id="doorBtn">OPEN BACK DOOR — spool out (undeveloped frames fog)</button>
+        <!-- The waiting shelf lives on this roll page: an undeveloped roll restored while the
+             camera is busy is shown here and threads only once this camera is empty —
+             one camera, one roll at a time. -->
+        <div class="divide" id="waitingDiv" style="display:none"></div>
+        <h2 id="waitingHead" style="display:none">WAITING ROLLS</h2>
+        <div class="note" id="waitingRoll" style="display:none"></div>
+        <button class="darkbtn small" id="waitingLoad" style="display:none">LOAD WAITING ROLL</button>
         <div class="legend" id="stripLegend">
           <div><i class="un"></i>UNEXPOSED</div>
           <div><i class="lat"></i>EXPOSED · LATENT</div>

@@ -7,6 +7,11 @@
 'use strict';
 
 const BACKUP_SCHEMA = 2;
+/* Trust bounds for an imported file: a whole archive this app ever writes stays far under
+   these; anything bigger is either not ours or a file no device can hold, and it is refused
+   with a stated reason instead of parsed to death. */
+const MAX_BACKUP_BYTES = 40e6; // the file itself
+const MAX_FRAME_BYTES = 6e6;   // one frame's image source (a canvas JPEG is a fraction of this)
 let pendingBackup = null; // the validated plan, shown before the user confirms
 
 /* The payload is built separately from the download so a caller can test what a file would
@@ -14,11 +19,13 @@ let pendingBackup = null; // the validated plan, shown before the user confirms
    developed shelf would lose the exposures that have not been developed yet. */
 function backupPayload(){
   const inCamera = rollInCamera() ? rollRecord() : null;
-  if (!state.rolls.length && !state.scans.length && !inCamera) return null;
+  const waiting = (state.waiting || []).slice();
+  if (!state.rolls.length && !state.scans.length && !inCamera && !waiting.length) return null;
   const frames = state.rolls.reduce((n, r) => n + (r.frames?.length || 0), 0);
+  const latentFrames = (inCamera ? inCamera.frames.length : 0) + waiting.reduce((n, r) => n + (r.frames?.length || 0), 0);
   return { app: 'pocketroll', schemaVersion: BACKUP_SCHEMA, version: 1, exported: new Date().toISOString(),
-    counts: { rolls: state.rolls.length, frames, scans: state.scans.length, latent: inCamera ? inCamera.frames.length : 0 },
-    rolls: state.rolls, scans: state.scans, inCamera };
+    counts: { rolls: state.rolls.length, frames, scans: state.scans.length, latent: latentFrames },
+    rolls: state.rolls, scans: state.scans, inCamera, waiting };
 }
 function backupAll(){
   const payload = backupPayload();
@@ -31,15 +38,18 @@ function backupAll(){
   const latent = payload.counts.latent ? ` · ${payload.counts.latent} latent frames in the camera` : '';
   toast(`exported ${payload.counts.rolls} rolls · ${payload.counts.frames} frames · ${payload.counts.scans} scans${latent} · restore the file on any device`);
 }
-/* Frames carry the image source the app can render; anything else is an incomplete record,
-   stated in the plan rather than written. */
+/* Frames carry the image source the app can render (a canvas data URL, already format-checked
+   by safeImageURL); an oversized source is not a frame this app ever wrote, so the record is
+   stated as incomplete in the plan rather than written. */
 function frameList(list){
   if (!Array.isArray(list)) return null;
   const out = [];
   for (const f of list){
     const u = f && safeImageURL(f.u || f.url);
-    if (!u) return null;
-    out.push({ u, t: safeImageURL(f.t) || u, fav: !!(f && f.fav) });
+    if (!u || u.length > MAX_FRAME_BYTES) return null;
+    const t = safeImageURL(f.t);
+    if (t && t.length > MAX_FRAME_BYTES) return null;
+    out.push({ u, t: t || u, fav: !!(f && f.fav) });
   }
   return out.length ? out : null;
 }
@@ -65,29 +75,46 @@ function validateCurrentRoll(rec){
   const capacity = num(rec.capacity) ?? (/135/.test(format) ? 36 : null);
   if (capacity === null || capacity < 1 || frames.length > capacity) return null;
   const shotsLeft = num(rec.shotsLeft) ?? Math.max(0, capacity - frames.length);
-  /* A record may name its gear or point at it by id; either way the app must be able to load
-     it. Ids are matched against the library the app actually has — a record pointing at a body
-     or stock we do not own is refused rather than loaded into the wrong camera. */
+  /* A record may name its gear or point at it by id — both are legitimate shapes older files
+     wrote. Either way the app must be able to LOAD the gear: an id must match a profile in
+     the library, and a name must match the library's brand + model/stock exactly. Nothing is
+     ever loaded into whatever the app happens to hold right now; a record pointing at a body
+     or stock we do not own is refused, with the reason stated in the plan. */
   const camId = typeof rec.camId === 'string' ? rec.camId : (typeof rec.cameraId === 'string' ? rec.cameraId : '');
   const filmId = typeof rec.filmId === 'string' ? rec.filmId : '';
-  const camProfile = (state.cameras || []).find(c => c.id === camId);
-  const filmProfile = (state.films || []).find(f => f.id === filmId);
-  /* The record names its gear the way the app prints it (brand + model / brand + name). A
-     file that only carries ids gets the same names from the library we actually have; a file
-     pointing at a body or stock we do not own is refused rather than loaded into the wrong
-     camera. */
-  const cam = (typeof rec.cam === 'string' && rec.cam) ? rec.cam
-    : (camProfile ? `${camProfile.brand} ${camProfile.model}` : '');
-  const film = (typeof rec.film === 'string' && rec.film) ? rec.film
-    : (filmProfile ? `${filmProfile.brand} ${filmProfile.name}` : '');
-  if (!cam || !film) return null;
+  const namedCam = (typeof rec.cam === 'string' && rec.cam) ? rec.cam : (typeof rec.camera === 'string' ? rec.camera : '');
+  const namedFilm = (typeof rec.film === 'string' && rec.film) ? rec.film : (typeof rec.stock === 'string' ? rec.stock : '');
+  const cams = state.cameras || [], films = state.films || [];
+  const camProfile = camId ? cams.find(c => c.id === camId) : (namedCam ? cams.find(c => `${c.brand} ${c.model}` === namedCam) : null);
+  const filmProfile = filmId ? films.find(f => f.id === filmId) : (namedFilm ? films.find(f => `${f.brand} ${f.name}` === namedFilm) : null);
+  if (!camProfile || !filmProfile) return null;
+  const cam = `${camProfile.brand} ${camProfile.model}`;
+  const film = `${filmProfile.brand} ${filmProfile.name}`;
   const loadedAt = Number.isFinite(Number(rec.loadedAt)) ? Number(rec.loadedAt) : Date.now();
   return { id: rec.id, status: 'shooting', developed: false,
-    camId: camId || '', cam,
-    filmId: filmId || '', film,
-    iso: typeof rec.iso === 'number' ? rec.iso : (filmProfile?.iso ?? null),
+    camId: camProfile.id, cam,
+    filmId: filmProfile.id, film,
+    iso: typeof rec.iso === 'number' ? rec.iso : (filmProfile.iso ?? null),
     shotsLeft: Math.min(shotsLeft, capacity), capacity, format,
     loadedAt, frames };
+}
+/* Why a camera roll was refused when its gear is the problem: the thing it names that this
+   app does not have. '' for any other kind of incomplete record. Legacy files may name gear
+   as strings instead of ids (cameraId/cam/film are legitimate older shapes), so the names are
+   matched against the library too before the record is called unresolvable. */
+function gearProblem(rec){
+  if (!rec || typeof rec !== 'object') return '';
+  const camId = typeof rec.camId === 'string' ? rec.camId : (typeof rec.cameraId === 'string' ? rec.cameraId : '');
+  const filmId = typeof rec.filmId === 'string' ? rec.filmId : '';
+  const cams = state.cameras || [], films = state.films || [];
+  const namedCam = (typeof rec.cam === 'string' && rec.cam) || (typeof rec.camera === 'string' && rec.camera) || '';
+  const namedFilm = (typeof rec.film === 'string' && rec.film) || (typeof rec.stock === 'string' && rec.stock) || '';
+  const camOk = camId ? cams.some(c => c.id === camId) : namedCam ? cams.some(c => `${c.brand} ${c.model}` === namedCam) : false;
+  const filmOk = filmId ? films.some(f => f.id === filmId) : namedFilm ? films.some(f => `${f.brand} ${f.name}` === namedFilm) : false;
+  if (!camOk && !filmOk) return String(rec.id || 'this roll') + ' (names a camera and a stock this app does not have)';
+  if (!camOk) return camId ? `camera "${camId}" (this app does not have that body)` : `camera "${namedCam}" (this app does not have that body)`;
+  if (!filmOk) return filmId ? `film "${filmId}" (this app does not have that stock)` : `stock "${namedFilm}" (this app does not have that stock)`;
+  return '';
 }
 function validateBackup(j){
   if (!j || j.app !== 'pocketroll') return { ok: false, why: 'not a pocketroll backup file · your archive stays untouched' };
@@ -107,19 +134,40 @@ function validateBackup(j){
   if (j.inCamera) {
     const rec = validateCurrentRoll(j.inCamera);
     if (rec) inCamera = rec;
-    else bad.push(String((j.inCamera && j.inCamera.id) || 'roll in the camera') + ' (camera roll incomplete)');
+    else {
+      /* If the gear is what cannot be resolved, that is the reason the plan shows — not a vague "incomplete". */
+      bad.push(gearProblem(j.inCamera) || String((j.inCamera && j.inCamera.id) || 'roll in the camera') + ' (camera roll incomplete)');
+    }
+  }
+  /* Waiting rolls travel in their own array: they are undeveloped like the chamber roll, and
+     an import must never promote them to shelf records — they re-enter as pending. */
+  const goodWaiting = [];
+  for (const w of (Array.isArray(j.waiting) ? j.waiting : [])) {
+    const rec = validateCurrentRoll(w);
+    if (rec) goodWaiting.push({ ...rec, pending: true });
+    else bad.push(gearProblem(w) || String((w && w.id) || 'waiting roll') + ' (waiting roll incomplete)');
   }
   const frames = goodRolls.reduce((n, r) => n + r.frames.length, 0);
-  return { ok: goodRolls.length > 0 || goodScans.length > 0 || !!inCamera,
+  return { ok: goodRolls.length > 0 || goodScans.length > 0 || !!inCamera || goodWaiting.length > 0,
     why: 'no usable records in this file · your archive stays untouched',
-    rolls: goodRolls, scans: goodScans, frames, bad, inCamera };
+    rolls: goodRolls, scans: goodScans, frames, bad, inCamera, waiting: goodWaiting };
 }
 function planText(v){
+  /* The plan says in advance where the latent roll will land: an occupied camera means it
+     waits on the ROLL page; a file naming the very roll the camera holds will be skipped. */
+  const sameId = v.inCamera && rollInCamera() && v.inCamera.id === state.rollId;
+  const camLine = !v.inCamera ? '' : sameId
+    ? ` · the file names the same roll as the camera · that entry will be skipped`
+    : ` · ${v.inCamera.frames.length} latent frames ${rollInCamera() ? 'wait in storage until this roll resolves' : 'go back into the camera'}`;
   return `will restore ${v.rolls.length} roll${v.rolls.length === 1 ? '' : 's'} · ${v.frames} frame${v.frames === 1 ? '' : 's'} · ${v.scans.length} scan${v.scans.length === 1 ? '' : 's'}`
-    + (v.inCamera ? ` · ${v.inCamera.frames.length} latent frames go back into the camera` : '')
+    + camLine
+    + (v.waiting.length ? ` · ${v.waiting.length} undeveloped roll${v.waiting.length === 1 ? '' : 's'} rejoin the waiting shelf` : '')
     + ` · what you already kept stays kept${v.bad.length ? ` · ${v.bad.length} incomplete record${v.bad.length === 1 ? '' : 's'} skipped` : ''}`;
 }
 async function restoreFile(file, { preview = false } = {}){
+  /* An untrusted file is bounded before it is parsed: a huge JSON would freeze the page, and
+     a file this big is not an archive this app ever wrote. */
+  if (file.size > MAX_BACKUP_BYTES) { toast(`backup file is over ${Math.round(MAX_BACKUP_BYTES / 1e6)} MB · refused · your archive stays untouched`); return; }
   let j;
   try { j = JSON.parse(await file.text()); } catch { toast('backup file could not be read · your archive stays untouched'); return; }
   const v = validateBackup(j);
@@ -159,38 +207,89 @@ async function applyBackup(v){
   }
   mergedRolls.sort((a, b) => (b.developedAt || 0) - (a.developedAt || 0));
   mergedScans.sort((a, b) => (b.date || 0) - (a.date || 0));
-  /* A camera holds one roll. If the user is mid-roll, the imported latent roll stays on
-     record and comes back once that roll is developed or fogged — never silently replacing it.
-     Only an empty chamber takes the imported roll, and then the chamber's own record leaves
-     the store in the same transaction that writes the new one. */
-  const takesCamera = !!v.inCamera && !rollInCamera();
-  const deletes = takesCamera && state.rollId ? [state.rollId] : [];
-  if (v.inCamera) puts.push([v.inCamera, DB_STORE]);
-  try {
-    if (db) await idbApply({ puts, deletes });
-    else { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(mergedRolls.slice(0, 6))); } // degraded device: small local shelf
-  } catch {
-    pendingBackup = null;
-    const plan = $('restorePlan'); if (plan) plan.style.display = 'none';
-    toast('could not write the restored records · your archive and the roll in the camera are unchanged');
-    return;
+  /* A camera holds one roll. If the user is mid-roll, an imported latent roll WAITS in
+     storage marked pending — never silently replacing the chamber's roll, never leaving a
+     second unambiguous shooting record behind. Only an empty chamber takes it, and then the
+     chamber's own record leaves the store in the same transaction that writes the new one.
+     An import carrying the same id as the roll in the camera is skipped: merging it would
+     silently rewrite the roll the user is shooting through. */
+  let inCamera = v.inCamera;
+  const notes = [];
+  if (inCamera && rollInCamera() && inCamera.id === state.rollId) {
+    notes.push('a roll in the file has the same id as the roll in the camera · skipped, your roll stays as it is');
+    inCamera = null;
+  } else if (inCamera && rollInCamera()) {
+    inCamera = { ...inCamera, pending: true };
   }
-  // the store agreed: only now does the app take the restored state
-  state.rolls = mergedRolls;
-  state.scans = mergedScans;
+  const takesCamera = !!inCamera && !rollInCamera();
+  const deletes = takesCamera && state.rollId ? [state.rollId] : [];
+  /* Waiting rolls from the file re-enter as waiting — never as shelf records, never into a
+     chamber that already holds a roll, never over the roll that shares their id. */
+  const waitingRecs = [];
+  for (const w of (v.waiting || [])) {
+    if (inCamera && w.id === inCamera.id) continue; // the chamber entry above is the same roll
+    if (w.id === state.rollId) { notes.push('a waiting roll in the file shares the id of the roll in the camera · skipped'); continue; }
+    waitingRecs.push({ ...w, pending: true });
+    puts.push([waitingRecs[waitingRecs.length - 1], DB_STORE]);
+  }
+  if (db) {
+    if (inCamera) puts.push([inCamera, DB_STORE]);
+    try { await idbApply({ puts, deletes }); }
+    catch {
+      pendingBackup = null;
+      const plan = $('restorePlan'); if (plan) plan.style.display = 'none';
+      toast('could not write the restored records · your archive and the roll in the camera are unchanged');
+      return;
+    }
+    // the store agreed: only now does the app take the restored state
+    state.rolls = mergedRolls;
+    state.scans = mergedScans;
+    if (waitingRecs.length) {
+      state.waiting = [...(state.waiting || []).filter(w => !waitingRecs.some(x => x.id === w.id)), ...waitingRecs];
+      notes.push(`${waitingRecs.length} undeveloped roll${waitingRecs.length === 1 ? '' : 's'} rejoined the waiting shelf on the ROLL page`);
+    }
+  } else {
+    /* Degraded device: the small localStorage shelf is the only thing that survives a
+       refresh here — it holds developed rolls, up to six. Scans and undeveloped rolls have
+       no fallback that survives a refresh, so they are NOT added to the session and NOT
+       claimed as restored: the user's file still holds everything, and the toast says
+       exactly what landed and what stayed in the file. */
+    const fits = mergedRolls.slice(0, 6);
+    if (mergedRolls.length > fits.length) notes.push(`${mergedRolls.length - fits.length} older rolls did not fit this device's small shelf · they stay in your file`);
+    if (v.scans.length) notes.push(`${v.scans.length} scan${v.scans.length === 1 ? '' : 's'} cannot be stored on this device · they stay in your file`);
+    if (v.inCamera) notes.push('the undeveloped roll in the file cannot be restored here · this device has no storage for a roll in the camera · your file keeps it');
+    if (waitingRecs.length) notes.push(`${waitingRecs.length} undeveloped roll${waitingRecs.length === 1 ? '' : 's'} in the file cannot be kept on this device · they stay in your file`);
+    try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(fits)); }
+    catch {
+      pendingBackup = null;
+      const plan = $('restorePlan'); if (plan) plan.style.display = 'none';
+      toast('could not write even the small shelf · your archive is unchanged · your backup file stays as it is');
+      return;
+    }
+    state.rolls = fits;
+  }
   let camNote = '';
-  if (v.inCamera) {
-    if (!takesCamera) {
-      pendingRoll = v.inCamera;
-      camNote = ' · a roll is already in the camera: the restored latent roll waits in storage until it resolves';
-    } else {
+  if (db && inCamera) {
+    if (takesCamera) {
       state.rollId = null; state.frames = []; state.developed = false; state.sheet = null;
-      try { restoreCurrentRoll(v.inCamera); camNote = ` · ${v.inCamera.frames.length} latent frames went back into the camera`; }
-      catch { pendingRoll = v.inCamera; camNote = ' · the restored roll is on record; reload the page to put it in the camera'; }
+      if (restoreCurrentRoll(inCamera)) camNote = ` · ${inCamera.frames.length} latent frames went back into the camera`;
+      else {
+        /* the gear could not be loaded: the record stays on the shelf as waiting, never in the camera */
+        inCamera.pending = true;
+        try { await idbPut(inCamera); } catch {}
+        state.waiting = [...(state.waiting || []), inCamera];
+        camNote = ' · the roll names gear this app no longer has · it stays on record on the ROLL page';
+      }
+    } else {
+      state.waiting = [...(state.waiting || []).filter(w => w.id !== inCamera.id), inCamera];
+      camNote = ' · a roll is already in the camera: the latent roll from the file waits on the ROLL page until that roll resolves';
     }
   }
   renderArchive();
-  toast(`restored ${added} roll${added === 1 ? '' : 's'} · ${scanAdded} scan${scanAdded === 1 ? '' : 's'} · ${dupes} already here, refreshed${v.bad.length ? ` · ${v.bad.length} incomplete records skipped` : ''}${camNote}`);
+  renderRollPage();
+  const rollsN = db ? added : Math.min(mergedRolls.length, 6);
+  const scansN = db ? scanAdded : 0;
+  toast(`restored ${rollsN} roll${rollsN === 1 ? '' : 's'} · ${scansN} scan${scansN === 1 ? '' : 's'} · ${dupes} already here, refreshed${v.bad.length ? ` · ${v.bad.length} incomplete records skipped` : ''}${notes.map(n => ` · ${n}`).join('')}${camNote}`);
   pendingBackup = null;
   const plan = $('restorePlan'); if (plan) plan.style.display = 'none';
 }

@@ -25,14 +25,24 @@ async function loadArchives(){
         if (legacy.length) localStorage.removeItem(ARCHIVE_KEY);
       } catch {}
     }
-    // a roll still in the camera is not archive: it goes back into the camera on boot
-    pendingRoll = all.find(r => r.status === 'shooting') || null;
+    /* Undeveloped rolls are not archive. Exactly one record may be the camera's roll (no
+       pending mark); anything else is a WAITING roll on the shelf. If storage ever holds more
+       than one unmarked shooting record — a buggy older import — the newest one is the camera's
+       roll and the rest are demoted to waiting right here, so storage never keeps ambiguous
+       chamber rolls and a camera never accidentally has several shooting rolls. */
+    const shooting = all.filter(r => r.status === 'shooting').sort((a, b) => (b.loadedAt || 0) - (a.loadedAt || 0));
+    state.chamber = shooting[0] || null;
+    state.waiting = shooting.slice(1);
+    if (state.waiting.length) {
+      for (const r of state.waiting) { r.pending = true; try { await idbPut(r); } catch {} }
+      toast(`${state.waiting.length} undeveloped roll${state.waiting.length === 1 ? '' : 's'} found · the camera keeps its own roll · the others wait on the ROLL page`);
+    }
     state.rolls = developed.sort((a, b) => (b.developedAt || 0) - (a.developedAt || 0));
     try { state.scans = (await idbGetAll(SCAN_STORE)).sort((a, b) => (b.date || 0) - (a.date || 0)); } catch { state.scans = []; }
   } catch (e) {
     db = null; storageBroken = true; // degraded environment: small local shelf, stated plainly
     try { state.rolls = JSON.parse(localStorage.getItem(ARCHIVE_KEY)) || []; } catch { state.rolls = []; }
-    pendingRoll = null;
+    state.chamber = null; state.waiting = [];
     toast('device storage unavailable · photos live in this session only — export a backup from GALLERY');
   }
 }

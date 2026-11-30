@@ -413,7 +413,10 @@ const state = { cameras: [], films: [], cam: null, film: null, shotsLeft: 36, fr
   rollId: null, developed: false, rolls: [], battery: 92, opts: loadOpts(), sheet: null, persisted: false,
   /* frames the light destroyed are a mark on the strip, not data in the roll: the count and
      the record stay empty, the cells stay visible until a fresh roll is threaded. */
-  fogged: 0 };
+  fogged: 0,
+  /* chamber: the unmarked shooting record read at boot; waiting: pending rolls on the shelf.
+     Both are classified by loadArchives — one camera holds exactly one chamber roll. */
+  chamber: null, waiting: [] };
 /* The helper pages (calibration grid, sound lab) load this file for FilmEngine and the cast
    table only — they have no viewfinder, so the engine is built when there is one to draw into. */
 const vf = $('viewfinder');
@@ -526,6 +529,29 @@ function renderRollPage(){
   $('developMain').style.display = !!state.rollId && has && state.shotsLeft === 0 && !state.developed ? '' : 'none';
   $('developMain').textContent = `DEVELOP ROLL · ${state.frames.length} EXPOSURES DONE`;
   $('developMain').disabled = isDeveloping;
+  /* The waiting shelf is part of this roll page: undeveloped rolls restored while the chamber
+     was busy (or whose gear could not load) are stated here, and thread only once this camera
+     is empty — one camera, one roll at a time. */
+  const wr = $('waitingRoll');
+  if (wr){
+    const list = waitingRolls();
+    $('waitingDiv').style.display = $('waitingHead').style.display = list.length ? '' : 'none';
+    if (!list.length){ wr.style.display = 'none'; $('waitingLoad').style.display = 'none'; }
+    else {
+      const first = list[0];
+      const gear = `${first.film || first.filmId || 'unknown stock'} · ${first.cam || first.camId || 'unknown body'}`;
+      const frames = (first.frames || []).length;
+      const gearOk = !!state.films.find(f => f.id === first.filmId) && !!state.cameras.find(c => c.id === first.camId);
+      const why = isDeveloping ? ' · the developer is running · wait for the fixer'
+        : state.developed ? ' · waits until this developed roll is archived'
+        : rollInCamera() ? ' · waits until this roll develops or you open the back door'
+        : gearOk ? ' · ready to thread into this camera'
+        : ' · names gear this app no longer has · kept on record, not loaded';
+      wr.textContent = `${gear} · ${frames} frame${frames === 1 ? '' : 's'} latent${why}${list.length > 1 ? ` · ${list.length - 1} more on the shelf` : ''}`;
+      wr.style.display = '';
+      $('waitingLoad').style.display = !isDeveloping && !state.developed && !rollInCamera() && gearOk ? '' : 'none';
+    }
+  }
 }
 
 /* sleep is a shared util: the developer phases and the preview both wait on it. */
@@ -1519,7 +1545,7 @@ const MANUAL_EDITION = '03';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v54';
+const BUILD = 'pocketroll-v55';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -1597,11 +1623,20 @@ async function boot(){
      same roll back with the same frames and the same counter — the ritual survives a refresh.
      Test hooks that name gear explicitly (?cam/?film/?autoshot/?dev/?fresh) start clean so
      checks stay deterministic. The roll in the camera is never replaced by a fresh one: a
-     restore must not leave a second empty roll on record behind it. */
+     restore must not leave a second empty roll on record behind it. Waiting rolls (pending)
+     stay on the shelf until the chamber resolves; if a record's gear is gone from the library
+     it is demoted to waiting with the reason stated, never loaded into the wrong camera. */
   const freshIntent = q.has('cam') || q.has('film') || q.has('autoshot') || q.has('dev') || q.has('fresh');
-  if (!freshIntent && pendingRoll) {
-    restoreCurrentRoll(pendingRoll);
-    if (!state.film) applyFilm(fil); // a restored roll always names its stock on the plate
+  if (!freshIntent && state.chamber) {
+    const rec = state.chamber; state.chamber = null;
+    if (restoreCurrentRoll(rec)) {
+      if (state.waiting.length) toast(`${state.waiting.length} undeveloped roll${state.waiting.length === 1 ? '' : 's'} waiting · they load on the ROLL page once this one resolves`);
+    } else {
+      rec.pending = true; state.waiting = [...waitingRolls(), rec];
+      try { await idbPut(rec); } catch {}
+      loadFilm(fil, { force: true });
+      renderStrip();
+    }
   } else {
     loadFilm(fil, { force: true });
     renderStrip();
@@ -1685,6 +1720,9 @@ async function boot(){
     }
   };
   $('doorBtn').onclick = backDoor;
+  // the waiting shelf threads a restored roll only into an empty chamber: the button on the
+  // roll page appears exactly when the camera can accept it (see renderRollPage)
+  const wl = $('waitingLoad'); if (wl) wl.onclick = loadWaitingRoll;
   $('developRoll').onclick = developRoll;
   $('developMain').onclick = developRoll;
   $('sheetBtn').onclick = () => { if (state.sheet) download(state.sheet, 'sheet'); else toast('develop a roll first'); };
