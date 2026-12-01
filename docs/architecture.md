@@ -684,7 +684,7 @@ switch noted in source, Nikon 35Ti ±2/1/3, Hexar AF ±2 with its up/down button
 `focus_sys` (`af`/`screen` bodies carry no marks — a distance knob they never had must not
 appear; `zone`/`scale`/`rf` bodies carry their real detents, `∞` always last). A body that
 declared a control not in the researched table is rejected by the patch. The controls live in
-the CAMERA deck, never on the main screen.
+the CAMERA deck, never on the main screen. Half-pressing the shutter is the AF body's focus moment: a projected finder confirmation stays locked while the button is held, and a display that only answers the half-press (TC-1) lights for exactly the press — releasing or cancelling clears both, and the half-press never exposes a frame (`controls-check` asserts all of it).
 
 **Exposure compensation is an exposure stage, not a filter.** `FilmEngine.setEV(ev)` recomputes
 the same linear `2^stops` gain the film's own `filter_params.exposure` uses, applied before the

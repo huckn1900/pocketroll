@@ -164,6 +164,28 @@ check(f.zone.val === '1.2 m' && f.zone.info.mode === 'zone focus' && f.zone.info
 check(f.zm && f.zm.focus === 'zone focus' && f.zm.focusDist === '1.2 m' && !f.zm.sim, 'the zone choice rides with the frame', JSON.stringify(f.zm));
 check(!f.af.ctlShown, 'an AF body shows no focus knob — its focus is the camera\'s own', JSON.stringify(f.af));
 
+/* ── 6b. the half-press is real: TC-1's finder display lights, an AF confirmation locks ── */
+const PRESS = `(async () => {
+  const down = new PointerEvent('pointerdown', { bubbles: true });
+  const up = new PointerEvent('pointerup', { bubbles: true });
+  $('shutter').dispatchEvent(down);
+  const led = document.querySelector('.vf-led.onpress');
+  const lit = !!led && led.classList.contains('lit');
+  const conf = [...document.querySelectorAll('[data-confirm]')];
+  const locked = conf.length > 0 && conf.every(el => el.classList.contains('lock'));
+  const frames = state.frames.length;               // a half-press must not expose anything
+  window.dispatchEvent(up);
+  await new Promise(r => setTimeout(r, 150));
+  const cleared = [...document.querySelectorAll('.vf-led.onpress')].every(el => !el.classList.contains('lit')) &&
+    [...document.querySelectorAll('[data-confirm]')].every(el => !el.classList.contains('lock'));
+  return { lit, locked, cleared, frames }; })()`;
+const prC = await J(`${base}/index.html?cam=contaxt2&autoshot=0`, PRESS, 3000);
+check(prC.locked && prC.frames === 0, 'the Contax T2 finder confirmation locks on the half-press and exposes nothing', JSON.stringify(prC));
+check(prC.cleared, 'releasing the press returns the finder to its rest', JSON.stringify(prC));
+const prT = await J(`${base}/index.html?cam=tc01&autoshot=0`, PRESS, 3000);
+check(prT.lit && prT.frames === 0, 'the TC-1 finder display answers the half-press only, as its manual describes', JSON.stringify(prT));
+check(prT.cleared, 'the TC-1 display goes dark again when the press is released', JSON.stringify(prT));
+
 /* ── 6. shooting journal: per roll, survives reload, editable after developing, in backup ── */
 const WAIT_FRAMES = `const sleep = ms => new Promise(r => setTimeout(r, ms));
   for (let i = 0; i < 20; i++) { if (state.frames.length >= 3) break; await sleep(600); }`;
