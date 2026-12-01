@@ -677,14 +677,38 @@ actual use (`test/controls-check.mjs`), and none of them touches the viewfinder 
 film simulation.
 
 **Capability table.** `assets/cameras.json` gains three profile fields, written only by
-`scripts/patch-controls.mjs` and refused if a marker has no manual source: `ev_comp`
-(range in stops, step in fractions — Contax T2 ±2/1/3, GR1v ±2/1/3 with its auto-bracket
-switch noted in source, Nikon 35Ti ±2/1/3, Hexar AF ±2 with its up/down button),
-`self_timer` (must be exactly `[2,10]` — Canon AF35M lever, MJU-II and Hexar buttons), and
+`scripts/patch-camera-controls.mjs` (it replaces the earlier draft `patch-controls.mjs`, which
+is not shipped in the source package) and refused if a marker has no source. The researched
+table, per body: `ev_comp` (range in stops, step in the body's own detents — Contax T2 ±2
+**half-stops** on its rotating compensation dial · Ricoh GR1v ±2 **half-stops**, the top dial
+clicks in half EV increments · Minolta TC-01 ±4 **half-stops**, the widest dial in the bag ·
+Nikon 35Ti ±2 **third-stops** on the Command Dial · Hexar AF ±2 third-stops — the compensation
+is real but on the machine it is set by the up/down grip buttons, stated in the profile note as
+an abstraction; bodies whose compensation was *not a dial* declare nothing: the Big Mini's ±1.5
+is a flash-off mode property, and the GA645's claimed ±2 could not be confirmed); `self_timer`
+(Minolta TC-01 `[2,10]` — its spec states a dual-mode, cancellable, lamp-signalled countdown;
+AF35M, MJU-II, XA, GA645, 35Ti and Hexar declare a single `[10]` delay, MJU-II's true ~12 s
+stated in the note; bodies whose timer existence could not be established declare nothing); and
 `focus_sys` (`af`/`screen` bodies carry no marks — a distance knob they never had must not
-appear; `zone`/`scale`/`rf` bodies carry their real detents, `∞` always last). A body that
-declared a control not in the researched table is rejected by the patch. The controls live in
-the CAMERA deck, never on the main screen. Half-pressing the shutter is the AF body's focus moment: a projected finder confirmation stays locked while the button is held, and a display that only answers the half-press (TC-1) lights for exactly the press — releasing or cancelling clears both, and the half-press never exposes a frame (`controls-check` asserts all of it).
+appear; zone-focus Trip 35 carries its own two zones `1.2 m → ∞`, `∞` always last; LC-A declares
+its zone scale without invented detents; XA / Rollei 35 / Canonet QL17 really focus by patch or
+printed scale but no readable source states the graduations, so they carry **no marks and no
+knob**, and their frames state the method as *user-selected/simulated*, never a measurement).
+Internal state is always held in 1/3-stop integers; a half-stop body rounds on its own 1.5-stop
+scale (`evGrad()`), so a dial only lands on detents the real machine had. A body that declared
+a control not in the researched table is rejected by the patch. The controls live in the CAMERA
+deck, never on the main screen. Half-pressing the shutter is the AF body's focus moment: a
+projected finder confirmation stays locked while the button is held, and a display that only
+answers the half-press (TC-1) lights for exactly the press — releasing or cancelling clears
+both, and the half-press never exposes a frame (`controls-check` asserts all of it).
+
+**What stays UNKNOWN — deliberately undeclared.** Timer *existence* could not be established
+for Contax T2, GR1v, Big Mini, P67 and Canonet QL17 (the 10 s line quoted for the T2 belongs
+to the TVS); delay *seconds* could not be established for AF35M, XA, 35Ti, Hexar (MJU-II's is
+~12 s by user reports, stated in the note); *printed focus graduations* could not be
+established for XA's distance-scale window, Rollei 35's scale or QL17's patch; the GA645's
+claimed ±2 EV dial could not be confirmed. Those bodies show no control and the docs claim
+nothing for them — a guess is not a capability.
 
 **Exposure compensation is an exposure stage, not a filter.** `FilmEngine.setEV(ev)` recomputes
 the same linear `2^stops` gain the film's own `filter_params.exposure` uses, applied before the
@@ -696,7 +720,10 @@ the new stock keeps being compensated. The manual states exactly this and `contr
 asserts both directions, including that the gain equals `2^(filmBase + dialled)`.
 
 **Self timer** (`camera/self-timer.js`, one instance, single countdown): a press with a lever
-set starts 2 s or 10 s and exposes nothing; the finished countdown **is** the exposure —
+set starts the **body's own declared delay** and exposes nothing — TC-01 counts its real 2 s or
+10 s, single-delay bodies count their one delay, and a value the body never declared is refused
+(`selectTimer` only accepts that profile's `modes`; the lever cycles OFF → declared delays → OFF,
+no invented detents). The finished countdown **is** the exposure —
 `finishSelfTimer()` calls `capture({ timerFired: true })` and the shutter gate in
 `camera/capture.js` treats that release as the frame itself, never as a new press (an earlier
 build re-counted forever; the regression asserts exactly one frame per press and real elapsed
@@ -708,7 +735,7 @@ in `sounds.html` pending an audition choice).
 **Frame record** (`camera/capture.js`, `exposureMeta()`): every exposure stores body id/name,
 stock id/name, ISO, timestamp, EV as dialed, flash state, focus mode and distance at the
 moment of capture. It is frozen per frame — a later body or film swap never rewrites earlier
-frames (asserted). `storage/backup.js` whitelists the fields on export and clamps them; old
+frames (asserted). `storage/backup.js` whitelists the fields on export — names bounded, ISO 6–12000, timestamp finite, flash `on|off`, distances ≤24 chars — and the EV field is bounded by the **widest dial any body declares** (±4, the TC-01): a value outside every real dial is refused, not quietly clamped down. Old
 backups without `meta` restore unchanged. The frame detail in the archive prints the record,
 marking a dialled distance `SIMULATED` — the app never claims a measured distance (no device
 API is used).

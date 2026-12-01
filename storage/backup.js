@@ -53,7 +53,9 @@ function frameMeta(m){
   for (const k of ['camName', 'filmName', 'focus']) if (typeof m[k] === 'string' && m[k]) out[k] = m[k].slice(0, 60);
   if (Number.isFinite(m.iso)) out.iso = Math.max(6, Math.min(12000, Math.round(m.iso)));
   if (Number.isFinite(m.ts)) out.ts = Math.max(0, Math.floor(m.ts));
-  if (Number.isFinite(m.ev)) out.ev = Math.max(-2, Math.min(2, m.ev));
+  // the compensation a frame was exposed with: bounded by the widest dial any body declares
+  // (the TC-1's function dial reaches ±4 EV) — a value outside every real dial is refused, not clamped down.
+  if (Number.isFinite(m.ev) && m.ev >= -4 && m.ev <= 4) out.ev = m.ev;
   if (m.flash === 'on' || m.flash === 'off') out.flash = m.flash;
   if (typeof m.focusDist === 'string' && m.focusDist) out.focusDist = m.focusDist.slice(0, 24);
   if (m.sim === true) out.sim = true;

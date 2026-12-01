@@ -493,11 +493,18 @@ function fmtEV(th){
   const v = Math.abs(th) / 3;
   return (th > 0 ? '+' : '−') + v.toFixed(1);
 }
+/* The graduation of a body's compensation dial is its own: Contax T2 and GR1v click in
+   half-stops, the Hexar and 35Ti in thirds, the TC-1's function dial ±4 EV in half-stops.
+   Turning the app's control moves it one graduation of THAT body and can never leave the
+   range the body's dial had. */
+function evGrad(){ return state.cam?.ev_comp?.step === '1/2' ? 1.5 : 1; }
 function applyEV(thirds){
   /* Only a body whose profile declares a compensation dial can hold an EV value. A body
      that never had one stays at the meter's own reading: state 0, no dial, no gain. */
-  const lim = state.cam?.ev_comp ? (state.cam.ev_comp.range || 2) * 3 : 0;
-  state.ev = Math.max(-lim, Math.min(lim, Math.round(thirds)));
+  const cam = state.cam;
+  const lim = cam?.ev_comp ? (cam.ev_comp.range || 2) * 3 : 0;
+  const g = cam?.ev_comp ? evGrad() : 1;
+  state.ev = Math.max(-lim, Math.min(lim, Math.round(thirds / g) * g));
   if (engine) engine.setEV(state.ev / 3);
   renderCamControls();
 }
@@ -508,9 +515,21 @@ function resetBodyControls(){
   cancelSelfTimer();
   applyEV(0);
 }
-/* The delay lever exists only on bodies whose profile declares a self timer; the two delays
-   are 2 s (a quick self-portrait) and 10 s (walk into the frame) — anything else is OFF. */
-function selectTimer(sec){ state.timerMode = (sec === 2 || sec === 10) && state.cam?.self_timer ? sec : 0; renderCamControls(); }
+/* The delay lever exists only on bodies whose profile declares a self timer, and only in
+   the delays that body really offered — a camera with a single 10 s delay has no 2 s detent.
+   2 s (a quick self-portrait) and 10 s (walk into the frame) are the app's supported delays;
+   anything else is OFF. */
+function selectTimer(sec){
+  const modes = state.cam?.self_timer?.modes || [];
+  state.timerMode = modes.includes(sec) ? sec : 0;
+  renderCamControls();
+}
+/* The lever moves through this body's own detents: OFF then each delay it really had, back to OFF. */
+function leverCycle(){
+  const modes = state.cam?.self_timer?.modes || [];
+  const detents = [0, ...modes];
+  selectTimer(detents[(detents.indexOf(state.timerMode) + 1) % detents.length]);
+}
 /* The focus the shutter captured: the body's own system, and for a scale body which detent
    was set. No device reports a real distance, so zone/scale values are stated as the user's
    setting and the simulated rangefinder says so plainly. */
@@ -1874,16 +1893,26 @@ async function boot(){
     if (q.get('dev') === '1') setTimeout(developRoll, 2600); // test hook: develop the roll after autoshots
   });
 
-  $('shutter').onclick = capture;
+  /* The shutter is the release, not a button with a feature menu behind it. Pressing it with
+     the delay lever set starts the camera's countdown (the exposure comes only when the
+     countdown finishes — a press never becomes a frame early). Pressing again while it counts
+     cancels it, exactly as a real camera: no photo was taken, the lever stays where it was,
+     pressing once more starts a fresh countdown. Bodies without a timer never take this path. */
+  const pressRelease = () => {
+    if (timerRunning()){ cancelSelfTimer(); return; }
+    if (state.timerMode && state.cam?.self_timer){ startSelfTimer(state.timerMode); return; }
+    capture();
+  };
+  $('shutter').onclick = pressRelease;
   /* The body's own controls, wired to the dials in the deck — not generic settings:
      the compensation dial turns in one-third stops, the delay lever moves through its
      detents OFF → 2 s → 10 s, and the focus knob only answers on bodies whose profile
      says it had one. Everything here passes through the same gating renderCamControls shows. */
   const evDown = $('evDown'), evUp = $('evUp');
-  if (evDown) evDown.onclick = () => applyEV(state.ev - 1);
-  if (evUp) evUp.onclick = () => applyEV(state.ev + 1);
+  if (evDown) evDown.onclick = () => applyEV(state.ev - evGrad());
+  if (evUp) evUp.onclick = () => applyEV(state.ev + evGrad());
   const lever = $('timerLever');
-  if (lever) lever.onclick = () => selectTimer(state.timerMode === 0 ? 2 : state.timerMode === 2 ? 10 : 0);
+  if (lever) lever.onclick = leverCycle;
   const focusPrev = $('focusPrev'), focusNext = $('focusNext');
   const focusIdx = () => state.focusSel == null ? (state.cam?.focus_sys?.marks.length || 1) - 1 : state.focusSel;
   if (focusPrev) focusPrev.onclick = () => selectFocus(focusIdx() - 1);
@@ -2026,7 +2055,7 @@ async function boot(){
     restoreFile(new File([JSON.stringify(demo)], 'pocketroll-backup.json', { type: 'application/json' }), { preview: true });
   }
   // spacebar is the shutter — but never while a page (roll/gallery/settings) is open
-  document.addEventListener('keydown', (e) => { if (e.code === 'Space' && !document.querySelector('.modal.open')) { e.preventDefault(); capture(); } });
+  document.addEventListener('keydown', (e) => { if (e.code === 'Space' && !document.querySelector('.modal.open')) { e.preventDefault(); pressRelease(); } });
 }
 window.FilmEngine = FilmEngine;
 window.CAMERA_CAST = CAMERA_CAST;

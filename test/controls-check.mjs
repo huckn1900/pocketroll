@@ -69,7 +69,7 @@ const GATE = `(async () => {
   pick('instamatic'); m.inst = { focus: disp('focusCtl') };
   return m; })()`;
 const g = await J(`${base}/index.html?cam=trip35`, GATE, 3000);
-check(g.ev === 4 && g.timer === 3 && g.focus === 18, 'capabilities declared: 4 EV dials · 3 timer levers · 18 focus systems', `markers wrong: ${JSON.stringify(g)}`);
+check(g.ev === 5 && g.timer === 7 && g.focus === 18, 'capabilities declared: 5 EV dials · 7 timer levers · 18 focus systems', `markers wrong: ${JSON.stringify(g)}`);
 check(g.trip35.focus === 'shown' && g.trip35.ev === 'hidden' && g.trip35.timer === 'hidden', 'Trip 35 shows its zone scale only — no dial, no lever', JSON.stringify(g.trip35));
 check(g.t4.ev === 'hidden' && g.t4.timer === 'hidden' && g.t4.focus === 'hidden', 'Yashica T4 shows nothing it never had', JSON.stringify(g.t4));
 check(g.t2.ev === 'shown' && g.t2.timer === 'hidden', 'Contax T2 shows the ±2 EV dial, no timer', JSON.stringify(g.t2));
@@ -105,11 +105,14 @@ check(e.afterFilm && e.afterFilm.ev === 6 && Math.abs(e.afterFilm.gain - e.after
   'changing film never moves the dial — it keeps compensating the new stock', JSON.stringify(e.afterFilm));
 
 /* ── 3. negative / zero / positive EV recorded on each frame ── */
-const META = `(async () => { await capture(); await capture(); await capture();
-  const ms = state.frames.map(f => f.meta);
-  const later = state.frames[0].meta.camId;
+/* The browser profile is reused across navigations, so the chamber roll can already hold
+   frames from earlier sections: every count below is a DELTA, never an absolute. */
+const META = `(async () => { const before = state.frames.length;
+  await capture(); await capture(); await capture();
+  const ms = state.frames.slice(before).map(f => f.meta);
+  const later = ms[0].camId;
   loadCamera(state.cameras.find(c => c.id === 't4'));
-  return { evs: ms.map(m => m.ev), first: ms[0], camAfterSwap: state.frames[0].meta.camId === later }; })()`;
+  return { evs: ms.map(m => m.ev), first: ms[0], camAfterSwap: state.frames.slice(before)[0].meta.camId === later }; })()`;
 const mm = await J(`${base}/index.html?cam=contaxt2&film=hp5plus&ev=-1&autoshot=0`, META, 3000);
 check(mm.evs.join(',') === '-1,-1,-1', 'each frame carries the EV the dial stood at (−1 EV ×3)', JSON.stringify(mm.evs));
 check(mm.first.camId === 'contaxt2' && mm.first.filmId === 'hp5plus' && mm.first.iso === 400
@@ -117,52 +120,85 @@ check(mm.first.camId === 'contaxt2' && mm.first.filmId === 'hp5plus' && mm.first
 check(mm.camAfterSwap, 'changing the body later never rewrites a frame already taken', 'frame meta was rewritten');
 
 /* ── 4. self timer: press starts a countdown; the frame comes ONLY when it finishes ── */
+/* TC-01 is the honest dual-delay body: Minolta's own spec sheet prints "Self-Timer: 10 or
+   2 second delay; cancellable; lamp signals countdown" — the only profile that really had both. */
 const T2 = `(async () => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const before = state.frames.length;
   const t0 = Date.now();
-  $('shutter').click(); const started = { frames: state.frames.length, running: timerRunning() };
+  $('shutter').click(); const started = { added: state.frames.length - before, running: timerRunning() };
   await sleep(3200);
-  const done = { frames: state.frames.length, running: timerRunning(), seconds: (Date.now() - t0) / 1000 };
+  const done = { added: state.frames.length - before, running: timerRunning(), seconds: (Date.now() - t0) / 1000 };
   $('shutter').click(); const rearm = timerRunning();
   $('shutter').click(); await sleep(350);
-  const cancelled = { frames: state.frames.length, running: timerRunning() };
+  const cancelled = { added: state.frames.length - before, running: timerRunning() };
   return { started, done, rearm, cancelled }; })()`;
-const t = await J(`${base}/index.html?cam=af35m&film=hp5plus&timer=2&autoshot=0`, T2, 3000);
-check(!t.started.frames && t.started.running, 'with the lever set, a press exposes nothing and starts the countdown', JSON.stringify(t.started));
-check(t.done.frames === 1 && !t.done.running, 'the countdown exposes exactly ONE frame when it finishes', JSON.stringify(t.done));
+const t = await J(`${base}/index.html?cam=tc01&film=hp5plus&timer=2&autoshot=0`, T2, 3000);
+check(!t.started.added && t.started.running, 'with the lever set, a press exposes nothing and starts the countdown', JSON.stringify(t.started));
+check(t.done.added === 1 && !t.done.running, 'the countdown exposes exactly ONE frame when it finishes', JSON.stringify(t.done));
 check(t.done.seconds >= 2 && t.done.seconds < 4, 'the delay is real time (~2 s), not instant', String(t.done.seconds));
-check(t.rearm && t.cancelled.frames === t.done.frames && !t.cancelled.running, 'a second press counts again; pressing while counting cancels and takes no photo', JSON.stringify(t.cancelled));
+check(t.rearm && t.cancelled.added === t.done.added && !t.cancelled.running, 'a second press counts again; pressing while counting cancels and takes no photo', JSON.stringify(t.cancelled));
+
+/* A body whose real timer was a single delay gets only that detent — and the AF35M is the
+   honest case: Canon states a timer exists but never states its seconds, so the profile
+   declares the 10 s mode with a note and refuses 2 s. */
+const SINGLE = `(async () => {
+  const pick = id => loadCamera(state.cameras.find(c => c.id === id));
+  pick('af35m'); selectTimer(2); const two = { mode: state.timerMode, text: $('timerLever').textContent };
+  selectTimer(10); const ten = { mode: state.timerMode, text: $('timerLever').textContent };
+  leverCycle(); const back = state.timerMode;
+  pick('t4'); const none = { shown: $('timerCtl').style.display === 'none' };
+  return { two, ten, back, none }; })()`;
+const sg = await J(`${base}/index.html?cam=af35m&film=gold200&autoshot=0`, SINGLE, 3000);
+check(sg.two.mode === 0 && sg.two.text === 'OFF', 'a single-delay body has no 2 s detent — AF35M refuses it', JSON.stringify(sg.two));
+check(sg.ten.mode === 10 && sg.ten.text === '10 SEC', 'its declared delay is the lever\'s only detent', JSON.stringify(sg.ten));
+check(sg.back === 0, 'the lever cycles back to OFF', String(sg.back));
+check(sg.none.shown, 'a body without a timer shows no lever at all', JSON.stringify(sg.none));
 
 const T10 = `(async () => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  $('shutter').click(); const started = { frames: state.frames.length, running: timerRunning(), count: $('timerCount').textContent };
+  const before = state.frames.length;
+  $('shutter').click(); const started = { added: state.frames.length - before, running: timerRunning(), count: $('timerCount').textContent };
   await sleep(2600);
-  const mid = { frames: state.frames.length, running: timerRunning(), count: $('timerCount').textContent };
+  const mid = { added: state.frames.length - before, running: timerRunning(), count: $('timerCount').textContent };
   loadCamera(state.cameras.find(c => c.id === 't4'));
-  const swapped = { running: timerRunning(), mode: state.timerMode, frames: state.frames.length };
+  const swapped = { running: timerRunning(), mode: state.timerMode, added: state.frames.length - before };
   return { started, mid, swapped }; })()`;
 const ten = await J(`${base}/index.html?cam=mju2&film=gold200&timer=10&autoshot=0`, T10, 3000);
-check(ten.started.running && ten.started.frames === 0 && ten.started.count === '10', 'the 10 s lever counts down from 10 with nothing exposed', JSON.stringify(ten.started));
-check(ten.mid.running && ten.mid.frames === 0 && Number(ten.mid.count) <= 8, 'the countdown really ticks (7–8 s left after 2.6 s)', JSON.stringify(ten.mid));
-check(!ten.swapped.running && ten.swapped.mode === 0 && !ten.swapped.frames, 'changing bodies cancels a running timer and takes no photo', JSON.stringify(ten.swapped));
+check(ten.started.running && !ten.started.added && ten.started.count === '10', 'the 10 s lever counts down from 10 with nothing exposed', JSON.stringify(ten.started));
+check(ten.mid.running && !ten.mid.added && Number(ten.mid.count) <= 8, 'the countdown really ticks (7–8 s left after 2.6 s)', JSON.stringify(ten.mid));
+check(!ten.swapped.running && ten.swapped.mode === 0 && !ten.swapped.added, 'changing bodies cancels a running timer and takes no photo', JSON.stringify(ten.swapped));
 
-/* ── 5. focus: the knob exists only where the body had one; it records a setting ── */
+/* ── 5. focus: the knob exists only where the body really had readable marks ── */
+/* The XA focuses by patch and lever, but no readable source states its printed graduations —
+   so it gets NO knob (nothing invented), and its frames say plainly: simulated patch, no distance. */
 const FC = `(async () => {
   const pick = id => loadCamera(state.cameras.find(c => c.id === id));
-  pick('xa'); selectFocus(0); const near = { val: $('focusVal').textContent, note: $('focusNote').textContent, info: focusInfo() };
-  await capture(); const fm = state.frames[0] && state.frames[0].meta;
-  selectFocus(3); const far = { val: $('focusVal').textContent, disabled: $('focusNext').disabled };
+  pick('xa'); const rf = { shown: $('focusCtl').style.display !== 'none', info: focusInfo() };
+  const before = state.frames.length;
+  await capture(); const fm = state.frames.slice(before)[0] && state.frames.slice(before)[0].meta;
   pick('trip35'); selectFocus(0); const zone = { val: $('focusVal').textContent, info: focusInfo() };
   await capture(); const zm = state.frames[state.frames.length - 1].meta;
+  selectFocus(1); const far = { val: $('focusVal').textContent, disabled: $('focusNext').disabled };
   pick('gr1v'); const af = { ctlShown: $('focusCtl').style.display !== 'none' };
-  return { near, far, fm, zone, zm, af }; })()`;
+  /* The Pentax 6×7 prints a different frame size: with frames still in the camera the swap
+     is refused (PART D body-swap compatibility). An empty chamber lets it through. */
+  pick('p67'); const refused = { camStill: state.cam.id, told: $('toast') && $('toast').textContent };
+  state.frames = [];         // the chamber emptied — in real use: develop it, or fog the back door
+  const swapped = pick('p67');
+  const scr = { ctlShown: $('focusCtl').style.display !== 'none', mode: focusInfo().mode, swapped };
+  const css = await (await fetch('index.html')).text();
+  return { rf, fm, zone, zm, far, af, refused, scr, patchCss: css.includes('--focus-shift') }; })()`;
 const f = await J(`${base}/index.html?cam=xa&film=gold200&autoshot=0`, FC, 3000);
-check(f.near.val === '0.7 m' && f.near.note === 'SIMULATED' && f.near.info.sim === true, 'the XA knob dials its real scale and says the patch is simulated', JSON.stringify(f.near));
-check(f.fm && f.fm.focus === 'rangefinder patch (simulated)' && f.fm.focusDist === '0.7 m' && f.fm.sim === true, 'the frame records the dialled distance, marked simulated', JSON.stringify(f.fm));
-check(f.far.val === '∞' && f.far.disabled, 'the scale rests at infinity and the knob cannot go past it', JSON.stringify(f.far));
+check(!f.rf.shown && f.rf.info.sim === true && f.rf.info.dist === null, 'the XA prints no invented scale: no knob, patch stated as simulated', JSON.stringify(f.rf));
+check(f.fm && f.fm.focus === 'rangefinder patch (simulated)' && !f.fm.focusDist && f.fm.sim === true, 'the frame records the simulated patch and no distance', JSON.stringify(f.fm));
 check(f.zone.val === '1.2 m' && f.zone.info.mode === 'zone focus' && f.zone.info.sim === false, 'Trip 35 offers its own two zones — stated as a zone, not a measurement', JSON.stringify(f.zone));
 check(f.zm && f.zm.focus === 'zone focus' && f.zm.focusDist === '1.2 m' && !f.zm.sim, 'the zone choice rides with the frame', JSON.stringify(f.zm));
+check(f.far.val === '∞' && f.far.disabled, 'the zone scale rests at infinity and cannot go past it', JSON.stringify(f.far));
 check(!f.af.ctlShown, 'an AF body shows no focus knob — its focus is the camera\'s own', JSON.stringify(f.af));
+check(f.refused.camStill === 'gr1v', 'a roll with frames refuses a body that prints a different frame size', JSON.stringify(f.refused));
+check(f.scr.swapped && !f.scr.ctlShown && f.scr.mode.includes('focusing screen'), 'an empty chamber lets the SLR in: names its focus path, offers no distance knob', JSON.stringify(f.scr));
+check(f.patchCss, 'the rangefinder patch answers its knob in CSS (parallax grows as focus nears)', String(f.patchCss));
 
 /* ── 6b. the half-press is real: TC-1's finder display lights, an AF confirmation locks ── */
 const PRESS = `(async () => {
@@ -196,7 +232,7 @@ const JW = `(async () => {
   const payload = backupPayload();
   return { rollId: state.rollId, frames: state.frames.length, inPayload: !!(payload && payload.journals || []).some(j => j.rollId === state.rollId && j.notes.length > 0) }; })()`;
 const jw = await J(`${base}/index.html?cam=t4&film=hp5plus&autoshot=1&shots=3`, JW, 3400);
-check(jw && jw.frames === 3 && jw.inPayload, 'the notebook travels in the backup payload', JSON.stringify(jw));
+check(jw && jw.inPayload && jw.frames >= 3, 'a latent roll with a notebook carries it in the backup payload', JSON.stringify(jw));
 
 /* the app reopened WITHOUT test hooks (a plain reopen, not a fresh test run): the roll
    and its journal come back, filled in the deck */
