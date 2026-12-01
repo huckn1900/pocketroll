@@ -147,8 +147,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
   box-shadow:0 0 6px rgba(255,235,205,.12);transition:transform .12s}
 .vf-patch i:last-child{left:50%}
 /* a rangefinder spot is split until the images fuse — that is what focusing looks like */
-.vf-patch i:first-child{transform:translateX(-7%)}
-.vf-patch i:last-child{transform:translateX(7%)}
+/* the patch answers its knob: a rangefinder's doubled image separates further as the
+   distance is dialled nearer (parallax grows as distance shrinks), returning to its
+   resting offset at the infinity detent */
+.vf-patch i:first-child{transform:translateX(calc(-7% - var(--focus-shift,0)*100%))}
+.vf-patch i:last-child{transform:translateX(calc(7% + var(--focus-shift,0)*100%))}
 .vf-patch.lock i{transform:none;border-color:#79d76a;background:rgba(121,215,106,.08)}
 /* the spot keeps the shape its own finder has: an oval reticle (Yashica) is not the rectangular
    soft-edged spot (Canonet) and not the central rectangle (Olympus XA) */
@@ -675,6 +678,51 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .rollnotes{width:100%;background:#2e2822;border:1px solid #4a4238;border-radius:8px;color:#e8dcc9;
   font-family:'PC Mono',ui-monospace,monospace;font-size:11px;padding:9px 10px;margin:0 0 10px}
 .rollnotes:focus{border-color:#cfc5b4;outline:none}
+/* ---------- controls of the body in hand ----------
+   Physical parts, not generic settings: a rotary dial with a needle, a lever with detents,
+   a knob that clicks through stops. They appear ONLY on bodies whose profile declares them
+   (cameras.json ev_comp / self_timer / focus_sys) — a body that never had one offers nothing.
+   Cream-on-dark deck parts; the needle is cream because red belongs to the shutter alone. */
+.ctlblock{border-top:1px solid #4a4238;margin-top:14px;padding-top:12px}
+.ctlhead{font-family:'PC Cond','Roboto Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.16em;color:var(--cream)}
+.ctlrow{display:flex;align-items:center;gap:12px;margin:12px 0 6px}
+.ctlnote{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;color:var(--dim);letter-spacing:.05em;line-height:1.7}
+.evdial{width:56px;height:56px;border-radius:50%;background:#2e2822;border:2px solid #7a6f5e;position:relative;flex:0 0 auto}
+.evdial i{position:absolute;left:50%;top:7px;bottom:50%;width:2px;background:#e8dcc9;border-radius:2px;
+  transform:translateX(-50%) rotate(var(--ang,0deg));transform-origin:bottom center}
+.ctlbtn{width:34px;height:34px;border-radius:50%;background:#2e2822;border:1px solid #4a4238;
+  color:#cfc5b4;font-family:'PC Mono',ui-monospace,monospace;font-size:14px}
+.ctlbtn[disabled]{opacity:.4}
+.ctlval{font-family:'PC Mono',ui-monospace,monospace;font-size:17px;color:#e8dcc9;letter-spacing:.06em}
+.ctllever{min-width:92px;background:#2e2822;border:1px solid #4a4238;border-radius:14px;color:#cfc5b4;
+  font-family:'PC Mono',ui-monospace,monospace;font-size:12px;padding:11px 14px;letter-spacing:.12em}
+.ctllever.set{border-color:#cfc5b4;color:#e8dcc9}
+.ctlchip{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.1em;color:#cfc5b4}
+/* ---------- the shooting journal ----------
+   A paper card on the dark deck: the notebook belongs to the roll, not to the app. Same ink
+   fields the record sheets use; no new colors, no new tokens. */
+.journalcard{background:var(--cream);color:var(--ink);border-radius:10px;padding:14px;margin-top:14px}
+.journalcard .jhead{font-family:'PC Cond','Roboto Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.14em}
+.journalcard .jhint{font-family:var(--prose);font-size:12px;color:var(--sub);margin:6px 0 10px;line-height:1.5}
+.jrow{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.jrow.wide{align-items:start}
+.jrow span{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;color:var(--sub);letter-spacing:.08em}
+.jrow input,.jrow textarea{width:100%;background:#2e2822;border:1px solid #4a4238;border-radius:8px;
+  color:#e8dcc9;padding:9px;font-family:var(--prose);font-size:13px}
+.jrow textarea{min-height:64px;resize:vertical;line-height:1.5}
+.jrow input:focus,.jrow textarea:focus{border-color:#cfc5b4;outline:none}
+.journalcard .darkbtn{margin-top:8px}
+/* ---------- self-timer feedback ----------
+   The delay belongs to the pressed shutter, so its lamp and remaining seconds sit on the
+   shutter itself — red is legitimate here because the countdown is shooting feedback. */
+#shutter{position:relative}
+#shutter #timerLamp{position:absolute;top:6px;left:6px;width:7px;height:7px;border-radius:50%;background:rgba(233,223,205,.25)}
+#shutter #timerLamp.on{background:var(--red);box-shadow:0 0 6px rgba(217,75,55,.6)}
+#shutter #timerCount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:'PC Mono',ui-monospace,monospace;font-size:20px;color:#ffd9c2;opacity:0;pointer-events:none}
+#shutter.pending{border-color:var(--red)}
+#shutter.pending svg{opacity:.25}
+#shutter.pending #timerCount{opacity:1}
 .rowbtns{display:flex;gap:8px}
 .rowbtns .darkbtn{flex:1}
 .storage{margin-top:10px;font-family:'PC Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.05em}
@@ -942,6 +990,14 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .rollmeta .mrow{font-size:var(--fs-meta);padding:5px 0}
 .rollmeta .mrow span:first-child{color:var(--dim)}
 .rollnotes{font-size:var(--fs-body);line-height:1.6;padding:12px}
+/* the journal card and the body's controls read at the same scale as the rest of the sheet;
+   the instrument marks (dial needle, lever, numerals) stay at their gauge print */
+.journalcard{padding:16px}
+.journalcard .jhead{font-size:var(--fs-head)}
+.journalcard .jhint{font-size:var(--fs-meta)}
+.jrow input,.jrow textarea{font-size:var(--fs-body);padding:11px}
+.ctlhead{font-size:var(--fs-head)}
+.ctlnote{font-family:var(--prose);font-size:var(--fs-meta);letter-spacing:.02em}
 .rollgrid{gap:8px;margin-top:10px}
 
 /* landscape is untouched by this scale: a rotated phone keeps the narrow plate it already
@@ -1028,6 +1084,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
         <path d="M6 17.2 L13.3 4.1"/>
         <path d="M10.7 4.1 L18 17.2"/>
       </svg>
+      <!-- self-timer feedback belongs to the shutter itself: a lamp and the remaining seconds,
+         the way a real delay lamp sits beside the release. Red is the shutter's colour. -->
+      <i id="timerLamp"></i><b id="timerCount"></b>
     </button>
     <!-- one entry for everything camera-side, drawn as two glyphs: a body (barrel, lens,
        viewfinder bump) and a plain 35mm film canister — a lid wider than the body so the
@@ -1077,6 +1136,19 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
         <button class="darkbtn" id="developRoll" style="display:none">DEVELOP ROLL</button>
         <button class="darkbtn" id="sheetBtn" style="display:none">CONTACT SHEET ↓</button>
         <button class="darkbtn small" id="doorBtn">OPEN BACK DOOR — spool out (undeveloped frames fog)</button>
+        <!-- The journal is the roll's notebook, not the app's settings: written by hand, belonging
+             to this roll id, editable after development. No geolocation is ever asked — a
+             location here is a word the photographer typed, not a measurement. -->
+        <div class="journalcard" id="journalBlock" style="display:none">
+          <div class="jhead">THE SHOOTING JOURNAL</div>
+          <div class="jhint">where this roll was shot, the light, what it is about — written by hand, stays with the roll</div>
+          <label class="jrow"><span>TITLE</span><input id="jTitle" maxlength="60" placeholder="optional name for this roll"></label>
+          <label class="jrow"><span>LOCATION</span><input id="jLocation" maxlength="80" placeholder="where it was shot"></label>
+          <label class="jrow"><span>WEATHER</span><input id="jWeather" maxlength="60" placeholder="the light that day"></label>
+          <label class="jrow"><span>SUBJECT</span><input id="jSubject" maxlength="120" placeholder="what the roll is about"></label>
+          <label class="jrow wide"><span>NOTES</span><textarea id="jNotes" maxlength="400" placeholder="personal notes"></textarea></label>
+          <button class="darkbtn small" id="journalSave">WRITE IN THE JOURNAL</button>
+        </div>
         <!-- The waiting shelf lives on this roll page: an undeveloped roll restored while the
              camera is busy is shown here and threads only once this camera is empty —
              one camera, one roll at a time. -->
@@ -1113,6 +1185,37 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       <section class="deckpage" id="deckCamPage">
         <div class="note">the body changes lens character; your roll keeps the film</div>
         <div id="camList"></div>
+        <!-- Controls of the body in hand. These are the camera's own controls, not the app's:
+             they appear ONLY on bodies whose profile declares they had them (cameras.json
+             ev_comp / self_timer / focus_sys, each researched from that body's manuals).
+             A body that never had one offers nothing here. -->
+        <div class="ctlblock" id="evCtl" style="display:none">
+          <div class="ctlhead">EXPOSURE COMPENSATION</div>
+          <div class="ctlrow">
+            <div class="evdial" id="evDial"><i></i></div>
+            <button class="ctlbtn" id="evDown" title="one third stop down">−</button>
+            <b class="ctlval" id="evVal">0·0</b>
+            <button class="ctlbtn" id="evUp" title="one third stop up">+</button>
+          </div>
+          <div class="ctlnote">turns in one-third stops · the film is exposed this much off the meter · the dial belongs to the body and returns to 0 on a new body</div>
+        </div>
+        <div class="ctlblock" id="timerCtl" style="display:none">
+          <div class="ctlhead">DELAY LEVER</div>
+          <div class="ctlrow">
+            <button class="ctllever" id="timerLever">OFF</button>
+          </div>
+          <div class="ctlnote">pull to 2 or 10 seconds · pressing the shutter again cancels the countdown · the frame happens only when it finishes</div>
+        </div>
+        <div class="ctlblock" id="focusCtl" style="display:none">
+          <div class="ctlhead">FOCUS</div>
+          <div class="ctlrow">
+            <button class="ctlbtn" id="focusPrev" title="nearer">◀</button>
+            <b class="ctlval" id="focusVal">∞</b>
+            <button class="ctlbtn" id="focusNext" title="farther">▶</button>
+            <span class="ctlchip" id="focusNote">SET</span>
+          </div>
+          <div class="ctlnote" id="focusHint">turning the knob sets this body's focus · the value recorded with each frame is your setting, not a measured distance</div>
+        </div>
         <!-- only filled when the web gate is opened for testing; empty in the released build -->
         <div class="note" id="bagGate"></div>
       </section>
@@ -1295,17 +1398,40 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       <div class="v">The square right of the shutter, its right page: the bodies this camera
         simulates. Choosing one changes the lens, the colour cast and the quirks — never the roll.</div></div>
 
+    <div class="mkdef"><div class="k">THE BODY&#8217;S CONTROLS</div>
+      <div class="v">This page carries, for each body, only the controls that body really had:
+        an exposure-compensation dial (&#8722;2 to +2 in third-stops — it changes the light the
+        film receives, not the finished picture), a delay lever (2 or 10 seconds), and a focus
+        selector on bodies whose camera really had a scale, zones or a rangefinder patch. A
+        body that never had one carries nothing. These are the body&#8217;s own controls: changing
+        bodies returns them to their rest position; changing film never moves them.</div></div>
+
     <div class="mkdef"><div class="k">THE ROLL</div>
       <div class="v">The same square, its left page: the exposures left, DEVELOP ROLL, CONTACT
         SHEET, OPEN BACK DOOR, and the shelf of film stocks to thread.</div></div>
+
+    <div class="mkdef"><div class="k">THE SHOOTING JOURNAL</div>
+      <div class="v">Beside that roll sits its notebook: an optional title, where it was shot,
+        the weather, a subject, and your own notes — written by hand, nothing required, no
+        location permission ever asked. The notebook belongs to that one roll: it survives
+        closing the app, travels with your backup, and stays editable after the roll has been
+        developed. A roll with a notebook prints its name on the contact sheet&#8217;s edge.</div></div>
 
     <div class="mkdef"><div class="k">ARCHIVE</div>
       <div class="v">The square left of the shutter: developed rolls, kept frames, imported
         scans, favorites, backup.</div></div>
 
+    <div class="mkdef"><div class="k">THE FRAME RECORD</div>
+      <div class="v">Opening a developed frame shows how it was taken: the body, the film,
+        the ISO, the moment, where the compensation dial stood, whether the flash fired and
+        how focus was set. A distance you dialled in is recorded as your setting, never as a
+        measurement. A later change of body or film never rewrites a frame already taken.</div></div>
+
     <div class="mkdef"><div class="k">SHUTTER</div>
       <div class="v">The red circle in the middle. It exposes a frame; it never edits one.
-        Spacebar works while no page is open.</div></div>
+        Spacebar works while no page is open. With a body's delay lever set, one press starts
+        the countdown and takes nothing — the shutter fires only when the count finishes.
+        Pressing again while it counts cancels it; leaving the camera cancels it too.</div></div>
 
     <div class="mkdef"><div class="k">SETTINGS</div>
       <div class="v">The header button: print options, camera recovery, Pro access, this manual.</div></div>
@@ -1434,7 +1560,20 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     <button class="closebtn" data-close>✕</button>
     <h2 id="rollTitle">roll</h2>
     <div class="rollmeta" id="rollMeta"></div>
-    <input class="rollnotes" id="rollNotes" maxlength="120" placeholder="roll notes — e.g. &quot;Weekend in Toronto — Autumn 2026&quot;">
+    <input class="rollnotes" id="rollNotes" maxlength="120" placeholder="darkroom record note — kept with the archive record">
+    <!-- the journal is the photographer's notebook for this roll, separate from the lab record:
+       location, weather, subject, personal notes, an optional roll title — written by hand,
+       editable after development, travels in backups with the roll -->
+    <div class="journalcard" id="journalRollCtl" style="display:none">
+      <div class="jhead">THE SHOOTING JOURNAL</div>
+      <div class="jhint">for this roll · written by hand · stays editable after development</div>
+      <label class="jrow"><span>TITLE</span><input id="jRollTitle" maxlength="60" placeholder="optional name for this roll"></label>
+      <label class="jrow"><span>LOCATION</span><input id="jRollLocation" maxlength="80" placeholder="where it was shot"></label>
+      <label class="jrow"><span>WEATHER</span><input id="jRollWeather" maxlength="60" placeholder="the light that day"></label>
+      <label class="jrow"><span>SUBJECT</span><input id="jRollSubject" maxlength="120" placeholder="what the roll is about"></label>
+      <label class="jrow wide"><span>NOTES</span><textarea id="jRollNotes" maxlength="400" placeholder="personal notes"></textarea></label>
+      <button class="darkbtn small" id="jRollSave">SAVE THE JOURNAL</button>
+    </div>
     <button class="darkbtn small" id="zipBtn" style="display:none">DOWNLOAD ROLL (.zip) — full-res frames + roll.json</button>
     <div class="rollgrid" id="rollGrid"></div>
   </div>
@@ -1451,6 +1590,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
      ships as files, and the service worker serves them network-first). Storage and camera
      first, film next, app.js last — app.js owns the engine, the state object and the UI. -->
 <script src="storage/database.js"></script>
+<!-- one notebook per roll lives in storage, below the camera record: loaded before anything reads it -->
+<script src="storage/journal.js"></script>
 <script src="storage/current-roll.js"></script>
 <script src="storage/archive.js"></script>
 <script src="storage/backup.js"></script>
@@ -1459,6 +1600,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 <script src="camera/viewfinder.js"></script>
 <script src="camera/camera-manager.js"></script>
 <script src="camera/capture.js"></script>
+<!-- the self timer belongs to the body in hand: started by the shutter, cancelled by the door -->
+<script src="camera/self-timer.js"></script>
 <script src="licensing/license.js"></script>
 <script src="app.js"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>

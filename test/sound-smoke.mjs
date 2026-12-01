@@ -34,8 +34,9 @@ await new Promise(r => setTimeout(r, 2500));
 const probe = await send('Runtime.evaluate', {
   expression: `try {
     Sounds.advanceLever(); Sounds.advanceMotor(); Sounds.focusChirp(); Sounds.focusWhir();
+    Sounds.timerTick(); Sounds.timerRelay();
     Sounds.combo('lever'); Sounds.combo('motor');
-    'SMOKE OK — all 6 sound paths ran';
+    'SMOKE OK — all 8 sound paths ran';
   } catch (e) { 'FAIL: ' + e.message; }`,
   returnByValue: true,
 });

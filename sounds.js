@@ -59,6 +59,24 @@ const S = {
     setTimeout(() => ac.close(), 600);
   },
 
+  /* ---------- self timer ---------- */
+  timerTick(){ // what the app now plays: quiet electronic tick each second, rising double chirp, release blip
+    const ac = this.ac(); const t0 = ac.currentTime;
+    this.tone(ac, t0, 1200, 0.03, 0.04, 'square');
+    this.tone(ac, t0 + 1.0, 1200, 0.03, 0.04, 'square');
+    this.tone(ac, t0 + 1.0, 1700, 0.05, 0.05, 'square');
+    this.tone(ac, t0 + 1.14, 1700, 0.05, 0.05, 'square');
+    this.tone(ac, t0 + 2.0, 880, 0.08, 0.06); // the release cue
+    setTimeout(() => ac.close(), 2600);
+  },
+  timerRelay(){ // alternative: a mechanical lamp relay — soft noise ticks, low final tone, no beep
+    const ac = this.ac(); const t0 = ac.currentTime;
+    this.burst(ac, t0, 0.04, 900, 0.05, 1.1);
+    this.burst(ac, t0 + 1.0, 0.04, 900, 0.05, 1.1);
+    this.burst(ac, t0 + 1.9, 0.06, 620, 0.07, 1.0);
+    setTimeout(() => ac.close(), 2600);
+  },
+
   /* ---------- real-use combo: shutter click THEN advance (the actual sequence) ---------- */
   combo(mode){ // mode: 'lever' | 'motor'
     const ac = this.ac(); const t0 = ac.currentTime;

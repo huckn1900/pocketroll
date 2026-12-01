@@ -20,12 +20,13 @@ let pendingBackup = null; // the validated plan, shown before the user confirms
 function backupPayload(){
   const inCamera = rollInCamera() ? rollRecord() : null;
   const waiting = (state.waiting || []).slice();
-  if (!state.rolls.length && !state.scans.length && !inCamera && !waiting.length) return null;
+  const journals = journalList();
+  if (!state.rolls.length && !state.scans.length && !inCamera && !waiting.length && !journals.length) return null;
   const frames = state.rolls.reduce((n, r) => n + (r.frames?.length || 0), 0);
   const latentFrames = (inCamera ? inCamera.frames.length : 0) + waiting.reduce((n, r) => n + (r.frames?.length || 0), 0);
   return { app: 'pocketroll', schemaVersion: BACKUP_SCHEMA, version: 1, exported: new Date().toISOString(),
-    counts: { rolls: state.rolls.length, frames, scans: state.scans.length, latent: latentFrames },
-    rolls: state.rolls, scans: state.scans, inCamera, waiting };
+    counts: { rolls: state.rolls.length, frames, scans: state.scans.length, latent: latentFrames, journals: journals.length },
+    rolls: state.rolls, scans: state.scans, inCamera, waiting, journals };
 }
 function backupAll(){
   const payload = backupPayload();
@@ -41,6 +42,23 @@ function backupAll(){
 /* Frames carry the image source the app can render (a canvas data URL, already format-checked
    by safeImageURL); an oversized source is not a frame this app ever wrote, so the record is
    stated as incomplete in the plan rather than written. */
+/* Per-frame shooting metadata captured at the shutter. Files written before it existed carry
+   no meta key — those frames stay perfectly valid, they just have no metadata to carry.
+   Values are sanitized on the way in: strings capped, numbers bounded, and the EV dial can
+   never claim more than the dial has (-2..+2). */
+function frameMeta(m){
+  if (!m || typeof m !== 'object') return undefined;
+  const out = {};
+  for (const k of ['camId', 'filmId']) if (typeof m[k] === 'string' && m[k]) out[k] = m[k].slice(0, 48);
+  for (const k of ['camName', 'filmName', 'focus']) if (typeof m[k] === 'string' && m[k]) out[k] = m[k].slice(0, 60);
+  if (Number.isFinite(m.iso)) out.iso = Math.max(6, Math.min(12000, Math.round(m.iso)));
+  if (Number.isFinite(m.ts)) out.ts = Math.max(0, Math.floor(m.ts));
+  if (Number.isFinite(m.ev)) out.ev = Math.max(-2, Math.min(2, m.ev));
+  if (m.flash === 'on' || m.flash === 'off') out.flash = m.flash;
+  if (typeof m.focusDist === 'string' && m.focusDist) out.focusDist = m.focusDist.slice(0, 24);
+  if (m.sim === true) out.sim = true;
+  return Object.keys(out).length ? out : undefined;
+}
 function frameList(list){
   if (!Array.isArray(list)) return null;
   const out = [];
@@ -49,7 +67,8 @@ function frameList(list){
     if (!u || u.length > MAX_FRAME_BYTES) return null;
     const t = safeImageURL(f.t);
     if (t && t.length > MAX_FRAME_BYTES) return null;
-    out.push({ u, t: t || u, fav: !!(f && f.fav) });
+    const meta = frameMeta(f && f.meta);
+    out.push({ u, t: t || u, fav: !!(f && f.fav), ...(meta ? { meta } : {}) });
   }
   return out.length ? out : null;
 }
@@ -147,10 +166,19 @@ function validateBackup(j){
     if (rec) goodWaiting.push({ ...rec, pending: true });
     else bad.push(gearProblem(w) || String((w && w.id) || 'waiting roll') + ' (waiting roll incomplete)');
   }
+  /* Journals are text records belonging to rolls. Files written before journals existed carry
+     no journals key at all — those files stay perfectly valid, they just describe no roll.
+     An entry naming no roll is not a vague record to keep: it is stated as skipped. */
+  const goodJournals = [];
+  for (const jj of (Array.isArray(j.journals) ? j.journals : [])) {
+    const rec = journalShape(jj);
+    if (rec) goodJournals.push(rec);
+    else bad.push(String((jj && jj.rollId) || 'journal entry') + ' (a note with no roll to belong to)');
+  }
   const frames = goodRolls.reduce((n, r) => n + r.frames.length, 0);
-  return { ok: goodRolls.length > 0 || goodScans.length > 0 || !!inCamera || goodWaiting.length > 0,
+  return { ok: goodRolls.length > 0 || goodScans.length > 0 || !!inCamera || goodWaiting.length > 0 || goodJournals.length > 0,
     why: 'no usable records in this file · your archive stays untouched',
-    rolls: goodRolls, scans: goodScans, frames, bad, inCamera, waiting: goodWaiting };
+    rolls: goodRolls, scans: goodScans, frames, bad, inCamera, waiting: goodWaiting, journals: goodJournals };
 }
 function planText(v){
   /* The plan says in advance where the latent roll will land: an occupied camera means it
@@ -162,6 +190,7 @@ function planText(v){
   return `will restore ${v.rolls.length} roll${v.rolls.length === 1 ? '' : 's'} · ${v.frames} frame${v.frames === 1 ? '' : 's'} · ${v.scans.length} scan${v.scans.length === 1 ? '' : 's'}`
     + camLine
     + (v.waiting.length ? ` · ${v.waiting.length} undeveloped roll${v.waiting.length === 1 ? '' : 's'} rejoin the waiting shelf` : '')
+    + (v.journals.length ? ` · ${v.journals.length} journal entr${v.journals.length === 1 ? 'y' : 'ies'} merge into their rolls` : '')
     + ` · what you already kept stays kept${v.bad.length ? ` · ${v.bad.length} incomplete record${v.bad.length === 1 ? '' : 's'} skipped` : ''}`;
 }
 async function restoreFile(file, { preview = false } = {}){
@@ -215,6 +244,16 @@ async function applyBackup(v){
      silently rewrite the roll the user is shooting through. */
   let inCamera = v.inCamera;
   const notes = [];
+  /* Journals are plain text belonging to rolls: they merge on ANY device, degraded ones
+     included — a notebook is the one record a small device can always keep, and a journal
+     whose roll is not in this file stays waiting for it. Newest entry wins per roll. */
+  let journalsMerged = 0;
+  if (v.journals && v.journals.length) {
+    journalsMerged = mergeJournals(v.journals);
+    if (journalsMerged) notes.push(`${journalsMerged} journal entr${journalsMerged === 1 ? 'y' : 'ies'} merged into their rolls`);
+    if (db) { for (const j of journalList()) puts.push([j, JOURNAL_STORE]); }
+    else { try { localStorage.setItem(JOURNAL_LS_KEY, JSON.stringify(journalList())); } catch {} }
+  }
   if (inCamera && rollInCamera() && inCamera.id === state.rollId) {
     notes.push('a roll in the file has the same id as the roll in the camera · skipped, your roll stays as it is');
     inCamera = null;

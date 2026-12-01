@@ -40,6 +40,27 @@ function stampDate(ctx, w, h){
   ctx.fillText(txt, w - tw - w * 0.035, h - h * 0.045);
   ctx.shadowBlur = 0;
 }
+/* Per-frame metadata, captured at the instant of exposure: the body, the film, the ISO in use,
+   the timestamp, where the EV dial stood, whether the flash fired, and how this body's focus
+   was set. Written once when the shutter fires — changing bodies or films afterwards never
+   rewrites a frame that already happened. The values ride into the roll record and the backup. */
+function exposureMeta(flashShot){
+  const fi = focusInfo();
+  const m = {
+    camId: state.cam?.id || null,
+    camName: state.cam ? `${state.cam.brand} ${state.cam.model}` : null,
+    filmId: state.film?.id || null,
+    filmName: state.film ? `${state.film.brand} ${state.film.name}` : null,
+    iso: state.film?.iso || null,
+    ts: Date.now(),
+    ev: state.ev / 3,
+    flash: flashShot ? 'on' : 'off',
+    focus: fi.mode,
+  };
+  if (fi.dist) m.focusDist = fi.dist;
+  if (fi.sim) m.sim = true;   // a simulated rangefinder distance is marked, never a measurement
+  return m;
+}
 function capture(opts){
   if (!state.film){ toast('load a film first'); return; }
   if (!state.rollId){ toast('no roll in the camera · load a film'); return; }
@@ -48,6 +69,19 @@ function capture(opts){
      "exposing" a frame nothing captured — the press would print a number for a photograph
      that never happened. */
   if (!feedLive()){ toast('no camera feed · allow camera access in SETTINGS → RETRY CAMERA'); return; }
+  /* The delay lever of the body in hand: with it set, this press starts a countdown and
+     exposes NOTHING — the frame happens only when the countdown finishes (one press, one
+     frame, never two). Pressing again while it counts cancels the timer, and a cancelled
+     timer took no photograph. Two countdowns can never overlap; leaving the camera cancels.
+     The timer's own release comes through with timerFired set, so the finished countdown
+     is the EXPOSURE itself — it must not be read as another press and start counting again. */
+  if (!opts || !opts.timerFired){
+    if (state.cam?.self_timer && state.timerMode){
+      if (timerRunning()) cancelSelfTimer();
+      else startSelfTimer(state.timerMode);
+      return;
+    }
+  }
   shutterSound();
   // the half-press answers with whatever THIS body has: an AF frame snapping green, a
   // rangefinder spot fusing, an AF lamp lighting, a parallax-corrected frame sliding.
@@ -64,6 +98,8 @@ function capture(opts){
   const h = gate ? Math.round(w / gate) : Math.round(w * (video.videoHeight / video.videoWidth));
   cap.width = w; cap.height = h;
   const tmp = new FilmEngine(cap); tmp.setCombo(state.cam, state.film);
+  // the EV dial is part of the actual exposure — the frame runs through the same gain
+  tmp.setEV(state.ev / 3);
   // a lens analysis may ask for the frame WITHOUT the chamber's quirk overlays: an LC-A light
   // leak seeps in from one edge and would read as a lighter vignette. The UI never asks — a
   // real exposure keeps its leaks, which is the whole point of the quirk.
@@ -72,7 +108,7 @@ function capture(opts){
   rollLeak(cctx, w, h);            // per-frame chance, tuned by film stock + body
   if (state.opts.date) stampDate(cctx, w, h);
   const url = cap.toDataURL('image/jpeg', 0.95); // export quality: full-res, never silently compressed
-  state.frames.push({ url, t: thumbFromCanvas(cap), brand: state.film.brand, iso: state.film.iso });
+  state.frames.push({ url, t: thumbFromCanvas(cap), brand: state.film.brand, iso: state.film.iso, meta: exposureMeta(flashShot) });
   state.shotsLeft--;
   renderCounter();
   renderStrip();

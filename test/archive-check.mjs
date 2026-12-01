@@ -52,6 +52,7 @@ const rec = JSON.parse(await evalIn(`(async () => { try {
     id: r.id, cam: r.cam, film: r.film, iso: r.iso, status: r.status,
     loadedAt: r.loadedAt, developedAt: r.developedAt,
     frames: r.frames.length, frameKeys: Object.keys(r.frames[0]).sort().join(','),
+    metaKeys: Object.keys(r.frames[0].meta || {}).sort().join(','),
     notesSaved: (await loadArchives(), state.rolls[0].notes),
     favSaved: state.rolls[0].frames[0].fav,
     backupLen: backup.length,
@@ -72,7 +73,8 @@ const after = JSON.parse(await evalIn(`(async () => { try {
   await restoreFile(new File([backup], 'bk.json', { type: 'application/json' }));
   const r2 = state.rolls.find(x => x.id === r.id);
   return JSON.stringify({ notes: r.notes, fav: r.frames[0].fav, frames: r.frames.length,
-    restoredCount: state.rolls.length, restoredNotes: r2.notes });
+    restoredCount: state.rolls.length, restoredNotes: r2.notes,
+    restoredMetaKeys: Object.keys(r2.frames[0].meta || {}).sort().join(',') });
 } catch (e) { return JSON.stringify({ error: String(e) }); } })()`));
 console.log('after reload:', JSON.stringify(after));
 
@@ -82,7 +84,9 @@ else {
   ok.push(/Olympus Trip 35/.test(rec.cam) ? `PASS record camera: ${rec.cam}` : `FAIL camera field (${rec.cam})`);
   ok.push(/Gold/i.test(rec.film) && rec.iso === 200 ? `PASS record film+iso: ${rec.film} ISO ${rec.iso}` : `FAIL film (${rec.film}, iso ${rec.iso})`);
   ok.push(rec.status === 'developed' && rec.loadedAt <= rec.developedAt ? `PASS dates/status: loaded ${rec.loadedAt} <= developed ${rec.developedAt}` : 'FAIL dates/status');
-  ok.push(rec.frameKeys === 'fav,t,u' ? `PASS frame schema ${rec.frameKeys}` : `FAIL frame schema (${rec.frameKeys})`);
+  ok.push(rec.frameKeys === 'fav,meta,t,u' ? `PASS frame schema ${rec.frameKeys} (meta is the per-exposure record)` : `FAIL frame schema (${rec.frameKeys})`);
+  ok.push(rec.metaKeys === 'camId,camName,ev,filmId,filmName,flash,focus,focusDist,iso,ts' ? `PASS the frame carries its exposure record (${rec.metaKeys})` : `FAIL exposure record keys (${rec.metaKeys})`);
+  ok.push(after.restoredMetaKeys === rec.metaKeys ? `PASS the exposure record survives a backup round-trip (${after.restoredMetaKeys})` : `FAIL meta after restore (${after.restoredMetaKeys})`);
   ok.push(rec.notesSaved === 'Weekend in Toronto — Autumn 2026' && after.notes === rec.notesSaved ? 'PASS roll notes persist across reload' : `FAIL notes (${rec.notesSaved} / ${after.notes})`);
   ok.push(rec.favSaved === true && after.fav === true ? 'PASS favorite persists across reload' : `FAIL fav (${rec.favSaved} / ${after.fav})`);
   ok.push(after.restoredCount === 1 && after.restoredNotes === rec.notesSaved ? `PASS backup restore round-trip (${after.restoredCount} roll)` : `FAIL restore (${after.restoredCount})`);

@@ -47,13 +47,18 @@ const GRAIN = {
 };
 
 class FilmEngine {
-  constructor(canvas){ this.canvas = canvas; this.ctx = canvas.getContext('2d', {willReadFrequently:true}); }
+  constructor(canvas){ this.canvas = canvas; this.ctx = canvas.getContext('2d', {willReadFrequently:true}); this.ev = 0; }
   setCombo(cam, film){
     this.cam = cam; this.film = film;
     if (!film) return;
     this.lut = this.buildLUT(film);
     this.noise = this.makeNoise(film.filter_params);
   }
+  /* The camera's EV dial enters the ACTUAL exposure, through the same 2^stops gain the
+     film's own exposure bias uses — it is not a cosmetic brighten of the final image.
+     The finder shows the compensation because the live feed runs through this engine:
+     a real EV dial changes the exposure, so the preview and the frame change together. */
+  setEV(ev){ this.ev = ev || 0; if (this.film) this.exposure = Math.pow(2, (this.baseExp || 0) + this.ev); }
   /* Calibration override only — the app never calls it, so every shipped film uses GRAIN. */
   setGrain(o){ this.grainCfg = o ? Object.assign({}, GRAIN, o) : null; }
   distMap(w, h, d){
@@ -84,7 +89,9 @@ class FilmEngine {
     this.tintH = hexToRgb(p.tint_highlights); this.tintS = hexToRgb(p.tint_shadows);
     // Color Science modules: white balance response, exposure response, channel-mix matrix
     this.wb = p.wb || [1, 1, 1];
-    this.exposure = Math.pow(2, p.exposure || 0);
+    // the stock's own exposure bias, plus whatever the camera's EV dial is set to
+    this.baseExp = p.exposure || 0;
+    this.exposure = Math.pow(2, this.baseExp + (this.ev || 0));
     this.matrix = p.rgb_matrix || [1,0,0, 0,1,0, 0,0,1];
     const sh = p.shadows ?? 0, hi = p.highlights ?? 0;
     for (let i = 0; i < 256; i++){
@@ -255,6 +262,8 @@ class FilmEngine {
     // grain follows the stock: higher-ISO films have physically bigger grains,
     // underexposure makes grain more visible in shadows (like a pushed print)
     // (iso lives at the film profile top level; filter_params.iso is legacy)
+    // a negative EV dial underexposes too — a pushed print is grainier, so it counts here.
+    const totalExp = (p.exposure || 0) + (this.ev || 0);
     const isoEff = this.film.iso || p.iso || 100;
     const isoScale = Math.min(1.6, Math.max(0.8, Math.pow(isoEff / 100, 0.32)));
     // grain is a fixed physical size on the film: a 55×70mm negative holds the same grain
@@ -416,7 +425,25 @@ const state = { cameras: [], films: [], cam: null, film: null, shotsLeft: 36, fr
   fogged: 0,
   /* chamber: the unmarked shooting record read at boot; waiting: pending rolls on the shelf.
      Both are classified by loadArchives — one camera holds exactly one chamber roll. */
-  chamber: null, waiting: [] };
+  chamber: null, waiting: [],
+  /* EV compensation: thirds of a stop (-6..+6 = -2..+2 EV) on the body in hand. The dial is
+     the CAMERA's control, so the reset rule is explicit and consistent: switching bodies or a
+     fresh boot returns it to 0 (a new body's dial rests at 0); loading, swapping or developing
+     a roll never touches it. It is not persisted — like a real dial it rests when asked for. */
+  ev: 0,
+  /* Focus chosen with the body's own system (zone detents / distance scale / RF knob), an index
+     into cam.focus_sys.marks; null rests at the far detent, as the scale does in a pocket.
+     Reset with the body like the EV dial. With no device sensor these are user selections —
+     never presented as measurements. */
+  focusSel: null,
+  /* self timer: the delay lever of the body in hand (0 / 2 / 10 seconds), reset with the body;
+     the countdown itself lives in camera/self-timer.js and dies with the camera. */
+  timerMode: 0,
+  /* Shooting journal: one notebook per roll, keyed by roll id — location, weather, subject,
+     notes, an optional roll title. Manual entries only; no geolocation permission is ever
+     asked. Edited after development too; kept out of the roll record so journaling never
+     rewrites what was captured at the shutter. */
+  journals: {} };
 /* The helper pages (calibration grid, sound lab) load this file for FilmEngine and the cast
    table only — they have no viewfinder, so the engine is built when there is one to draw into. */
 const vf = $('viewfinder');
@@ -447,12 +474,149 @@ function renderHud(){
   fl.className = 'vf-flash' + (capable && state.opts.flash ? ' on' : '');
   fl.textContent = '⚡';
   $('hudIso').textContent = state.film ? 'ISO ' + state.film.iso : 'no film';
+  renderCamControls();
 }
 function renderOpts(){
   $('optDate').classList.toggle('on', state.opts.date);
   const capable = state.cam?.hud?.flash === 'on';
   $('optFlash').classList.toggle('disabled', !capable);
   $('optFlash').classList.toggle('on', capable && state.opts.flash);
+}
+
+/* ---------- the body's own controls ----------
+   Physical controls, not generic settings: an exposure-compensation dial, a delay lever and a
+   focus selector appear ONLY on bodies whose profile declares they had them (cameras.json
+   `ev_comp` / `self_timer` / `focus_sys`, researched from manuals). A camera that never had
+   one offers nothing here — the control is the camera's, not the app's. */
+function fmtEV(th){
+  if (!th) return '0·0';
+  const v = Math.abs(th) / 3;
+  return (th > 0 ? '+' : '−') + v.toFixed(1);
+}
+function applyEV(thirds){
+  /* Only a body whose profile declares a compensation dial can hold an EV value. A body
+     that never had one stays at the meter's own reading: state 0, no dial, no gain. */
+  const lim = state.cam?.ev_comp ? (state.cam.ev_comp.range || 2) * 3 : 0;
+  state.ev = Math.max(-lim, Math.min(lim, Math.round(thirds)));
+  if (engine) engine.setEV(state.ev / 3);
+  renderCamControls();
+}
+/* The dial belongs to the body: changing bodies returns EV, focus and the delay lever to
+   their rest positions. Rolls are untouched by this — a roll never moves a camera's dial. */
+function resetBodyControls(){
+  state.focusSel = null; state.timerMode = 0;
+  cancelSelfTimer();
+  applyEV(0);
+}
+/* The delay lever exists only on bodies whose profile declares a self timer; the two delays
+   are 2 s (a quick self-portrait) and 10 s (walk into the frame) — anything else is OFF. */
+function selectTimer(sec){ state.timerMode = (sec === 2 || sec === 10) && state.cam?.self_timer ? sec : 0; renderCamControls(); }
+/* The focus the shutter captured: the body's own system, and for a scale body which detent
+   was set. No device reports a real distance, so zone/scale values are stated as the user's
+   setting and the simulated rangefinder says so plainly. */
+function focusInfo(){
+  const fs = state.cam?.focus_sys;
+  if (!fs) return { mode: 'unspecified', dist: null, sim: false };
+  if (fs.mode === 'af') return { mode: 'autofocus', dist: null, sim: false };
+  if (fs.mode === 'screen') return { mode: 'manual focus (through the focusing screen)', dist: null, sim: false };
+  const marks = fs.marks || [];
+  const idx = state.focusSel == null ? marks.length - 1 : Math.max(0, Math.min(marks.length - 1, state.focusSel));
+  const dist = marks.length ? marks[idx].label : null;
+  if (fs.mode === 'rf') return { mode: 'rangefinder patch (simulated)', dist, sim: true };
+  if (fs.mode === 'zone') return { mode: 'zone focus', dist, sim: false };
+  return { mode: 'distance scale', dist, sim: false };
+}
+function selectFocus(i){
+  const marks = state.cam?.focus_sys?.marks || [];
+  if (!marks.length) return;
+  state.focusSel = Math.max(0, Math.min(marks.length - 1, i));
+  renderHud(); // the body's own finder answers the knob: patch offset, needle, zone marks
+}
+function renderCamControls(){
+  const cam = state.cam;
+  const evCtl = $('evCtl');
+  if (evCtl){
+    const has = !!cam?.ev_comp;
+    evCtl.style.display = has ? '' : 'none';
+    if (has){
+      const lim = (cam.ev_comp.range || 2) * 3;
+      $('evDial').style.setProperty('--ang', String(state.ev / lim * 140));
+      $('evVal').textContent = fmtEV(state.ev);
+      $('evDown').disabled = state.ev <= -lim;
+      $('evUp').disabled = state.ev >= lim;
+    }
+  }
+  const tCtl = $('timerCtl');
+  if (tCtl){
+    const has = !!cam?.self_timer;
+    tCtl.style.display = has ? '' : 'none';
+    if (has){
+      $('timerLever').textContent = state.timerMode ? state.timerMode + ' SEC' : 'OFF';
+      $('timerLever').classList.toggle('set', state.timerMode > 0);
+    }
+  }
+  const fCtl = $('focusCtl');
+  const fs = cam?.focus_sys;
+  if (fCtl){
+    const has = !!fs && Array.isArray(fs.marks) && fs.marks.length > 1;
+    fCtl.style.display = has ? '' : 'none';
+    if (has){
+      const idx = state.focusSel == null ? fs.marks.length - 1 : state.focusSel;
+      $('focusVal').textContent = fs.marks[idx].label;
+      $('focusPrev').disabled = idx <= 0;
+      $('focusNext').disabled = idx >= fs.marks.length - 1;
+      $('focusNote').textContent = fs.mode === 'rf' ? 'SIMULATED' : 'SET';
+      /* the hint says what THIS body's knob actually is: a zone scale prints its zones, a
+         distance scale dials metres, a rangefinder patch merges — and none of them measures. */
+      $('focusHint').textContent = fs.mode === 'rf'
+        ? 'the patch in the finder slides as you turn · this app has no real rangefinder, so the merged image is simulated — the distance recorded is your dialled setting'
+        : fs.mode === 'zone'
+          ? 'this body has no measured focus — choose the zone its scale prints · the frame records the zone you chose, never a measured distance'
+          : 'this body prints a distance scale · dialing it sets the focus the frame records · the value is your setting, not a measurement';
+    }
+  }
+}
+
+/* ---------- shooting journal ----------
+   One notebook per roll: where it was shot, the weather, what the roll is about, personal
+   notes, an optional roll title — all hand-written. The app never asks for geolocation:
+   a location here is a place the user typed, not a measurement. The notebook belongs to the
+   roll id, survives refresh and restart, travels in backups, and stays editable after the
+   roll is developed — from its archive page, beside the contact sheet. Editing a journal
+   never touches the roll record: what each shutter captured stays exactly as it was written. */
+let viewerRoll = null; // the roll record being read in the archive viewer — its journal edits bind here
+const JFIELDS = { title: 'jTitle', location: 'jLocation', weather: 'jWeather', subject: 'jSubject', notes: 'jNotes' };
+const JFIELDS_VIEW = { title: 'jRollTitle', location: 'jRollLocation', weather: 'jRollWeather', subject: 'jRollSubject', notes: 'jRollNotes' };
+function fillJournalFields(map, j){
+  for (const k in map){ const el = $(map[k]); if (el) el.value = (j && j[k]) || ''; }
+}
+function renderJournal(){
+  const block = $('journalBlock');
+  if (!block) return;
+  const show = !!state.rollId;
+  block.style.display = show ? '' : 'none';
+  if (!show) return;
+  fillJournalFields(JFIELDS, journalFor(state.rollId));
+}
+/* Writing in the notebook is one deliberate act — the SAVE button writes and says so; an
+   edit ending without a press is still written quietly, so a journal never depends on
+   remembering. Both forms write to their own roll id and nothing else — the roll record
+   is untouched, and an all-empty notebook is no journal at all. */
+function wireJournalForm(map, getRollId, btnId, confirmMsg){
+  const save = async (announce) => {
+    const rollId = getRollId();
+    if (!rollId) return;
+    const rec = { rollId };
+    for (const kk in map){ const e = $(map[kk]); if (e) rec[kk] = e.value; }
+    const ok = await saveJournal(rec);
+    if (announce && ok) toast(confirmMsg);
+  };
+  for (const k in map){
+    const el = $(map[k]);
+    if (el) el.onchange = () => save(false);
+  }
+  const btn = $(btnId);
+  if (btn) btn.onclick = () => save(true);
 }
 
 /* main-screen counters: the FRAMES LEFT plate, which states the roll's whole arithmetic in
@@ -552,6 +716,8 @@ function renderRollPage(){
       $('waitingLoad').style.display = !isDeveloping && !state.developed && !rollInCamera() && gearOk ? '' : 'none';
     }
   }
+  // the notebook of the roll in the camera, shown whenever one is threaded
+  renderJournal();
 }
 
 /* sleep is a shared util: the developer phases and the preview both wait on it. */
@@ -936,6 +1102,10 @@ function openScan(s){
     + `<div class="mrow"><span>PROCESSED</span><span>${fmtDate(s.date)}</span></div>`
     + `<div class="mrow"><span>ROLL COUNT</span><span>not consumed — a scan is a lab print</span></div>`;
   const n = $('rollNotes'); if (n) { n.value = ''; }
+  /* a scan is a lab print, not a roll: no notebook of its own, and the notebook of the
+     roll last read must not linger on a scan page */
+  viewerRoll = null;
+  const jb = $('journalRollCtl'); if (jb) jb.style.display = 'none';
   const z = $('zipBtn'); if (z) z.style.display = 'none';
   const grid = $('rollGrid'); grid.innerHTML = '';
   const img = imgEl(s.u, '');
@@ -970,9 +1140,25 @@ function rollMetaBlock(r){
     + `<div class="mrow"><span>DATE DEVELOPED</span><span>${fmtDate(r.developedAt)}</span></div>`
     + `<div class="mrow"><span>STATUS</span><span>${r.status.toUpperCase()}</span></div>`;
 }
+/* What the shutter wrote down at this frame's instant: the body, the stock, the ISO in use,
+   the timestamp, where the exposure dial stood, whether the flash fired, and how focus was
+   set. A frame keeps its own record forever — later changes of body or film never rewrite a
+   frame that already happened. Any distance here is a setting this app was dialled into,
+   never a measurement; a simulated rangefinder says so. */
+function frameMetaRows(m){
+  if (!m || typeof m !== 'object') return '';
+  const ev = Number.isFinite(m.ev) && m.ev ? fmtEV(Math.round(m.ev * 3)) : null;
+  return `<div class="mrow"><span>EXPOSURE COMP</span><span>${ev ? ev + ' EV' : 'NONE · meter reading'}</span></div>`
+    + `<div class="mrow"><span>FLASH</span><span>${m.flash === 'on' ? 'FIRED' : 'OFF'}</span></div>`
+    + `<div class="mrow"><span>FOCUS</span><span>${esc(m.focus || 'unspecified')}${m.focusDist ? ' · ' + esc(m.focusDist) : ''}${m.sim ? ' · SIMULATED' : ''}</span></div>`
+    + `<div class="mrow"><span>EXPOSED</span><span>${fmtDate(m.ts)}${m.iso ? ' · ISO ' + m.iso : ''}</span></div>`;
+}
 function openRoll(r){
   $('rollTitle').textContent = `${r.film} · ${r.frames.length} frames`;
   $('rollMeta').innerHTML = rollMetaBlock(r);
+  viewerRoll = r;
+  const jb = $('journalRollCtl');
+  if (jb){ jb.style.display = ''; fillJournalFields(JFIELDS_VIEW, journalFor(r.id)); }
   const n = $('rollNotes');
   if (n) {
     n.value = r.notes || '';
@@ -994,7 +1180,11 @@ function openRoll(r){
 function openFrame(r, i){
   $('rollTitle').textContent = `FRAME ${i + 1} · ${r.film}`;
   $('rollMeta').innerHTML = rollMetaBlock(r)
-    + `<div class="mrow"><span>THIS FRAME</span><span>${esc(r.cam)} · frame ${i + 1} of ${r.frames.length}</span></div>`;
+    + `<div class="mrow"><span>THIS FRAME</span><span>${esc(r.cam)} · frame ${i + 1} of ${r.frames.length}</span></div>`
+    + frameMetaRows(r.frames[i] && r.frames[i].meta);
+  viewerRoll = r;
+  const jb = $('journalRollCtl');
+  if (jb){ jb.style.display = ''; fillJournalFields(JFIELDS_VIEW, journalFor(r.id)); }
   const n = $('rollNotes'); if (n) { n.value = r.notes || ''; n.onchange = async () => { r.notes = n.value.trim(); await updateRoll(r); renderArchive(); }; }
   const z = $('zipBtn'); if (z) z.style.display = 'none';
   const grid = $('rollGrid'); grid.innerHTML = '';
@@ -1538,14 +1728,14 @@ async function openFilmPreview(f){
    The booklet itself is print in index.html, not code; only its edition number is written
    here, in one place. Bump it when the camera bag, the film shelf, or the workflows the
    booklet describes change materially — updating a number needs no redesign. */
-const MANUAL_EDITION = '03';
+const MANUAL_EDITION = '04';
 
 /* ---------- build notice ----------
    CACHE in sw.js is bumped on every deploy. The page compares it with the build it was
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v55';
+const BUILD = 'pocketroll-v56';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -1667,6 +1857,12 @@ async function boot(){
   // sensor lifecycle is owned by camera/camera-manager.js
   wireCameraLifecycle();
   loop();
+  /* Test hooks for the body's own controls (?ev=<stops>, ?timer=2|10, ?focus=<detent>):
+     they pass through the same capability gate a tap does — a body without a dial, a lever
+     or a focus knob ignores them, exactly as it has no such control. */
+  const qev = Number(q.get('ev')); if (Number.isFinite(qev)) applyEV(qev * 3);
+  const qtm = Number(q.get('timer')); if (qtm === 2 || qtm === 10) selectTimer(qtm);
+  const qfc = Number(q.get('focus')); if (Number.isInteger(qfc)) selectFocus(qfc);
   /* The leader screen waits for the sensor; the shutter only answers when there is a feed.
      Test hooks fire after that same settlement, exactly as a real first press would. */
   openCamera().then(live => {
@@ -1679,11 +1875,45 @@ async function boot(){
   });
 
   $('shutter').onclick = capture;
+  /* The body's own controls, wired to the dials in the deck — not generic settings:
+     the compensation dial turns in one-third stops, the delay lever moves through its
+     detents OFF → 2 s → 10 s, and the focus knob only answers on bodies whose profile
+     says it had one. Everything here passes through the same gating renderCamControls shows. */
+  const evDown = $('evDown'), evUp = $('evUp');
+  if (evDown) evDown.onclick = () => applyEV(state.ev - 1);
+  if (evUp) evUp.onclick = () => applyEV(state.ev + 1);
+  const lever = $('timerLever');
+  if (lever) lever.onclick = () => selectTimer(state.timerMode === 0 ? 2 : state.timerMode === 2 ? 10 : 0);
+  const focusPrev = $('focusPrev'), focusNext = $('focusNext');
+  const focusIdx = () => state.focusSel == null ? (state.cam?.focus_sys?.marks.length || 1) - 1 : state.focusSel;
+  if (focusPrev) focusPrev.onclick = () => selectFocus(focusIdx() - 1);
+  if (focusNext) focusNext.onclick = () => selectFocus(focusIdx() + 1);
+  /* Half-press: holding the shutter lights the body's own focus answer for that moment —
+     an AF body locks its confirmation aids (the merged green state of a real AF), and a
+     body whose display answers the half-press (Minolta TC-1's manual says exactly this)
+     lights its readout. Released or cancelled, they go dark again; the flash at the
+     moment of exposure belongs to the viewfinder, which owns it separately. */
+  const clearPress = () => {
+    document.querySelectorAll('.vf-led.onpress.lit').forEach(el => el.classList.remove('lit'));
+    document.querySelectorAll('[data-confirm]').forEach(el => el.classList.remove('lock'));
+  };
+  $('shutter').addEventListener('pointerdown', () => {
+    const c = state.cam;
+    if (!c) return;
+    if (c.viewfinder?.readout?.onPress){ const led = document.querySelector('.vf-led.onpress'); if (led) led.classList.add('lit'); }
+    if (c.focus_sys?.mode === 'af') document.querySelectorAll('[data-confirm]').forEach(el => el.classList.add('lock'));
+  });
+  window.addEventListener('pointerup', clearPress);
+  window.addEventListener('pointercancel', clearPress);
   // the camera deck opens on the roll page — the roll in the camera is what matters at the shutter
   $('openDeck').onclick = () => openDeck('roll');
   $('deckRollTab').onclick = () => deckShow('roll');
   $('deckCamTab').onclick = () => deckShow('camera');
   $('deckTrack').addEventListener('scroll', deckSync, { passive: true });
+  // the journals: the deck's notebook writes to the roll in the camera; the archive page's
+  // notebook writes to the roll being read — both stay editable after development.
+  wireJournalForm(JFIELDS, () => state.rollId, 'journalSave', 'written in the journal · kept with this roll');
+  wireJournalForm(JFIELDS_VIEW, () => viewerRoll && viewerRoll.id, 'jRollSave', 'journal saved with the roll record');
   $('openGallery').onclick = () => $('galleryModal').classList.add('open');
   $('openSettings').onclick = () => $('settingsModal').classList.add('open');
   // the manual is a page, not a feature: opening it changes nothing about camera or roll.

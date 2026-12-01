@@ -236,8 +236,10 @@ function paintViewfinder(c, st, spec){
     if (spec.readout.shows.includes('aperture')){
       num('aperture', apertureRead(spec.meterScale || VF_FSTOPS, d.at_shutter || 125, ev));
     }
-    // an exposure-compensation mark prints only when the dial is off 0; this app is at 0,
-    // and an AF mark prints only at the focusing moment — both stay unlit, never faked on
+    // an exposure-compensation mark prints what THIS camera's dial is set to — a body whose
+    // display carries one (GR1V) shows the compensation live; at 0 the display says nothing,
+    // and an AF mark prints only at the focusing moment, never faked on
+    if (spec.readout.shows.includes('comp')) num('comp', state.ev ? fmtEV(state.ev) : '');
     if (spec.readout.shows.includes('battery')){
       const fill = $('hudBattFill'), pct = $('hudBattPct');
       if (fill) fill.style.width = st.battery + '%';
@@ -246,13 +248,25 @@ function paintViewfinder(c, st, spec){
     }
   }
   const needlePos = vfNeedlePos(ev);
+  /* The focus knob the user set answers its own instrument, honestly labelled: an RF patch
+     slides as the knob turns (the app has no real rangefinder — the control says SIMULATED),
+     and a body that prints a focus needle moves it to the distance the knob is set to.
+     A body with no marks — an AF camera — keeps the needle at rest, nothing is invented. */
+  const fs = (c && c.focus_sys) || null;
+  const marks = fs?.marks || [];
+  const fIdx = st.focusSel == null ? marks.length - 1 : Math.max(0, Math.min(marks.length - 1, st.focusSel));
+  const fPos = marks.length ? fIdx / (marks.length - 1) : 1; // 1 = the far/infinity rest
+  if (spec.focus === 'patch'){
+    const p = host.querySelector('.vf-patch');
+    if (p) p.style.setProperty('--focus-shift', String((1 - fPos) * 0.05));
+  }
   for (const n of host.querySelectorAll('.vf-needle')){
     const pole = n.querySelector('.vf-needlepole');
     if (!pole) continue;
-    // A shutter needle is driven by the meter; a focus needle reads distance, which this app
-    // has no sensor for, so it rests at the far end — exactly where an autofocus camera sits
-    // with nothing locked. The half-press answers with the body's own aid, not a fake reading.
-    pole.style.setProperty('--pos', n.style.getPropertyValue('--kind') === 'focus' ? '1' : String(needlePos));
+    // A shutter needle is driven by the meter; a focus needle follows the knob the user set,
+    // or rests at the far end where an autofocus camera sits with nothing locked.
+    pole.style.setProperty('--pos', n.style.getPropertyValue('--kind') === 'focus'
+      ? String(marks.length ? Math.max(0.04, fPos) : 1) : String(needlePos));
     n.classList.toggle('warn', !!n.querySelector('.vf-warnzone') && needlePos > 0.82);
   }
   const meter = host.querySelector('.vf-meter');

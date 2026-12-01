@@ -5,17 +5,18 @@
 'use strict';
 
 const ARCHIVE_KEY = 'pocketroll-archive-v1'; // legacy shelf: migrated into IDB once
-const DB_NAME = 'pocketroll-db', DB_STORE = 'rolls', SCAN_STORE = 'scans';
+const DB_NAME = 'pocketroll-db', DB_STORE = 'rolls', SCAN_STORE = 'scans', JOURNAL_STORE = 'journals';
 let db = null, storageBroken = false;
 
 function openDB(){
   return new Promise((res, rej) => {
     if (!('indexedDB' in window)) { rej(new Error('no indexedDB')); return; }
-    const rq = indexedDB.open(DB_NAME, 2);
+    const rq = indexedDB.open(DB_NAME, 3);
     rq.onupgradeneeded = () => {
-      const d = rq.result; // v2 adds the scan shelf; existing rolls are untouched
+      const d = rq.result; // v2 adds the scan shelf, v3 the journal shelf; existing rolls are untouched
       if (!d.objectStoreNames.contains(DB_STORE)) d.createObjectStore(DB_STORE, { keyPath: 'id' });
       if (!d.objectStoreNames.contains(SCAN_STORE)) d.createObjectStore(SCAN_STORE, { keyPath: 'id' });
+      if (!d.objectStoreNames.contains(JOURNAL_STORE)) d.createObjectStore(JOURNAL_STORE, { keyPath: 'rollId' });
     };
     rq.onerror = () => rej(rq.error || new Error('db open failed'));
     rq.onsuccess = () => res(rq.result);
@@ -33,9 +34,9 @@ function idbPut(rec, store){
     rq.onsuccess = () => res(true); rq.onerror = () => rej(rq.error);
   });
 }
-function idbDelete(key){
+function idbDelete(key, store){
   return new Promise((res, rej) => {
-    const rq = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).delete(key);
+    const rq = db.transaction(store || DB_STORE, 'readwrite').objectStore(store || DB_STORE).delete(key);
     rq.onsuccess = () => res(true); rq.onerror = () => rej(rq.error);
   });
 }
@@ -46,7 +47,7 @@ function idbApply({ puts = [], deletes = [] }){
   return new Promise((res, rej) => {
     if (!db) { rej(new Error('no device store')); return; }
     let tx;
-    try { tx = db.transaction([DB_STORE, SCAN_STORE], 'readwrite'); } catch (e) { rej(e); return; }
+    try { tx = db.transaction([DB_STORE, SCAN_STORE, JOURNAL_STORE], 'readwrite'); } catch (e) { rej(e); return; }
     for (const key of deletes) tx.objectStore(DB_STORE).delete(key);
     for (const [rec, store] of puts) tx.objectStore(store || DB_STORE).put(rec);
     // the transaction, not each request, is the unit of truth: it completes or aborts as one

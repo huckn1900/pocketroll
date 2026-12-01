@@ -122,5 +122,13 @@ async function buildSheet(urls){
   for (let x = edge; x < c.width - edge - 22; x += 52) ctx.fillRect(x, c.height - bandBot + 8, 22, 13);
   ctx.fillStyle = '#8d8171'; ctx.font = '10px "PC Mono", ui-monospace, monospace';
   ctx.fillText(`POCKETROLL 35 · ${imgs.length} FRAMES DEVELOPED`, edge, c.height - 10);
+  /* A roll with a notebook prints its name on the sheet edge, the way a lab writes what the
+     roll holds on the film base itself. Only a short title, subject or place makes the edge;
+     a roll without a notebook leaves the edge as it always was. */
+  const jr = state.rollId ? journalFor(state.rollId) : null;
+  if (jr) {
+    const line = (jr.title || jr.subject || jr.location || '').toUpperCase().slice(0, 40);
+    if (line) ctx.fillText(line, c.width - edge - ctx.measureText(line).width, c.height - 10);
+  }
   return c.toDataURL('image/jpeg', 0.92);
 }

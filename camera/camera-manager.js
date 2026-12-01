@@ -62,6 +62,9 @@ function wireCameraLifecycle(){
       camPaused = true;
       if (video) video.pause();
       stopStream();
+      /* leaving the camera cancels a running self timer — nobody is walking into the frame,
+         and an exposure nobody is looking at should not happen behind the closed page */
+      cancelSelfTimer();
       renderCamState();
     } else {
       camPaused = false;
@@ -86,6 +89,9 @@ function loadCamera(c, { quiet = false } = {}){
     state.fogged = 0;
   }
   state.cam = c;
+  /* the body's own dials rest when the body changes: an EV dial, a delay lever and a focus
+     knob belong to the camera in hand, not to the roll — the new body starts at its rest. */
+  resetBodyControls();
   engine.setCombo(c, state.film);
   // the status plate reads like the body's own nameplate. A model string that is only a
   // number or a print format ("6×7", "35", "35Ti") is not a name by itself, so those

@@ -48,6 +48,16 @@ body{background:#efe7da;color:var(--ink);font-family:var(--mono);padding:26px 18
 </div>
 
 <div class="card">
+  <h2>Self timer · 自拍定时器声</h2>
+  <p>定时器倒数时的声音（倒数 2/10 秒最后两秒的样子）。<b>Tick</b> = 应用里现在的样子：每秒轻电子 tick，最后两秒升调双 chirp，结束一声低释放提示；<b>Relay</b> = 更像真实相机的定时器灯泡继电器：轻机械 noise 滴答，结尾一声更低机械声，没有 beep。</p>
+  <div class="row">
+    <button class="btn hot" onclick="Sounds.timerTick()">▶ tick + chirp (app 现状)</button>
+    <button class="btn" onclick="Sounds.timerRelay()">▶ lamp relay</button>
+  </div>
+  <div class="rec">我推荐：现状 Tick — 音量比快门声轻得多，像真实延时灯；若你更想听机械感就换 Relay</div>
+</div>
+
+<div class="card">
   <h2>Real sequence · 真实顺序（快门→过片）</h2>
   <p>实际拍摄时的完整声音序列：现有快门声（mirror slap + snap）之后接上过片声。听一下整体是否连贯。</p>
   <div class="row">

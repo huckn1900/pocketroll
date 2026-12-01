@@ -47,7 +47,9 @@ function rollRecord(){
     // the gate belongs to the body: a record must say how many frames its camera holds,
     // so restoring a 6×7 roll never comes back as a 36-frame 135 roll.
     capacity: rollCapacity(), format: state.cam?.format || '35mm (135)',
-    frames: state.frames.map(f => ({ u: f.url, t: f.t || f.url, fav: false })) };
+    // frames carry the metadata captured at their shutter (body/film/ISO/time/EV/flash/focus);
+    // older records simply have no meta key — the shape stays valid without it
+    frames: state.frames.map(f => ({ u: f.url, t: f.t || f.url, fav: false, ...(f.meta ? { meta: f.meta } : {}) })) };
 }
 async function saveCurrentRoll(){
   if (!db || !state.rollId) return;
@@ -76,7 +78,7 @@ function restoreCurrentRoll(rec){
   applyFilm(f);
   loadCamera(c, { quiet: true });
   state.rollId = rec.id; state.loadedAt = rec.loadedAt || Date.now();
-  state.frames = (rec.frames || []).map(fr => ({ url: fr.u, t: fr.t || fr.u }));
+  state.frames = (rec.frames || []).map(fr => ({ url: fr.u, t: fr.t || fr.u, ...(fr.meta ? { meta: fr.meta } : {}) }));
   const cap = Number(rec.capacity) || rollCapacity();
   state.shotsLeft = Math.max(0, Math.min(cap, Number(rec.shotsLeft) || 0));
   state.developed = false; state.sheet = null;

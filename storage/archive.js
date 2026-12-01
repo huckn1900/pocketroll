@@ -6,7 +6,7 @@
 
 function migrateRoll(r){
   // old shelf record → full roll record (nothing is lost on migration)
-  const frames = (r.frames || []).map(u => typeof u === 'string' ? { u, t: u, fav: false } : { u: u.u, t: u.t || u.u, fav: !!u.fav });
+  const frames = (r.frames || []).map(u => typeof u === 'string' ? { u, t: u, fav: false } : { u: u.u, t: u.t || u.u, fav: !!u.fav, ...(u.meta ? { meta: u.meta } : {}) });
   return { id: r.id, status: 'developed', camId: r.camId || '', cam: r.cam || 'unknown body',
     filmId: r.filmId || '', film: r.film || 'unknown stock', iso: r.iso || null,
     format: r.format || '',
@@ -39,10 +39,12 @@ async function loadArchives(){
     }
     state.rolls = developed.sort((a, b) => (b.developedAt || 0) - (a.developedAt || 0));
     try { state.scans = (await idbGetAll(SCAN_STORE)).sort((a, b) => (b.date || 0) - (a.date || 0)); } catch { state.scans = []; }
+    try { await loadJournals(); } catch {}
   } catch (e) {
     db = null; storageBroken = true; // degraded environment: small local shelf, stated plainly
     try { state.rolls = JSON.parse(localStorage.getItem(ARCHIVE_KEY)) || []; } catch { state.rolls = []; }
     state.chamber = null; state.waiting = [];
+    try { await loadJournals(); } catch {} // journals are text; they can live on a degraded device
     toast('device storage unavailable · photos live in this session only — export a backup from GALLERY');
   }
 }
@@ -75,6 +77,8 @@ async function deleteArchivedRoll(rec){
   } else {
     try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(state.rolls.slice(0, 6))); } catch {}
   }
+  // the journal belongs to the roll: it leaves with the roll it described
+  await saveJournal({ rollId: rec.id });
   return true;
 }
 function thumbOf(url){
@@ -93,7 +97,7 @@ function thumbOf(url){
 async function archiveRoll(){
   // the developed record replaces the shooting record under the SAME id — one roll, one record
   const frames = [];
-  for (const f of state.frames) frames.push({ u: f.url, t: f.t || await thumbOf(f.url), fav: false });
+  for (const f of state.frames) frames.push({ u: f.url, t: f.t || await thumbOf(f.url), fav: false, ...(f.meta ? { meta: f.meta } : {}) });
   const rec = {
     id: state.rollId || ('roll-' + Date.now().toString(36)), status: 'developed', developed: true,
     camId: state.cam ? state.cam.id : '', cam: state.cam ? `${state.cam.brand} ${state.cam.model}` : 'scanned prints',
@@ -153,7 +157,9 @@ async function blobOf(dataUrl){ const r = await fetch(dataUrl); return new Uint8
 async function rollZip(r){
   const entries = [];
   for (let i = 0; i < r.frames.length; i++) entries.push({ name: `frame_${String(i + 1).padStart(2, '0')}.jpg`, data: await blobOf(r.frames[i].u) });
-  entries.push({ name: 'roll.json', data: new TextEncoder().encode(JSON.stringify({ camera: r.cam, film: r.film, iso: r.iso, format: r.format || '', frames: r.frames.length, loaded: r.loadedAt, developed: r.developedAt, notes: r.notes })) });
+  entries.push({ name: 'roll.json', data: new TextEncoder().encode(JSON.stringify({ camera: r.cam, film: r.film, iso: r.iso, format: r.format || '', frames: r.frames.length, loaded: r.loadedAt, developed: r.developedAt, notes: r.notes, frames_meta: r.frames.map(f => f.meta || null) })) });
+  const j = journalFor(r.id);
+  if (j) entries.push({ name: 'journal.json', data: new TextEncoder().encode(JSON.stringify(j)) });
   return zipStore(entries);
 }
 function downloadBytes(bytes, name){

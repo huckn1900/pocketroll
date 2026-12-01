@@ -670,6 +670,66 @@ no shared overlay component. `test/viewfinder-check.mjs` derives its assertions 
 profile's own design — a finder drawn from a guessed universal template passes the eye and fails
 that gate.
 
+## The body's own controls, the frame record and the shooting journal (added 2026-11-29, v56)
+
+The development pass added four behaviours. All are physical, capability-gated, tested in
+actual use (`test/controls-check.mjs`), and none of them touches the viewfinder system or the
+film simulation.
+
+**Capability table.** `assets/cameras.json` gains three profile fields, written only by
+`scripts/patch-controls.mjs` and refused if a marker has no manual source: `ev_comp`
+(range in stops, step in fractions — Contax T2 ±2/1/3, GR1v ±2/1/3 with its auto-bracket
+switch noted in source, Nikon 35Ti ±2/1/3, Hexar AF ±2 with its up/down button),
+`self_timer` (must be exactly `[2,10]` — Canon AF35M lever, MJU-II and Hexar buttons), and
+`focus_sys` (`af`/`screen` bodies carry no marks — a distance knob they never had must not
+appear; `zone`/`scale`/`rf` bodies carry their real detents, `∞` always last). A body that
+declared a control not in the researched table is rejected by the patch. The controls live in
+the CAMERA deck, never on the main screen.
+
+**Exposure compensation is an exposure stage, not a filter.** `FilmEngine.setEV(ev)` recomputes
+the same linear `2^stops` gain the film's own `filter_params.exposure` uses, applied before the
+tone curve — the live finder feed runs through it, so the meter reading moves with the dial.
+Thirds are held as integer state (`state.ev` in 1/3 stops); a body without `ev_comp` clamps to
+zero. **Ownership: the dial belongs to the body.** Changing bodies returns EV, timer and focus to
+their rest positions (`resetBodyControls()` in `loadCamera`); changing film never moves them —
+the new stock keeps being compensated. The manual states exactly this and `controls-check`
+asserts both directions, including that the gain equals `2^(filmBase + dialled)`.
+
+**Self timer** (`camera/self-timer.js`, one instance, single countdown): a press with a lever
+set starts 2 s or 10 s and exposes nothing; the finished countdown **is** the exposure —
+`finishSelfTimer()` calls `capture({ timerFired: true })` and the shutter gate in
+`camera/capture.js` treats that release as the frame itself, never as a new press (an earlier
+build re-counted forever; the regression asserts exactly one frame per press and real elapsed
+time). Pressing again while counting cancels; changing bodies and backgrounding the page cancel.
+The lamp and the seconds count sit inside the shutter; the tick and last-seconds double chirp
+are the integrated variant currently in `sounds.js` (a mechanical-relay alternative is offered
+in `sounds.html` pending an audition choice).
+
+**Frame record** (`camera/capture.js`, `exposureMeta()`): every exposure stores body id/name,
+stock id/name, ISO, timestamp, EV as dialed, flash state, focus mode and distance at the
+moment of capture. It is frozen per frame — a later body or film swap never rewrites earlier
+frames (asserted). `storage/backup.js` whitelists the fields on export and clamps them; old
+backups without `meta` restore unchanged. The frame detail in the archive prints the record,
+marking a dialled distance `SIMULATED` — the app never claims a measured distance (no device
+API is used).
+
+**Shooting journal** (`storage/journal.js`): a notebook per roll — title, place, weather,
+subject, notes, all optional, no geolocation — in its own IndexedDB store (`journals`) mirrored
+to localStorage when IDB is unavailable; `journalShape()` is the single validator used by both
+the backup path and the store. Empty fields delete the notebook (an all-empty notebook is the
+absence of a journal). The journal travels in the backup payload; an entry with no roll to
+belong to is refused with a named reason rather than dropped silently. Editing stays available
+after developing and never touches the roll record. The deck prints the notebook beside the
+contact sheet; a roll with a notebook prints its line on the sheet's film-edge right band —
+the top band is pixel-checked to stay untouched.
+
+**License behaviour reviewed (PART C, unchanged code):** activation/redemption via
+`licensing/license.js`, offline boot keeps a cached grant (only `unknown`/`disabled` re-lock and
+clear the cache), a refund (`enabled:false`) re-locks honestly — both paths are now tested by
+replacing the payhip fetch *before* app scripts run (`Page.addScriptToEvaluateOnNewDocument` in
+`controls-check`). No backend was added; the account API key is not in the app; the only
+external identifiers shipped are the public store URL and the product secret.
+
 ## Release surfaces — two pages, one version (user-defined, 2026-11-28)
 
 POCKETROLL ships on two surfaces and they must move together on every version:
