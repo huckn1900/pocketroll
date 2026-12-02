@@ -57,13 +57,15 @@ const probe = `(async () => {
   const expect = (v) => {
     const need = [];
     if (v.optics === 'screen') need.push('vf-screen', 'vf-fresnel', 'vf-screenedge');
-    else if (typeof v.frame === 'number') need.push(v.optics === 'rf' ? 'vf-lines' : 'vf-frame');
+    else if (typeof v.frame === 'number' || (v.frame && typeof v.frame.h === 'number')) need.push(v.optics === 'rf' ? 'vf-lines' : 'vf-frame');
     if (v.closeFrame) need.push('vf-close');
     if ((v.parallax || []).length) need.push('vf-parallax');
+    if (v.spotMeter) need.push('vf-spot');
     if (v.ghosts) need.push('vf-ghost', 'vf-ghost');
     if (v.focus === 'patch') need.push('vf-patch');
     if (v.focus === 'afFrame') need.push('vf-af');
     if (v.focus === 'afMarks') need.push('vf-afmarks');
+    if (v.focus === 'zone') need.push('vf-zones');
     if (v.focus === 'crosshair') need.push('vf-cross');
     for (const l of v.lamps || []) need.push('vf-lamp');
     if (v.readout?.kind === 'needle') {
@@ -157,12 +159,89 @@ const probe = `(async () => {
   const printed = parseFloat(tick.replace('f', ''));
   if (!scale.includes(printed)) failures.push('canonetql17: meter printed ' + tick + ', not on its scale ' + scale.join(','));
 
-  /* the finder graphics never reach the photograph: hold a still scene and read the canvas twice */
-  const still = document.createElement('canvas'); still.width = 640; still.height = 480;
-  const g2 = still.getContext('2d'); g2.fillStyle = '#8a8a8a'; g2.fillRect(0, 0, 640, 480);
-  try { video.srcObject = still.captureStream(); } catch {}
-  if (typeof demoCanvas !== 'undefined') { try { demoCanvas = still; } catch {} }
-  await new Promise(r => setTimeout(r, 900));
+  /* the marks the new schema declares are drawn from each body's own evidence, not from a
+     universal template: an asymmetric frame, top-edge compensation lines, a spot circle, a
+     yellow Canonet spot, AF boxes that turn square, zone ticks that follow the lever */
+  const cam = (id) => state.cameras.find(x => x.id === id);
+  loadCamera(cam('gr1v'), { quiet: true }); renderHud();
+  const hr = host.getBoundingClientRect();
+  const gv = cam('gr1v').viewfinder;
+  const fr = host.querySelector('.vf-frame').getBoundingClientRect();
+  if (Math.abs((fr.left - hr.left) - hr.width * gv.frame.h) > 3) failures.push('gr1v: horizontal inset does not follow the measured coverage');
+  if (Math.abs((fr.top - hr.top) - hr.height * gv.frame.v) > 3) failures.push('gr1v: vertical inset does not follow the measured coverage');
+  const pxr = host.querySelector('.vf-parallax').getBoundingClientRect();
+  if (pxr.top > hr.top + hr.height * 0.25) failures.push('gr1v: top-edge compensation marks are drawn at the bottom');
+  if (!host.querySelector('.vf-led.edge')) failures.push('gr1v: the shutter digits are not printed along the edge of the frame');
+  vfConfirm(cam('gr1v'));
+  await new Promise(r => setTimeout(r, 60));
+  if (!host.querySelector('.vf-afmarks.lock')) failures.push('gr1v: the half-press does not confirm the AF boxes');
+  const mid = host.querySelector('.vf-afmarks.boxes.sq i:nth-child(2)').getBoundingClientRect();
+  if (Math.abs(mid.width - mid.height) > 3) failures.push('gr1v: the locked centre box stays a rectangle: ' + mid.width + 'x' + mid.height);
+
+  loadCamera(cam('tc01'), { quiet: true }); renderHud();
+  const sp = host.querySelector('.vf-spot').getBoundingClientRect();
+  if (Math.abs(sp.width - sp.height) > 3 || Math.abs(sp.width - hr.width * cam('tc01').viewfinder.spotGeom.w) > 3)
+    failures.push('tc01: the spot-meter circle is not the declared round size');
+
+  loadCamera(cam('canonetql17'), { quiet: true }); renderHud();
+  if (!host.querySelector('.vf-patch.yellow')) failures.push('canonetql17: the rangefinder spot is not the yellow its finder shows');
+  for (const t of host.querySelectorAll('.vf-ticks span')) if (t.textContent === '2') failures.push('canonetql17: printed an f-stop its scale skips');
+
+  /* zone icons answer the detents the lens really has: the near zone lights at 0.8 m and
+     infinity at ∞ — an indicator that follows a setting the body does not have is refused */
+  loadCamera(cam('lca'), { quiet: true }); renderHud();
+  const zn = host.querySelector('.vf-zones');
+  if (!zn || zn.children.length !== 4) failures.push('lca: the zone indicator does not carry the four detents the lever has');
+  else {
+    selectFocus(0);
+    if (!zn.children[0].classList.contains('on')) failures.push('lca: the near zone is not lit at its detent');
+    selectFocus(3);
+    if (!zn.children[3].classList.contains('on') || zn.children[0].classList.contains('on')) failures.push('lca: infinity does not move the indicator');
+  }
+
+  /* the LC-A battery lamp answers the half-press at the UPPER-LEFT corner (manual verbatim) */
+  const batt = host.querySelector('[data-lamp="battery"]');
+  if (!batt) failures.push('lca: the battery lamp the manual describes is missing');
+  else {
+    const br = batt.getBoundingClientRect();
+    if (br.left > hr.left + hr.width * 0.25 || br.top > hr.top + hr.height * 0.25) failures.push('lca: the battery lamp is not at the upper-left corner');
+    const restLamp = Number(getComputedStyle(batt).opacity);
+    vfConfirm(cam('lca'));
+    await new Promise(r => setTimeout(r, 120));
+    if (restLamp > 0.3 || Number(getComputedStyle(batt).opacity) < 0.5) failures.push('lca: the half-press does not light the battery lamp');
+  }
+
+  /* Exposure warnings read the SCENE, not a tap: a dim field asks slower than 1/30, so the
+     Contax display flashes its own L.T. numeral and the Rollei's red under lamp lights.
+     A headless browser cannot rasterize a canvas captureStream into the sensor element
+     (frames flow but drawImage sees nothing), so the meter is fed scene luminances through
+     its own sampler — every number downstream (EV, shutter, thresholds, lamps) is still the
+     app's own computation, nothing is hardcoded. */
+  let sceneLuma = 0.35;
+  vfSceneLuma = () => sceneLuma;
+  sceneLuma = 0.01;                                  // near-dark field: slower than 1/30 at f/2.8
+  await new Promise(r => setTimeout(r, 500));
+  loadCamera(cam('contaxt2'), { quiet: true }); renderHud();
+  const sh = host.querySelector('[data-show="shutter"]');
+  if (!sh || sh.textContent !== 'L.T.') failures.push('contaxt2: a scene slower than 1/30 shows ' + (sh && sh.textContent) + ' instead of flashing L.T.');
+  loadCamera(cam('rollei35'), { quiet: true }); renderHud();
+  if (!host.querySelector('[data-lamp="under"]').classList.contains('on')) failures.push('rollei35: a dim scene does not light the under lamp');
+  /* a mid-grey scene sits inside the body's own range: exactly the middle lamp of a
+     three-LED meter answers, and never two at once */
+  sceneLuma = 0.45;
+  await new Promise(r => setTimeout(r, 500));
+  renderHud();
+  if (!host.querySelector('[data-lamp="ok"]').classList.contains('on')) failures.push('rollei35: an in-range scene does not light the middle lamp');
+  if (host.querySelector('[data-lamp="under"]').classList.contains('on') || host.querySelector('[data-lamp="over"]').classList.contains('on'))
+    failures.push('rollei35: a three-LED meter lit two lamps at once');
+  loadCamera(cam('contaxt2'), { quiet: true }); renderHud();
+  const shBright = host.querySelector('[data-show="shutter"]');
+  if (shBright && shBright.textContent === 'L.T.') failures.push('contaxt2: the display stayed in L.T. after the scene brightened');
+  /* The finder graphics never reach the photograph. The synthetic sensor drifts frame to
+     frame, so release it first: every canvas frame redraws as empty bars, and hiding the
+     marks must not change what gets drawn. */
+  try { video.srcObject = null; } catch {}
+  await new Promise(r => setTimeout(r, 400));
   const meanOf = () => {
     const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
     let s = 0; for (let i = 0; i < d.length; i += 4) s += (d[i] + d[i + 1] + d[i + 2]) / 3;

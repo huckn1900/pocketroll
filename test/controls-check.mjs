@@ -69,7 +69,7 @@ const GATE = `(async () => {
   pick('instamatic'); m.inst = { focus: disp('focusCtl') };
   return m; })()`;
 const g = await J(`${base}/index.html?cam=trip35`, GATE, 3000);
-check(g.ev === 5 && g.timer === 7 && g.focus === 18, 'capabilities declared: 5 EV dials · 7 timer levers · 18 focus systems', `markers wrong: ${JSON.stringify(g)}`);
+check(g.ev === 5 && g.timer === 8 && g.focus === 18, 'capabilities declared: 5 EV dials · 8 timer levers · 18 focus systems', `markers wrong: ${JSON.stringify(g)}`);
 check(g.trip35.focus === 'shown' && g.trip35.ev === 'hidden' && g.trip35.timer === 'hidden', 'Trip 35 shows its zone scale only — no dial, no lever', JSON.stringify(g.trip35));
 check(g.t4.ev === 'hidden' && g.t4.timer === 'hidden' && g.t4.focus === 'hidden', 'Yashica T4 shows nothing it never had', JSON.stringify(g.t4));
 check(g.t2.ev === 'shown' && g.t2.timer === 'hidden', 'Contax T2 shows the ±2 EV dial, no timer', JSON.stringify(g.t2));
@@ -141,18 +141,23 @@ check(t.rearm && t.cancelled.added === t.done.added && !t.cancelled.running, 'a 
 
 /* A body whose real timer was a single delay gets only that detent — and the AF35M is the
    honest case: Canon states a timer exists but never states its seconds, so the profile
-   declares the 10 s mode with a note and refuses 2 s. */
+   declares the 10 s mode with a note and refuses 2 s. The L35AF is the sourced case:
+   Nikon's instruction sheet states a 10-second delay, so its lever carries exactly that. */
 const SINGLE = `(async () => {
   const pick = id => loadCamera(state.cameras.find(c => c.id === id));
   pick('af35m'); selectTimer(2); const two = { mode: state.timerMode, text: $('timerLever').textContent };
   selectTimer(10); const ten = { mode: state.timerMode, text: $('timerLever').textContent };
   leverCycle(); const back = state.timerMode;
+  pick('l35af'); const foggerShown = { shown: $('timerCtl').style.display !== 'none' };
+  selectTimer(2); const foggerTwo = { mode: state.timerMode };
+  selectTimer(10); const foggerTen = { mode: state.timerMode, text: $('timerLever').textContent };
   pick('t4'); const none = { shown: $('timerCtl').style.display === 'none' };
-  return { two, ten, back, none }; })()`;
+  return { two, ten, back, foggerShown, foggerTwo, foggerTen, none }; })()`;
 const sg = await J(`${base}/index.html?cam=af35m&film=gold200&autoshot=0`, SINGLE, 3000);
 check(sg.two.mode === 0 && sg.two.text === 'OFF', 'a single-delay body has no 2 s detent — AF35M refuses it', JSON.stringify(sg.two));
 check(sg.ten.mode === 10 && sg.ten.text === '10 SEC', 'its declared delay is the lever\'s only detent', JSON.stringify(sg.ten));
 check(sg.back === 0, 'the lever cycles back to OFF', String(sg.back));
+check(sg.foggerShown.shown && sg.foggerTwo.mode === 0 && sg.foggerTen.mode === 10 && sg.foggerTen.text === '10 SEC', 'Nikon L35AF carries only the 10 s delay its manual states', JSON.stringify({ foggerShown: sg.foggerShown, foggerTwo: sg.foggerTwo, foggerTen: sg.foggerTen }));
 check(sg.none.shown, 'a body without a timer shows no lever at all', JSON.stringify(sg.none));
 
 const T10 = `(async () => {

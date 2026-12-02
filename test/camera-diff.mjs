@@ -102,8 +102,24 @@ const SCENE = `
     if (mn >= 0) take(mn, mx);
     return best;
   };
+  /* Straightness is read as the luminance PEAK of each row, not a bright-run centre:
+     grain and halation lift the whole middle band above the bright threshold (the scene's
+     centre is unvignetted), so the line merges into one wide run there and its run centre
+     is meaningless. The peak IS the line: a real barrel bulge moves the peak tens of px
+     between rows; a rectilinear lens keeps it on the same column. */
+  const peakAt = (yFrac) => {
+    const y = Math.round(lined.H * yFrac);
+    let bx = -1, bv = -1;
+    for (let x = Math.round(lined.W * 0.14); x <= Math.round(lined.W * 0.36); x++) {
+      const i = (y * lined.W + x) * 4;
+      const v = lined.full[i] * .299 + lined.full[i + 1] * .587 + lined.full[i + 2] * .114;
+      if (v > bv) { bv = v; bx = x; }
+    }
+    return { x: bx, v: Math.round(bv) };
+  };
   engine.process = orig;
-  return JSON.stringify({ cam: state.cam.id, cornerL, top: lineAt(0.10), mid: lineAt(0.50), bot: lineAt(0.90) });`;
+  return JSON.stringify({ cam: state.cam.id, cornerL, top: lineAt(0.10), mid: lineAt(0.50), bot: lineAt(0.90),
+    peakTop: peakAt(0.10), peakMid: peakAt(0.50), peakBot: peakAt(0.90) });`;
 
 async function shootBody(camId) {
   await send('Page.enable');
@@ -120,15 +136,22 @@ const ok = [];
 if (t4.error || lca.error) { console.log('FAIL boot', t4.error || lca.error); }
 else {
   ok.push(lca.cornerL < t4.cornerL - 5 ? `PASS vignette: LC-A corner ${lca.cornerL} < T4 ${t4.cornerL}` : `FAIL vignette (${lca.cornerL} vs ${t4.cornerL})`);
-  ok.push(lca.mid && t4.mid && lca.mid.spread > t4.mid.spread + 4 ? `PASS softness: LC-A line run ${lca.mid.spread}px > T4 ${t4.mid.spread}px` : `FAIL softness (${lca.mid?.spread} vs ${t4.mid?.spread})`);
-  const pull = (s) => Math.max(Math.abs(s.mid.centre - s.top.centre), Math.abs(s.mid.centre - s.bot.centre));
+  /* Softness is measured on the top and bottom rows: the middle band is lifted wholesale
+     by grain + halation (no vignette there), so its run width measures the noise, not the
+     lens. On the vignetted rows only the line itself is bright — a soft lens spreads its
+     bright run wider than a sharp one. */
+  ok.push(lca.top && lca.bot && t4.top && t4.bot &&
+    lca.top.spread > t4.top.spread + 2 && lca.bot.spread > t4.bot.spread + 2
+    ? `PASS softness: LC-A line run ${lca.top.spread}px/${lca.bot.spread}px > T4 ${t4.top.spread}px/${t4.bot.spread}px`
+    : `FAIL softness (lca ${lca.top?.spread}/${lca.bot?.spread} vs t4 ${t4.top?.spread}/${t4.bot?.spread})`);
+  const pull = (s) => Math.max(Math.abs(s.peakMid.x - s.peakTop.x), Math.abs(s.peakMid.x - s.peakBot.x));
   const pullL = pull(lca);
   const pullT = pull(t4);
   // Bodies ship rectilinear today (distortion 0 for every profile): the plastic fisheye
-  // bulge read as warped buildings, so both bodies must keep a vertical line straight.
-  // Grain noise produces short runs (<6px) and a few px of tracking jitter is expected —
-  // a real barrel bulge pulls the middle row tens of px away from the top and bottom rows.
-  ok.push(pullL <= 6 && pullT <= 6 ? `PASS rectilinear: LC-A line drift ${pullL}px, T4 ${pullT}px (no bulge)` : `FAIL rectilinear (${pullL} vs ${pullT})`);
+  // bulge read as warped buildings, so both bodies must keep the line's column straight
+  // across rows. A few px of peak tracking jitter from grain is expected; a real bulge
+  // pulls the middle row's column tens of px away from the top and bottom rows.
+  ok.push(pullL <= 6 && pullT <= 6 ? `PASS rectilinear: LC-A line column drift ${pullL}px, T4 ${pullT}px (no bulge)` : `FAIL rectilinear (${pullL} vs ${pullT})`);
   console.log(ok.join('\n'));
 }
 ws.close(); proc.kill();

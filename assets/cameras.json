@@ -51,13 +51,20 @@
     "parallax": [
      1.2
     ],
+    "parallaxPos": null,
     "lamps": [],
-    "focus": "none",
+    "spotMeter": false,
+    "spotGeom": null,
+    "focus": "zone",
     "focusShape": null,
     "focusGeom": null,
+    "focusTone": null,
+    "focusConfirm": null,
+    "warn": null,
     "readout": null,
     "meter": null,
     "meterScale": null,
+    "meterTicks": false,
     "optics": "albada",
     "frame": 0.035
    },
@@ -124,13 +131,20 @@
     "nearShift": false,
     "ghosts": false,
     "parallax": [],
+    "parallaxPos": null,
     "lamps": [],
+    "spotMeter": false,
+    "spotGeom": null,
     "focus": "none",
     "focusShape": null,
     "focusGeom": null,
+    "focusTone": null,
+    "focusConfirm": null,
+    "warn": null,
     "readout": null,
     "meter": null,
     "meterScale": null,
+    "meterTicks": false,
     "optics": "window",
     "frame": false
    },
@@ -188,16 +202,27 @@
     "closeFrame": false,
     "nearShift": false,
     "ghosts": false,
-    "parallax": [],
-    "lamps": [],
+    "parallax": [
+     1
+    ],
+    "parallaxPos": "top",
+    "lamps": [
+     "battery"
+    ],
+    "spotMeter": false,
+    "spotGeom": null,
     "focus": "none",
     "focusShape": null,
     "focusGeom": null,
+    "focusTone": null,
+    "focusConfirm": null,
+    "warn": null,
     "readout": null,
     "meter": null,
     "meterScale": null,
-    "optics": "window",
-    "frame": false
+    "meterTicks": false,
+    "optics": "albada",
+    "frame": 0.03
    },
    "focus_sys": {
     "mode": "af",
@@ -226,9 +251,11 @@
    "focus": "autofocus",
    "exposure": "program AE",
    "features": [
-    "nicknamed 'the Fogger'",
-    "sharp Nikkor glass",
-    "compact silver body"
+    "nicknamed ‘Pikaichi’ (top notch) in Japan",
+    "sharp Sonnar-formula glass at f/2.8",
+    "compact silver body",
+    "flash pops up automatically for dark subjects",
+    "backlight compensation lever held while pressing"
    ],
    "camera_character": {
     "color_cast": "neutral cool",
@@ -240,7 +267,7 @@
    },
    "price_usd": "60-160 used",
    "vibe": "street snapshots with Nikkor crispness",
-   "story": "Nikon's AF compact; a cult favorite for its sharp lens at low cost.",
+   "story": "Nikon’s first autofocus compact (1983), nicknamed Pikaichi — a cult classic for its sharp Sonnar-formula lens at low cost.",
    "tier": "pro",
    "route": "everyday",
    "focus_mode": "af",
@@ -249,8 +276,9 @@
    "shutter_character": "leaf shutter, quick snap",
    "frames": 36,
    "hud": {
-    "flash": "off",
-    "shutter": "PRGM"
+    "flash": "on",
+    "shutter": "PRGM 1/8–1/430",
+    "flash_hint": "auto pop-up flash · GN 10 @ ISO 100 · shutter locks while charging"
    },
    "viewfinder": {
     "id": "l35af-vf",
@@ -261,13 +289,19 @@
      0.8,
      1
     ],
+    "parallaxPos": null,
     "lamps": [],
+    "spotMeter": false,
+    "spotGeom": null,
     "focus": "afFrame",
     "focusShape": null,
     "focusGeom": {
      "w": 0.26,
      "h": 0.2
     },
+    "focusTone": null,
+    "focusConfirm": null,
+    "warn": null,
     "readout": {
      "kind": "needle",
      "shows": [
@@ -276,13 +310,20 @@
     },
     "meter": null,
     "meterScale": null,
+    "meterTicks": false,
     "optics": "albada",
-    "frame": 0.03
+    "frame": 0.075
    },
    "focus_sys": {
     "mode": "af",
     "marks": [],
-    "source": "L35AF: built-in active infrared autofocus (the profile’s own focus_system)"
+    "source": "https://www.cameramanuals.org/nikon_pdf/nikon_l35af.pdf — Active autofocus system (0.7m–∞); focus locks when the shutter release is pressed lightly"
+   },
+   "self_timer": {
+    "modes": [
+     10
+    ],
+    "source": "https://www.cameramanuals.org/nikon_pdf/nikon_l35af.pdf — Self-Timer: activated by setting lever and depressing the shutter release; 10-second delay with indicator light"
    }
   },
   {
@@ -321,29 +362,37 @@
    "shutter_character": "leaf shutter, quiet snap",
    "frames": 36,
    "hud": {
-    "flash": "none",
+    "flash": "on",
     "shutter": "1/250"
    },
    "viewfinder": {
     "id": "t4-vf",
-    "closeFrame": false,
+    "closeFrame": true,
     "nearShift": false,
     "ghosts": false,
     "parallax": [
      0.7
     ],
+    "parallaxPos": null,
     "lamps": [
-     "af"
+     "af",
+     "flash"
     ],
+    "spotMeter": false,
+    "spotGeom": null,
     "focus": "patch",
     "focusShape": "oval",
     "focusGeom": {
      "w": 0.16,
      "h": 0.12
     },
+    "focusTone": null,
+    "focusConfirm": null,
+    "warn": null,
     "readout": null,
     "meter": null,
     "meterScale": null,
+    "meterTicks": false,
     "optics": "window",
     "frame": false
    },
@@ -390,8 +439,8 @@
    "shutter_character": "leaf shutter, quiet click",
    "frames": 36,
    "hud": {
-    "flash": "none",
-    "shutter": "1/250"
+    "flash": "on",
+    "shutter": "PRGM 1s-1/500"
    },
    "viewfinder": {
     "id": "contaxt2-vf",
@@ -399,28 +448,42 @@
     "nearShift": false,
     "ghosts": false,
     "parallax": [],
+    "parallaxPos": null,
     "lamps": [
-     "af"
+     "af",
+     "flash"
     ],
+    "spotMeter": false,
+    "spotGeom": null,
     "focus": "afFrame",
     "focusShape": null,
     "focusGeom": {
      "w": 0.22,
      "h": 0.16
     },
+    "focusTone": null,
+    "focusConfirm": null,
+    "warn": {
+     "at_aperture": 2.8,
+     "slower_than": 30,
+     "text_slow": "L.T.",
+     "faster_than": 500,
+     "text_fast": "1/500",
+     "blink": true
+    },
     "readout": {
      "kind": "lcd",
      "shows": [
-      "shutter",
-      "comp",
-      "battery"
+      "shutter"
      ],
+     "place": "edge",
      "derive": {
-      "at_aperture": 2
+      "at_aperture": 2.8
      }
     },
     "meter": null,
     "meterScale": null,
+    "meterTicks": false,
     "optics": "rf",
     "frame": 0.02
    },
@@ -474,7 +537,7 @@
    "shutter_character": "leaf shutter, dry click",
    "frames": 36,
    "hud": {
-    "flash": "none",
+    "flash": "on",
     "shutter": "1/200"
    },
    "viewfinder": {
@@ -482,16 +545,29 @@
     "closeFrame": true,
     "nearShift": false,
     "ghosts": false,
-    "parallax": [],
-    "lamps": [
-     "af"
+    "parallax": [
+     0.9
     ],
-    "focus": "none",
+    "parallaxPos": null,
+    "lamps": [
+     "af",
+     "flash"
+    ],
+    "spotMeter": false,
+    "spotGeom": null,
+    "focus": "crosshair",
     "focusShape": null,
-    "focusGeom": null,
+    "focusGeom": {
+     "w": 0.14,
+     "h": 0.14
+    },
+    "focusTone": null,
+    "focusConfirm": null,
+    "warn": null,
     "readout": null,
     "meter": null,
     "meterScale": null,
+    "meterTicks": false,
     "optics": "field",
     "frame": 0
    },
@@ -517,7 +593,7 @@
    "format": "35mm (135)",
    "lens": {
     "focal_mm": 28,
-    "aperture": "f/3.5 multicoated GR"
+    "aperture": "f/2.8 multicoated GR lens"
    },
    "focus": "multi-point AF / preset 1-5m / manual",
    "exposure": "aperture priority + manual ISO (DX 25-5000)",
@@ -559,12 +635,25 @@
      0.7,
      1.5
     ],
+    "parallaxPos": "top",
     "lamps": [],
+    "spotMeter": false,
+    "spotGeom": null,
     "focus": "afMarks",
-    "focusShape": null,
+    "focusShape": "boxes",
     "focusGeom": {
      "w": 0.42,
      "h": 0.22
+    },
+    "focusTone": null,
+    "focusConfirm": "square",
+    "warn": {
+     "at_aperture": 2.8,
+     "slower_than": 30,
+     "text_slow": "30",
+     "faster_than": 500,
+     "text_fast": "500",
+     "blink": true
     },
     "readout": {
      "kind": "lcd",
@@ -572,14 +661,19 @@
       "shutter",
       "comp"
      ],
+     "place": "edge",
      "derive": {
       "at_aperture": 2.8
      }
     },
     "meter": null,
     "meterScale": null,
+    "meterTicks": false,
     "optics": "albada",
-    "frame": 0.03
+    "frame": {
+     "h": 0.085,
+     "v": 0.095
+    }
    },
    "focus_sys": {
     "mode": "af",
@@ -631,7 +725,7 @@
    "shutter_character": "leaf shutter, small click",
    "frames": 36,
    "hud": {
-    "flash": "none",
+    "flash": "on",
     "shutter": "PRGM"
    },
    "viewfinder": {
@@ -640,12 +734,20 @@
     "nearShift": false,
     "ghosts": false,
     "parallax": [],
+    "parallaxPos": null,
     "lamps": [
      "af"
     ],
+    "spotMeter": true,
+    "spotGeom": {
+     "w": 0.12
+    },
     "focus": "none",
     "focusShape": null,
     "focusGeom": null,
+    "focusTone": null,
+    "focusConfirm": null,
+    "warn": null,
     "readout": {
      "kind": "lcd",
      "shows": [
@@ -664,6 +766,7 @@
     },
     "meter": null,
     "meterScale": null,
+    "meterTicks": false,
     "optics": "window",
     "frame": false
    },
@@ -727,28 +830,56 @@
    "hud": {
     "flash": "off",
     "shutter": "1/125",
-    "focus_hint": "scale focus · estimated distance only"
+    "focus_hint": "zone focus · set the lever to a zone"
    },
    "viewfinder": {
     "id": "lca-vf",
     "closeFrame": false,
     "nearShift": false,
     "ghosts": false,
-    "parallax": [],
-    "lamps": [],
-    "focus": "none",
+    "parallax": [
+     0.8
+    ],
+    "parallaxPos": null,
+    "lamps": [
+     "battery",
+     "slow"
+    ],
+    "spotMeter": false,
+    "spotGeom": null,
+    "focus": "zone",
     "focusShape": null,
     "focusGeom": null,
+    "focusTone": null,
+    "focusConfirm": null,
+    "warn": {
+     "at_aperture": 2.8,
+     "slower_than": 30
+    },
     "readout": null,
     "meter": null,
     "meterScale": null,
-    "optics": "window",
-    "frame": false
+    "meterTicks": false,
+    "optics": "albada",
+    "frame": 0.03
    },
    "focus_sys": {
     "mode": "zone",
-    "marks": [],
-    "source": "Lomo LC-A: pan-focus lens set at the hyperfocal zone — the barrel carries no working focus control"
+    "marks": [
+     {
+      "label": "0.8 m"
+     },
+     {
+      "label": "1.5 m"
+     },
+     {
+      "label": "3 m"
+     },
+     {
+      "label": "∞"
+     }
+    ],
+    "source": "https://camera-wiki.org/wiki/LOMO_LC-A — Focus: zone focus 0.8, 1.5, 3m or infinity; Viewfinder: Frame lines, parallax error, Battery LED, Low light warning LED (shutter below 1/30sec), focus zone indicators"
    }
   },
   {
@@ -805,24 +936,46 @@
      0.85,
      1
     ],
+    "parallaxPos": null,
     "lamps": [],
+    "spotMeter": false,
+    "spotGeom": null,
     "focus": "patch",
     "focusShape": "rect",
     "focusGeom": {
      "w": 0.2,
      "h": 0.12
     },
+    "focusTone": null,
+    "focusConfirm": null,
+    "warn": null,
     "readout": {
      "kind": "needle",
      "shows": [
       "shutter"
      ],
-     "striped": true
+     "striped": true,
+     "scale": [
+      1,
+      2,
+      4,
+      8,
+      15,
+      30,
+      60,
+      125,
+      250,
+      500
+     ],
+     "derive": {
+      "at_aperture": 2.8
+     }
     },
     "meter": null,
     "meterScale": null,
-    "optics": "window",
-    "frame": false
+    "meterTicks": false,
+    "optics": "albada",
+    "frame": 0.03
    },
    "focus_sys": {
     "mode": "rf",
@@ -888,15 +1041,30 @@
     "nearShift": false,
     "ghosts": false,
     "parallax": [],
-    "lamps": [],
+    "parallaxPos": null,
+    "lamps": [
+     "over",
+     "ok",
+     "under"
+    ],
+    "spotMeter": false,
+    "spotGeom": null,
     "focus": "none",
     "focusShape": null,
     "focusGeom": null,
+    "focusTone": null,
+    "focusConfirm": null,
+    "warn": {
+     "at_aperture": 3.5,
+     "slower_than": 30,
+     "faster_than": 500
+    },
     "readout": null,
     "meter": null,
     "meterScale": null,
-    "optics": "window",
-    "frame": false
+    "meterTicks": false,
+    "optics": "albada",
+    "frame": 0.03
    },
    "focus_sys": {
     "mode": "scale",
@@ -963,13 +1131,20 @@
     "nearShift": false,
     "ghosts": false,
     "parallax": [],
+    "parallaxPos": null,
     "lamps": [],
+    "spotMeter": false,
+    "spotGeom": null,
     "focus": "screen",
     "focusShape": null,
     "focusGeom": null,
+    "focusTone": null,
+    "focusConfirm": null,
+    "warn": null,
     "readout": null,
     "meter": null,
     "meterScale": null,
+    "meterTicks": false,
     "optics": "screen",
     "frame": 0
    },
@@ -1028,13 +1203,19 @@
     "nearShift": true,
     "ghosts": true,
     "parallax": [],
+    "parallaxPos": null,
     "lamps": [],
+    "spotMeter": false,
+    "spotGeom": null,
     "focus": "patch",
     "focusShape": "rect",
     "focusGeom": {
      "w": 0.22,
      "h": 0.16
     },
+    "focusTone": "yellow",
+    "focusConfirm": null,
+    "warn": null,
     "readout": null,
     "meter": "aperture",
     "meterScale": [
@@ -1046,6 +1227,7 @@
      11,
      16
     ],
+    "meterTicks": true,
     "optics": "rf",
     "frame": 0.03,
     "derive": {
@@ -1109,18 +1291,31 @@
     "closeFrame": false,
     "nearShift": false,
     "ghosts": false,
-    "parallax": [],
-    "lamps": [
-     "af"
+    "parallax": [
+     0.6
     ],
-    "focus": "none",
+    "parallaxPos": null,
+    "lamps": [
+     "af",
+     "flash"
+    ],
+    "spotMeter": false,
+    "spotGeom": null,
+    "focus": "afFrame",
     "focusShape": null,
-    "focusGeom": null,
+    "focusGeom": {
+     "w": 0.2,
+     "h": 0.16
+    },
+    "focusTone": null,
+    "focusConfirm": null,
+    "warn": null,
     "readout": null,
     "meter": null,
     "meterScale": null,
-    "optics": "window",
-    "frame": false
+    "meterTicks": false,
+    "optics": "albada",
+    "frame": 0.03
    },
    "focus_sys": {
     "mode": "af",
@@ -1185,15 +1380,21 @@
     "nearShift": true,
     "ghosts": false,
     "parallax": [],
+    "parallaxPos": null,
     "lamps": [
      "flash"
     ],
+    "spotMeter": false,
+    "spotGeom": null,
     "focus": "crosshair",
     "focusShape": null,
     "focusGeom": {
      "w": 0.12,
      "h": 0.12
     },
+    "focusTone": null,
+    "focusConfirm": null,
+    "warn": null,
     "readout": {
      "kind": "lcd",
      "shows": [
@@ -1201,14 +1402,15 @@
       "shutter"
      ],
      "derive": {
-      "at_aperture": 2.8,
+      "at_aperture": 4,
       "at_shutter": 125
      }
     },
     "meter": null,
     "meterScale": null,
+    "meterTicks": false,
     "optics": "rf",
-    "frame": 0.03
+    "frame": 0.035
    },
    "focus_sys": {
     "mode": "af",
@@ -1275,28 +1477,38 @@
     "closeFrame": false,
     "nearShift": false,
     "ghosts": false,
-    "parallax": [],
+    "parallax": [
+     1
+    ],
+    "parallaxPos": null,
     "lamps": [
      "flash"
     ],
-    "focus": "none",
+    "spotMeter": false,
+    "spotGeom": null,
+    "focus": "afFrame",
     "focusShape": null,
-    "focusGeom": null,
+    "focusGeom": {
+     "w": 0.2,
+     "h": 0.16
+    },
+    "focusTone": null,
+    "focusConfirm": null,
+    "warn": null,
     "readout": {
      "kind": "lcd",
      "shows": [
       "shutter",
-      "aperture",
-      "af",
-      "battery"
+      "comp"
      ],
+     "compMark": true,
      "derive": {
-      "at_aperture": 3.5,
-      "at_shutter": 125
+      "at_aperture": 2.8
      }
     },
     "meter": null,
     "meterScale": null,
+    "meterTicks": false,
     "optics": "rf",
     "frame": 0.03
    },
@@ -1373,16 +1585,31 @@
     "nearShift": true,
     "ghosts": false,
     "parallax": [],
-    "lamps": [],
+    "parallaxPos": null,
+    "lamps": [
+     "af",
+     "over",
+     "under"
+    ],
+    "spotMeter": false,
+    "spotGeom": null,
     "focus": "crosshair",
     "focusShape": null,
     "focusGeom": {
      "w": 0.14,
      "h": 0.14
     },
+    "focusTone": null,
+    "focusConfirm": null,
+    "warn": {
+     "at_aperture": 2,
+     "slower_than": 30,
+     "faster_than": 250
+    },
     "readout": null,
     "meter": null,
     "meterScale": null,
+    "meterTicks": false,
     "optics": "rf",
     "frame": 0.03
    },

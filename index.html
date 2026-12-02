@@ -123,7 +123,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 /* boundaries, per optical construction — a projected bright frame, thin projected framelines,
    or the viewfield edge itself as the frame; a plain window draws nothing. No corner-bracket
    variant: none of these bodies prints corner brackets, so drawing them would be decoration. */
-.vf-frame,.vf-lines{inset:var(--inset);border:1px solid rgba(233,223,205,var(--tone))}
+/* A frame inset may be asymmetric: the GR1's finder measures 83% horizontal / 81% vertical
+   coverage, so its frame lines sit at different insets on the two axes. */
+.vf-frame,.vf-lines{inset:var(--insetv,var(--inset)) var(--inset);border:1px solid rgba(233,223,205,var(--tone))}
 /* a parallax-corrected frame slides toward the near field while the focus is being set */
 .vf-frame.near,.vf-lines.near{transition:inset .14s}
 .vf-frame.near.show,.vf-lines.near.show{
@@ -131,6 +133,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 /* parallax compensation marks: printed only when you focus close, so they answer the moment */
 .vf-parallax{inset:calc(var(--inset) + 3%);border:1px solid rgba(255,214,190,.55);opacity:0;transition:opacity .12s}
 .vf-parallax.show{opacity:.8}
+/* the GR1 prints its parallax correction lines at the TOP of the frame, not around it */
+.vf-parallax.top{inset:0 0 auto 0;border:0;border-top:1px solid rgba(255,214,190,.55);
+  top:calc(var(--insetv,var(--inset)) + 1%);left:calc(var(--inset) + 2%);right:calc(var(--inset) + 2%)}
 /* beam-splitter ghosts: a second, dimmer copy of the field edge, as the optics really throws */
 .vf-ghost{inset:var(--inset);border:1px solid rgba(255,220,190,.09)}
 .vf-ghost.g2{inset:calc(var(--inset) + 1.6%)}
@@ -156,6 +161,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 /* the spot keeps the shape its own finder has: an oval reticle (Yashica) is not the rectangular
    soft-edged spot (Canonet) and not the central rectangle (Olympus XA) */
 .vf-patch.oval,.vf-patch.oval i{border-radius:50%}
+/* the Canonet's spot really reads yellow against the rose-tinted image (camera-wiki) */
+.vf-patch.yellow i{border-color:rgba(255,205,120,.6);background:rgba(255,205,120,.09);
+  box-shadow:0 0 6px rgba(255,205,120,.16)}
+/* the TC-1 projects its spot-meter aiming circle so you can point the meter at a subject */
+.vf-spot{left:50%;top:50%;width:var(--sw);aspect-ratio:1;transform:translate(-50%,-50%);
+  border:1px solid rgba(255,235,205,.45);border-radius:50%}
 .vf-af{left:50%;top:50%;width:var(--aw);height:var(--ah);transform:translate(-50%,-50%);
   border:1px solid rgba(233,223,205,.42)}
 .vf-af.lock{border-color:#79d76a;box-shadow:0 0 8px rgba(121,215,106,.3)}
@@ -165,6 +176,13 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .vf-afmarks i:nth-child(2){left:50%;transform:translateX(-1px)}
 .vf-afmarks i:nth-child(3){right:0}
 .vf-afmarks.lock i{background:#79d76a}
+/* the GR1's AF box is three outlined rectangles for its phase-detection points; the centre
+   one changes from a rectangle to a square when focus is achieved (manual + reviews) */
+.vf-afmarks.boxes{height:26%}
+.vf-afmarks.boxes i{width:22%;height:70%;background:none;border:1px solid rgba(233,223,205,.4)}
+.vf-afmarks.boxes i:nth-child(2){transform:translateX(-11%)}
+.vf-afmarks.boxes.lock i{background:rgba(121,215,106,.12);border-color:#79d76a}
+.vf-afmarks.boxes.sq.lock i:nth-child(2){height:100%;width:auto;aspect-ratio:1;transform:translateX(-50%)}
 .vf-cross{left:50%;top:50%;width:var(--cw2);height:var(--ch2);transform:translate(-50%,-50%)}
 .vf-cross i{background:rgba(233,223,205,.5)}
 .vf-cross i:first-child{left:0;right:0;top:50%;height:1px}
@@ -177,6 +195,38 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .lamp-flash.on{background:none;border-radius:0;width:auto;height:auto;
   font-family:'PC Mono',ui-monospace,monospace;font-size:10px;color:#ffd9c2;text-shadow:0 0 6px rgba(255,217,194,.6)}
 .lamp-flash::before{content:'\26A1'}
+/* battery-check lamps: the LC-A's red indicator sits at the UPPER-LEFT corner (manual verbatim),
+   the AF35M's red lamp is "on the left in the viewfinder" — both answer the half-press */
+.lamp-battery{left:6%;top:8%;right:auto}
+.lamp-battery.on{background:#d94b37;box-shadow:0 0 8px rgba(217,75,55,.5)}
+/* slow-shutter warning: the LC-A prints an indicator when the scene asks for longer than 1/30 s */
+.lamp-slow{right:11%}
+.lamp-slow.on{background:#e8a04a;box-shadow:0 0 8px rgba(232,160,74,.5)}
+/* the Hexar's over/under exposure LEDs: plain + and − marks, lit when the scene asks for a
+   shutter outside the body's own range (30 s – 1/250, two independent sources) */
+.lamp-over,.lamp-under{width:auto;height:auto;border-radius:0;font-family:'PC Mono',ui-monospace,monospace;
+  font-size:11px;color:rgba(233,223,205,.35);opacity:.5}
+.lamp-over::before{content:'+'}
+.lamp-under::before{content:'\2212'}
+.lamp-over.on,.lamp-under.on{color:#ffcf9a;text-shadow:0 0 6px rgba(255,207,154,.5);opacity:1}
+.lamp-over{right:11%}
+.lamp-under{right:16%}
+/* lamps that answer the half-press itself (AF readiness, flash readiness, the LC-A/AF35M
+   battery check): they light for that moment in the colour their lit state has */
+.vf-lamp.lock{opacity:1}
+.lamp-af.lock{background:#79d76a;box-shadow:0 0 8px rgba(121,215,106,.5)}
+.lamp-battery.lock{background:#d94b37;box-shadow:0 0 8px rgba(217,75,55,.5)}
+.lamp-flash.lock{color:#ffd9c2;text-shadow:0 0 6px rgba(255,217,194,.6)}
+/* Rollei 35 LED meter: three lamps stacked along the RIGHT edge — red over, green in range,
+   red under (first-hand Rollei-L account). On this body they are dots, not +/- glyphs */
+.lamp-ok.on{background:#79d76a;box-shadow:0 0 8px rgba(121,215,106,.5)}
+[data-vf="rollei35-vf"] .lamp-over,[data-vf="rollei35-vf"] .lamp-ok,[data-vf="rollei35-vf"] .lamp-under{
+  width:9px;height:9px;border-radius:50%;right:6%;font-size:0;color:transparent}
+[data-vf="rollei35-vf"] .lamp-over{top:16%;bottom:auto}
+[data-vf="rollei35-vf"] .lamp-ok{top:46%;bottom:auto}
+[data-vf="rollei35-vf"] .lamp-under{top:76%;bottom:auto}
+[data-vf="rollei35-vf"] .lamp-over.on,[data-vf="rollei35-vf"] .lamp-under.on{
+  background:#d94b37;box-shadow:0 0 8px rgba(217,75,55,.5)}
 /* analog instruments: a scale with a needle, read in the finder as the camera does */
 .vf-needle,.vf-meter{width:34%;height:26%;bottom:8%}
 .vf-needle{right:6%}
@@ -190,9 +240,26 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
   background:repeating-linear-gradient(45deg,rgba(255,120,90,.85) 0 2px,transparent 2px 5px)}
 .vf-needle.warn .vf-warnzone{opacity:1}
 .vf-mtick{right:0;bottom:-15px;font-family:'PC Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.08em;color:#cfc5b4}
-/* illuminated numerals, printed the way the body's own display lays them out */
+/* zone-focus indicators printed inside the glass (Trip 35, LC-A, AF35M): the icon shapes are
+   undocumented, so they are drawn as plain zone ticks and the ACTIVE one follows the knob —
+   a marker that answers the setting the body actually has, never an invented pictograph */
+.vf-zones{left:0;right:0;bottom:calc(var(--inset) + 12%);height:9%}
+.vf-zones i{width:6%;height:2px;background:rgba(233,223,205,.28)}
+.vf-zones i:nth-child(1){left:12%}
+.vf-zones i:nth-child(2){left:34%}
+.vf-zones i:nth-child(3){left:56%}
+.vf-zones i:nth-child(4){left:78%}
+.vf-zones i.on{background:#efe3c8}
+/* a needle scale that prints its own stops: labels sit at equal log spacing, which is how a
+   shutter or aperture scale really lays out (Olympus XA 1–1/500, Canonet eight stops) */
+.vf-ticks{left:0;right:0;bottom:-13px;display:flex;justify-content:space-between;
+  font-family:'PC Mono',ui-monospace,monospace;font-size:7px;letter-spacing:.04em;color:rgba(233,223,205,.55)}
 .vf-led{left:8%;bottom:7%;display:flex;gap:12px;font-family:'PC Mono',ui-monospace,monospace;
   font-size:9px;letter-spacing:.08em;color:#cfc5b4}
+/* the GR1's shutter digits ride the LEFT EDGE of the finder, not a bottom row (review verbatim) */
+.vf-led.edge{left:4%;top:12%;bottom:auto;flex-direction:column;gap:1px}
+.vf-num.blink{animation:vfblink .55s steps(2,end) infinite}
+@keyframes vfblink{to{opacity:.15}}
 .vf-led b{position:static;display:inline;font-weight:400}
 .show-comp,.show-af{display:none}
 .show-af.lock{display:inline;color:#79d76a}

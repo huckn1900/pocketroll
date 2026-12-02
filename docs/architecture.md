@@ -605,25 +605,40 @@ in the bag selects its finder with it, and that finder stays until another body 
   construction, not a colour scheme: an Albada projects a bright frame, a rangefinder projects
   thin framelines, a Galilean whose window *is* the field draws the viewfield edge, a
   waist-level body draws a ground screen, a plain window draws nothing.
-- `frame` — the projected frame's inset as a fraction of the displayed picture; `false` = the
-  body projects no frame at all, `0` = the viewfield edge *is* the frame.
-- `parallax` / `nearShift` / `closeFrame` / `ghosts` — near-focus marks printed at the focusing
-  moment, a frame that slides for close focus, a permanent inner close-range frame, and the
-  duplicate images a beam-splitter viewfinder really throws.
-- `focus` + `focusShape` + `focusGeom` — the aid the body has: a coincident patch (soft-edged
-  spot, oval reticle, central rectangle), an AF frame, AF marks, a crosshair, or a ground screen.
-  Geometry is the aid's own size, as a fraction of the picture.
-- `lamps` — `af` | `flash`, lit by the camera's own state, never by a tap.
-- `readout` — `needle` (a scale with a pole, optional striped over-exposure zone) or `lcd`
-  (illuminated numerals), with `shows`, `onPress` (a display that answers the half-press),
+- `frame` — the projected frame's inset as a fraction of the displayed picture; a number, or
+  `{h,v}` when a source measured the two axes differently (GR1v: 83% horizontal / 81% vertical
+  coverage); `false` = the body projects no frame at all, `0` = the viewfield edge *is* the frame.
+  An inset derived from a quoted coverage figure states the derivation in its source comment
+  (L35AF: ~85% coverage at ∞ ⇒ lines sit ~7.5% inside each side).
+- `parallax` / `parallaxPos` / `nearShift` / `closeFrame` / `ghosts` — near-focus marks printed at
+  the focusing moment (top-edge-only where a manual describes a single line), a frame that slides
+  for close focus, a permanent inner close-range frame, and the duplicate images a beam-splitter
+  viewfinder really throws.
+- `focus` + `focusShape` + `focusGeom` + `focusTone` + `focusConfirm` — the aid the body has: a
+  coincident patch (soft-edged spot, oval reticle, central rectangle, Canonet's yellow patch), an
+  AF frame, AF boxes that square-lock at focus (GR1v), a crosshair, zone indicators lit by the
+  knob's real detents, or a ground screen. Geometry is the aid's own size, as a fraction of the picture.
+- `spotMeter` + `spotGeom` — a projected spot-meter circle, drawn round regardless of the window
+  aspect (TC-01).
+- `lamps` — `af` | `flash` | `battery` | `slow` | `over` | `under` | `ok`, lit by the camera's own
+  state (a meter out of range lights the warning; a three-LED meter lights exactly one of
+  over/in-range/under), never by a tap. A lamp only exists where the manual or a first-hand
+  description places it, and `flash` requires the body to have a flash.
+- `readout` — `needle` (a scale with a pole, optional striped over-exposure zone, optional stop
+  labels) or `lcd` (illuminated numerals, optionally along the display's edge, optionally with the
+  compensation mark), with `shows`, `onPress` (a display that answers the half-press),
   `shutterScale` (a body's own LED steps) and `derive` (the aperture or shutter its meter works
   at, quoted from that body's specification).
-- `meter` / `meterScale` / `derive` — an aperture scale lit inside the same window, reading
+- `warn` — the body's own out-of-range behaviour quoted from its manual: slower/faster than a
+  stated exposure at its stated working aperture, what the display prints instead (`L.T.` on the
+  Contax, blinking `30`/`500` on the GR1v), whether it blinks.
+- `meter` / `meterScale` / `meterTicks` — an aperture scale lit inside the same window, reading
   against the shutter the EE program holds; a scale with skips in it prints only its own steps.
 
-Numerals are measurements, not strings: the scene's luminance gives the exposure value, and the
-design's declared meter turns it into a shutter step or an f-stop on that body's own scale. A
-focus needle rests at the far end with nothing locked, and an exposure-compensation or AF mark
+Numerals are measurements, not strings: the meter samples the light **arriving at the sensor**
+(the live feed before the film pass — sampling the rendered field would read the film's toe lift,
+not the scene), and the design's declared meter turns it into a shutter step or an f-stop on that
+body's own scale. A focus needle rests at the far end with nothing locked, and an exposure-compensation or AF mark
 stays unlit because the app is at compensation 0 and has no focus sensor — never faked on.
 
 **Authenticity over decoration is the rule.** No artificial focus points, exposure marks or grids
@@ -635,23 +650,60 @@ readout shows nothing. Complexity follows the machine — a rangefinder carries 
 patch, a waist-level body carries a screen, pocket cameras stay minimal — and no body gets corner
 brackets, because none of these bodies prints them.
 
-**Research sources**, each kept in the patch script beside the design it produced: Contax T2
-("Display in the Viewfinder" — Picture Frame, Focus Frame, Shutter Speed; easymanua.ls +
-manualslib), Yashica T5/T5D manual (cameramanuals.org) and the T4/T5 reticle and lock-lamp
-description, Nikon L35AF manual (reverse-Galilean Albada bright frame, 0.52×, ~85% coverage, AF
-frame marks, parallax marks, focus needle), Ricoh GR1v manual ("Viewfinder Indicators":
-field-of-view frame, parallax marks at 1.5 m / 0.7 m, auto-focus marks, shutter indication, AE
-warning, compensation indicator), Olympus XA manual and test report (parallax arrows, the
-double-image rectangle that fuses, a shutter needle with a striped over-exposure zone), Canonet
-QL17 GIII (camera-wiki.org: 0.6× rangefinder/viewfinder with parallax compensation, coincident
-patch, beam-splitter ghosts, aperture scale lit by the same window, the scale skips f/2), Konica
-Hexar AF (cameraquest.com + Wikipedia: centre crosshairs, speeds indicated in the top LCD,
-parallax-corrected framelines), Fujifilm GA645 (dantestella.com: ~0.5× projected framelines,
-central crosshair, LED readout at the bottom), Nikon 35Ti (kenrockwell.com: frame lines and
-digital display), Pentax 6×7 waist-level ground screen (100% coverage), Minolta TC-1
-(camera-wiki.org: half-pressing displays shutter speeds 8, 30, 125, 500 in the finder), Konica
-Big Mini BM-201 (michaelfil.com: half-press confirms focus), Olympus μ II ("the whole viewfinder
-is the field of view and picture frame", green dot indicates focus lock).
+**Research sources**, each kept in the patch script beside the design it produced (18 bodies):
+Contax T2 (manual "Display in the Viewfinder" — Picture/Focus/Close-range frames, shutter display
+at the edge, **L.T.** below 1/30 s, blinking 1/500, focus-lock lamp; camera-wiki: program
+**1 s–1/500** at f/2.8, ±3 EV, **built-in flash** GN 4.6 @ ISO 100; no aperture readout in the
+finder), Yashica T4/T5 (manual cameramanuals.org + authentic finder description — close-range
+picture frame, focusing frame with oval reticle, parallax marks; green focus lamp and red flash
+lamp at half-press; flash built in; no normal projected picture frame, so none is drawn),
+Nikon L35AF (Nikon instruction sheet, cameramanuals.org — reverse-Galilean Albada bright-frame
+finder **0.52×, approx. 85% coverage at ∞, −1 dioptre**; window information verbatim: picture
+frame marks, parallax compensation frame marks, autofocus frame marks, focus symbols, focus
+indicator needle — nothing else, so no lamps are drawn in the glass; the sheet also states
+active AF 0.7 m–∞ with focus locking at half-press, a **10-second self-timer with indicator
+light**, and an automatic pop-up **integral flash** GN 10 @ ISO 100 that locks the shutter while
+charging), Ricoh GR1v (manual "Viewfinder Indicators": illuminated LCD overlay carrying the
+field-of-view frame — measured **83% horizontal / 81% vertical** coverage, 0.43× — parallax lines
+top-edge and near-focus only (0.7 m / 1.5 m), auto-focus boxes that square-lock, shutter digits
+at the **left edge** blinking 30/500, AE and compensation indicators; lens f/2.8; no aperture
+readout), Olympus XA (manual + test report: 0.55× brightline Albada, parallax arrows, the
+double-image rectangle that fuses, a shutter needle with a striped over-exposure warnzone),
+Canonet QL17 GIII (camera-wiki.org: 0.6× rangefinder with parallax-compensating moving lines,
+**yellow** soft-edged coincident patch, beam-splitter ghosts, aperture scale lit by the same
+window that skips f/2, readout active only with the aperture ring at "A"), Konica Hexar AF
+(cameraquest.com + Wikipedia: motorised projected lines, centre crosshairs as the AF area,
+± over/under LEDs and a focus-distance indicator, speeds only in the top plate LCD — no numerals
+in glass; flash is the optional HX-14, so the profile carries none), Fujifilm **FUJIFILM** GA645
+(dantestella.com: portrait-oriented 0.5× reverse-Galilean, static far frame plus a **moving**
+parallax-corrected near frame, centre crosshair, LED readout along the bottom with
+aperture/shutter/distance and a lightning-bolt flash ready mark; TTF metering; coverage 93% at
+3 m–∞ / 91% near; attribution corrected from "Fuji" to Fujifilm), Nikon 35Ti (kenrockwell.com:
+projected LCD framelines, shutter **or** aperture — one at a time —, flash-ready and
+compensation marks, AF frame; corrected from the mistaken "Canon L35AF/AL-35AF" premise),
+Pentax 6×7 waist-level ground screen (100% coverage; interchangeable DP finder system), Minolta
+**TC-01 / TC-1** (camera-wiki.org: **not** an LCD viewfinder — an aspheric/roof-prism optical
+real-image finder; half-press reveals shutter speeds 8/30/125/500, flash and AF O.K. lamps and a
+focus scale; the **spot-meter circle is projected in the glass**; frame lines could not be
+established, so none are drawn; built-in flash GN 7 @ ISO 100), Konica **KONICA** Big Mini
+BM-201 (michaelfil.com + manual: bright-frame Albada with picture frame, autofocus frame and
+close-up compensation marks; lamp colour semantics conflict between sources — flagged, not
+resolved; all numeric status lives on an external LCD panel; attribution corrected from "Minolta"
+to Konica), Olympus **μ II (MJU-II / Stylus Epic)** ("the whole viewfinder is the field of view
+and picture frame" — no projected frame, near-focus/parallax lines, centre crosshair doubling as
+the spot-meter area, green AF lamp flashing on failure, red flash lamp; built-in flash GN 12 @
+ISO 100; the earlier "Minolta MJU-II / Leica Minica" premise was wrong), Canon AF35M
+(camera-wiki.org verbatim: reversed Galilean **with** frame lines, parallax marks toward the
+upper-left, centre AF spot, green zone index jumping at release, red battery lamp lit at
+half-press, no focus-confirm lamp), Olympus Trip 35 (Albada bright frame + parallax marks +
+zone-focus icons; the red under-exposure is a **mechanical flag behind an opening below the
+finder that locks the release**, not a projected line; AUTO/"A" and the read window sit on the
+top plate → nothing in glass), Ricoh Rollei 35 (bright-line finder, no focusing aid; three LEDs
+stacked on the right edge red/green/red for over/correct/under per a first-hand Rollei-L report;
+meter read in the top-plate cut-out), LOMO LC-A (camera-wiki.org verbatim: frame lines, parallax
+error marks, **battery LED upper-left lit at half-press**, a second indicator warning shutter
+below 1/30 s whose position is not stated, focus-zone indicators; zone focus
+**0.8 / 1.5 / 3 m / ∞** — the detents are sourced, not invented).
 
 **Where the marks sit.** The overlay is a separate DOM layer positioned to the contained, centred
 picture, so frame lines and focusing aids line up with what the body displays and never land on
@@ -685,13 +737,18 @@ clicks in half EV increments · Minolta TC-01 ±4 **half-stops**, the widest dia
 Nikon 35Ti ±2 **third-stops** on the Command Dial · Hexar AF ±2 third-stops — the compensation
 is real but on the machine it is set by the up/down grip buttons, stated in the profile note as
 an abstraction; bodies whose compensation was *not a dial* declare nothing: the Big Mini's ±1.5
-is a flash-off mode property, and the GA645's claimed ±2 could not be confirmed); `self_timer`
+is a flash-off mode property, and the GA645's claimed ±2 could not be confirmed; the L35AF's
+backlight compensation is a **lever held while pressing** whose magnitude the scanned sheet
+truncates, so it is described in the profile but not modelled as a dial); `self_timer`
 (Minolta TC-01 `[2,10]` — its spec states a dual-mode, cancellable, lamp-signalled countdown;
-AF35M, MJU-II, XA, GA645, 35Ti and Hexar declare a single `[10]` delay, MJU-II's true ~12 s
-stated in the note; bodies whose timer existence could not be established declare nothing); and
+AF35M, MJU-II, XA, GA645, 35Ti, Hexar and **Nikon L35AF** declare a single `[10]` delay — the
+L35AF's is stated verbatim by its instruction sheet ("10-second delay with indicator light"),
+while AF35M's is existence-without-duration and MJU-II's true ~12 s is stated in the note;
+bodies whose timer existence could not be established declare nothing); and
 `focus_sys` (`af`/`screen` bodies carry no marks — a distance knob they never had must not
-appear; zone-focus Trip 35 carries its own two zones `1.2 m → ∞`, `∞` always last; LC-A declares
-its zone scale without invented detents; XA / Rollei 35 / Canonet QL17 really focus by patch or
+appear; zone-focus Trip 35 carries its own two zones `1.2 m → ∞`, `∞` always last; LC-A carries
+its zone scale **as sourced** — camera-wiki states the detents 0.8 / 1.5 / 3 m / ∞ verbatim, so
+the lever has exactly those four; XA / Rollei 35 / Canonet QL17 really focus by patch or
 printed scale but no readable source states the graduations, so they carry **no marks and no
 knob**, and their frames state the method as *user-selected/simulated*, never a measurement).
 Internal state is always held in 1/3-stop integers; a half-stop body rounds on its own 1.5-stop
@@ -707,8 +764,19 @@ for Contax T2, GR1v, Big Mini, P67 and Canonet QL17 (the 10 s line quoted for th
 to the TVS); delay *seconds* could not be established for AF35M, XA, 35Ti, Hexar (MJU-II's is
 ~12 s by user reports, stated in the note); *printed focus graduations* could not be
 established for XA's distance-scale window, Rollei 35's scale or QL17's patch; the GA645's
-claimed ±2 EV dial could not be confirmed. Those bodies show no control and the docs claim
-nothing for them — a guess is not a capability.
+claimed ±2 EV dial could not be confirmed; the L35AF's backlight-lever magnitude is truncated
+in the scanned sheet, so it stays unmodelled. In the glass: **TC-01 frame lines** could not be
+established — not drawn; the **Hexar's AF-confirm lamp** may be in the finder but no source
+places it there — not drawn; the **LC-A's >1/30 s warning LED** position and colour are not
+stated — drawn only as a lamp the meter itself drives; the **Rollei 35 LED geometry** rests on
+one first-hand account (red/green/red stacked on the right edge) without a manual diagram; the
+**Big Mini lamp colours** conflict between sources (manual vs reviewer) and no tie-break exists;
+the **Pentax needle's marking style** is described but not drawn exactly; frame/needle/lamp
+*colours* are quoted only where a description names them. Frame **coverage and magnification**
+could not be measured for Trip 35, AF35M, LC-A, Rollei 35, TC-01, Contax T2, XA, QL17, 35Ti and
+Hexar — their insets follow the smallest honest reading of their descriptions, not invented
+precision. Those bodies show no control beyond what is sourced, and the docs claim nothing for
+them — a guess is not a capability.
 
 **Exposure compensation is an exposure stage, not a filter.** `FilmEngine.setEV(ev)` recomputes
 the same linear `2^stops` gain the film's own `filter_params.exposure` uses, applied before the

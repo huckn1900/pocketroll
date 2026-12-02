@@ -52,8 +52,14 @@ function buildViewfinder(c, stage){
   /* the boundary geometry and its tone live on the overlay, so every mark placed relative to
      the frame (inner frames, parallax marks, ghosts) inherits the same inset */
   const edge = VF_EDGE[spec.optics];
-  const inset = typeof spec.frame === 'number' ? (spec.frame * 100).toFixed(1) + '%' : '0%';
-  host.style.setProperty('--inset', inset);
+  /* a projected boundary can be inset differently per axis — the GR1's measured coverage is
+     83% horizontally and 81% vertically, so its frame is not one square inset */
+  const num = typeof spec.frame === 'number';
+  const insetH = (num ? spec.frame : (spec.frame && spec.frame.h) || 0) * 100;
+  const insetV = (num ? spec.frame : (spec.frame && spec.frame.v) || 0) * 100;
+  host.style.setProperty('--inset', insetH.toFixed(1) + '%');
+  if (spec.frame && typeof spec.frame === 'object') host.style.setProperty('--insetv', insetV.toFixed(1) + '%');
+  else host.style.removeProperty('--insetv');
   host.style.setProperty('--tone', String(edge.tone ?? 0.34));
   const mk = (cls, css) => {
     const n = document.createElement('i');
@@ -72,8 +78,12 @@ function buildViewfinder(c, stage){
   /* a second, inner close-range frame printed permanently (Contax T2 manual) */
   if (spec.closeFrame) mk('vf-close');
   /* parallax compensation marks: a real finder prints them when you focus close, so they
-     answer the focusing moment rather than sitting on the glass all the time */
-  if ((spec.parallax || []).length) mk('vf-parallax near');
+     answer the focusing moment rather than sitting on the glass all the time. The GR1 prints
+     its compensation lines along the TOP edge of the frame, nowhere else (manual) */
+  if ((spec.parallax || []).length) mk('vf-parallax' + (spec.parallaxPos === 'top' ? ' top' : '') + ' near');
+  /* a spot meter aims where the frame aims: the TC-1 projects its focusing circle for the
+     spot reading into the glass (manual). Size not quoted anywhere — declared, then drawn */
+  if (spec.spotMeter) mk('vf-spot', `--sw:${(spec.spotGeom.w * 100).toFixed(1)}%`);
   /* beam-splitter ghosts: persistent duplicate images of the field edge (Canonet optics) */
   if (spec.ghosts){ mk('vf-ghost'); mk('vf-ghost g2'); }
 
@@ -82,15 +92,27 @@ function buildViewfinder(c, stage){
   const aid = (cls, css) => { const n = mk(cls, css); n.setAttribute('data-confirm', '1'); return n; };
   if (spec.focus === 'patch'){
     // a coincident patch keeps the shape its own finder has: Yashica's oval reticle, Canonet's
-    // soft-edged rectangular spot, XA's central rectangle — not one universal box.
-    const p = aid('vf-patch' + (spec.focusShape === 'oval' ? ' oval' : ''),
+    // soft-edged rectangular spot appearing yellow on the rose-tinted image, XA's central
+    // rectangle — not one universal box.
+    const p = aid('vf-patch' + (spec.focusShape === 'oval' ? ' oval' : '') + (spec.focusTone === 'yellow' ? ' yellow' : ''),
       `--pw:${(g.w * 100).toFixed(1)}%;--ph:${(g.h * 100).toFixed(1)}%`);
     p.appendChild(document.createElement('i')); p.appendChild(document.createElement('i'));
   }
   if (spec.focus === 'afFrame') aid('vf-af', `--aw:${(g.w * 100).toFixed(1)}%;--ah:${(g.h * 100).toFixed(1)}%`);
   if (spec.focus === 'afMarks'){
-    const m = aid('vf-afmarks', `--mw:${(g.w * 100).toFixed(1)}%`);
+    // the GR1's AF boxes: left / centre / right, and the centre box goes from a rectangle to
+    // a SQUARE when focus locks (manual wording) — a shape change, not a colour change
+    const m = aid('vf-afmarks' + (spec.focusShape === 'boxes' ? ' boxes' : '') + (spec.focusConfirm === 'square' ? ' sq' : ''),
+      `--mw:${(g.w * 100).toFixed(1)}%`);
     for (let i = 0; i < 3; i++) m.appendChild(document.createElement('i'));
+  }
+  if (spec.focus === 'zone'){
+    // zone-focus icons are printed inside the glass (Trip 35, LC-A): the icon shapes are not
+    // documented, so they are plain ticks and the ACTIVE one follows the knob's detent — the
+    // indicator answers the setting the body really has; nothing is drawn for an unknown icon
+    const marks = (c?.focus_sys?.marks || []).slice(0, 4);
+    const z = mk('vf-zones');
+    for (let i = 0; i < marks.length; i++) z.appendChild(document.createElement('i'));
   }
   if (spec.focus === 'crosshair'){
     const x = aid('vf-cross', `--cw2:${(g.w * 100).toFixed(1)}%;--ch2:${(g.h * 100).toFixed(1)}%`);
@@ -108,6 +130,13 @@ function buildViewfinder(c, stage){
     n.appendChild(document.createElement('i'));          // the scale
     const needle = document.createElement('b'); needle.className = 'vf-needlepole'; n.appendChild(needle);
     if (r.striped) n.appendChild(Object.assign(document.createElement('u'), { className: 'vf-warnzone' }));
+    /* a scale whose stops are printed on the body's instrument prints its own labels here —
+       the XA's needle scale reads 1s…1/500, laid out at equal log spacing as a real scale does */
+    if (r.scale?.length){
+      const ticks = Object.assign(document.createElement('u'), { className: 'vf-ticks' });
+      for (const s of r.scale) ticks.appendChild(Object.assign(document.createElement('span'), { textContent: s > 1 ? '1/' + s : s + 's' }));
+      n.appendChild(ticks);
+    }
     if (r.shows.includes('focus') && r.shows.includes('shutter')){
       // a body that displays both instruments prints two needles, each on its own scale
       const f = mk('vf-needle full-only focus-only', '--kind:focus');
@@ -117,8 +146,9 @@ function buildViewfinder(c, stage){
   }
   if (r?.kind === 'lcd'){
     // TC-1's numerals answer the half-press, so its display stays dark until then; every other
-    // body's display is lit while you are looking at it.
-    const row = mk('vf-led' + (r.onPress ? ' onpress' : '') + ' full-only');
+    // body's display is lit while you are looking at it. The GR1 prints its shutter digits down
+    // the LEFT EDGE of the frame, not in a bottom row.
+    const row = mk('vf-led' + (r.onPress ? ' onpress' : '') + (r.place === 'edge' ? ' edge' : '') + ' full-only');
     for (const s of r.shows){
       const el = document.createElement('b');
       el.className = 'vf-num show-' + s;
@@ -135,6 +165,13 @@ function buildViewfinder(c, stage){
     m.appendChild(document.createElement('i'));
     m.appendChild(Object.assign(document.createElement('b'), { className: 'vf-needlepole' }));
     m.appendChild(Object.assign(document.createElement('u'), { className: 'vf-mtick' }));
+    /* the Canonet QL17's aperture scale carries printed stops (and skips f/2 — its own cam),
+       so the scale shows the f-stops it really has rather than an anonymous bar */
+    if (spec.meterTicks){
+      const ticks = Object.assign(document.createElement('u'), { className: 'vf-ticks' });
+      for (const f of spec.meterScale) ticks.appendChild(Object.assign(document.createElement('span'), { textContent: String(f) }));
+      m.appendChild(ticks);
+    }
   }
   vfBuiltId = spec.id;
   return spec;
@@ -170,7 +207,10 @@ function vfSceneLuma(){
   const now = performance.now();
   if (now - vfLumaAt < 420) return vfLuma;
   vfLumaAt = now;
-  const src = $('viewfinder');
+  /* a meter measures the LIGHT arriving at the lens, not the look of the film: while the
+     sensor is running sample it directly, so a dim scene really reads dark instead of the
+     film's lifted toe. With no sensor the rendered field is all there is to read. */
+  const src = (video && video.videoWidth) ? video : $('viewfinder');
   if (!src || !src.width) return vfLuma;
   const s = document.createElement('canvas'); s.width = 12; s.height = 8;
   const g = s.getContext('2d');
@@ -180,11 +220,6 @@ function vfSceneLuma(){
   for (let i = 0; i < d.length; i += 4) sum += (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255;
   vfLuma = sum / (d.length / 4);
   return vfLuma;
-}
-function vfExposure(luma, iso){
-  // exposure value from the measured field: a meter reading a scene, not a fixed string
-  const ev = Math.log2(Math.max(0.01, luma) * (iso || 100) / 100) + 3.6;
-  return Math.max(-2, Math.min(9, ev));
 }
 /* needle position along its scale: 0 = the darkest end, 1 = the brightest */
 function vfNeedlePos(ev){ return Math.max(0.04, Math.min(1, (ev + 2) / 11)); }
@@ -221,8 +256,18 @@ function paintViewfinder(c, st, spec){
   const host = $('vfOverlay');
   if (!host) return spec;
   const iso = st.film ? st.film.iso : 100;
-  const ev = vfExposure(vfSceneLuma(), iso);
-  const tooDark = vfSceneLuma() < 0.085;
+  const luma = vfSceneLuma();
+  /* a meter reads the scene; its DISPLAY scale ends where the instrument ends, but the
+     body's own range warnings are checked against the unclamped reading — an AE warning
+     exists exactly because the scene asks outside what the body can show */
+  const evRaw = Math.log2(Math.max(0.01, luma) * (iso || 100) / 100) + 3.6;
+  const ev = Math.max(-2, Math.min(9, evRaw));
+  const tooDark = luma < 0.085;
+  const warn = spec.warn || null;
+  const warnAt = warn?.at_aperture || spec.readout?.derive?.at_aperture;
+  const tAt = (ap) => ap * ap / Math.pow(2, evRaw);            // the shutter the scene really asks for
+  const outSlow = !!(warn?.slower_than && warnAt && tAt(warnAt) > warn.slower_than);
+  const outFast = !!(warn?.faster_than && warnAt && tAt(warnAt) < 1 / warn.faster_than);
 
   const num = (key, text) => {
     // a numeral slot may hold a gauge (battery) instead of text; only plain slots are written
@@ -232,14 +277,29 @@ function paintViewfinder(c, st, spec){
   };
   if (spec.readout?.kind === 'lcd'){
     const d = spec.readout.derive || {};
-    if (spec.readout.shows.includes('shutter')) num('shutter', shutterRead(spec.readout, d.at_aperture, ev));
+    if (spec.readout.shows.includes('shutter')){
+      const el = host.querySelector('[data-show="shutter"]');
+      let text = shutterRead(spec.readout, d.at_aperture, ev);
+      /* an AE warning is a real signal, not decoration: the Contax flashes L.T. when the scene
+         asks slower than 1/30 and flashes 1/500 when it asks brighter than its ceiling; the
+         GR1 flashes its boundary numerals 30 / 500 outside the range. Derived, never printed
+         on a scene that does not ask for it. */
+      if (warn && el){
+        if (outSlow && warn.text_slow){ text = warn.text_slow; el.classList.toggle('blink', !!warn.blink); }
+        else if (outFast && warn.text_fast){ text = warn.text_fast; el.classList.toggle('blink', !!warn.blink); }
+        else el.classList.remove('blink');
+      }
+      num('shutter', text);
+    }
     if (spec.readout.shows.includes('aperture')){
       num('aperture', apertureRead(spec.meterScale || VF_FSTOPS, d.at_shutter || 125, ev));
     }
-    // an exposure-compensation mark prints what THIS camera's dial is set to — a body whose
-    // display carries one (GR1V) shows the compensation live; at 0 the display says nothing,
-    // and an AF mark prints only at the focusing moment, never faked on
-    if (spec.readout.shows.includes('comp')) num('comp', state.ev ? fmtEV(state.ev) : '');
+    // an exposure-compensation mark prints what THIS camera's dial is set to — a ± mark (the
+    // 35Ti, the Hexar) shows only the direction, a text scale shows the value in thirds; at 0
+    // the display says nothing, and an AF mark prints only at the focusing moment, never faked on
+    if (spec.readout.shows.includes('comp')){
+      num('comp', state.ev ? (spec.readout.compMark ? (state.ev > 0 ? '+' : '−') : fmtEV(state.ev)) : '');
+    }
     if (spec.readout.shows.includes('battery')){
       const fill = $('hudBattFill'), pct = $('hudBattPct');
       if (fill) fill.style.width = st.battery + '%';
@@ -247,7 +307,13 @@ function paintViewfinder(c, st, spec){
       host.querySelector('[data-show="battery"]')?.classList.toggle('low', st.battery < 20);
     }
   }
-  const needlePos = vfNeedlePos(ev);
+  /* a scale that prints its own stops is read the way the instrument reads: the needle sits
+     where the measured shutter falls on that scale, at equal log spacing — the XA's needle
+     pins at the fast end (into the striped zone) exactly when the scene asks past 1/500 */
+  const scale = spec.readout?.scale;
+  const needlePos = scale?.length && spec.readout.derive?.at_aperture
+    ? Math.max(0.04, Math.min(1, Math.log2(Math.max(1, 1 / tAt(spec.readout.derive.at_aperture))) / Math.log2(scale.at(-1))))
+    : vfNeedlePos(ev);
   /* The focus knob the user set answers its own instrument, honestly labelled: an RF patch
      slides as the knob turns (the app has no real rangefinder — the control says SIMULATED),
      and a body that prints a focus needle moves it to the distance the knob is set to.
@@ -260,6 +326,12 @@ function paintViewfinder(c, st, spec){
     const p = host.querySelector('.vf-patch');
     if (p) p.style.setProperty('--focus-shift', String((1 - fPos) * 0.05));
   }
+  /* a zone-focus indicator answers the detent the knob is set to — the active tick moves with
+     the setting, like the printed scale does; nothing lights when the body has no zones */
+  if (spec.focus === 'zone'){
+    const z = host.querySelector('.vf-zones');
+    if (z) for (const [i, n] of [...z.children].entries()) n.classList.toggle('on', marks.length > 0 && i === fIdx);
+  }
   for (const n of host.querySelectorAll('.vf-needle')){
     const pole = n.querySelector('.vf-needlepole');
     if (!pole) continue;
@@ -267,7 +339,7 @@ function paintViewfinder(c, st, spec){
     // or rests at the far end where an autofocus camera sits with nothing locked.
     pole.style.setProperty('--pos', n.style.getPropertyValue('--kind') === 'focus'
       ? String(marks.length ? Math.max(0.04, fPos) : 1) : String(needlePos));
-    n.classList.toggle('warn', !!n.querySelector('.vf-warnzone') && needlePos > 0.82);
+    n.classList.toggle('warn', !!n.querySelector('.vf-warnzone') && needlePos > (scale?.length ? 0.92 : 0.82));
   }
   const meter = host.querySelector('.vf-meter');
   if (meter){
@@ -282,6 +354,16 @@ function paintViewfinder(c, st, spec){
   const afOn = st.opts.flash && h.flash === 'on';
   const lamp = (kind, on) => host.querySelector(`[data-lamp="${kind}"]`)?.classList.toggle('on', !!on);
   lamp('af', false);                       // lit only at the focusing moment, by vfConfirm
+  lamp('battery', false);                  // lit only at the half-press, by vfConfirm (LC-A manual: "should shine at the upper left corner")
+  /* meters that warn in the glass: the LC-A's second indicator says the scene asks for longer
+     than its slowest shutter; the Hexar's ± LEDs say the scene falls outside its 30 s–1/250
+     range. Both read the scene at the body's own widest aperture, quoted from its spec. */
+  lamp('slow', outSlow);
+  lamp('under', outSlow);
+  lamp('over', outFast);
+  /* a three-LED meter (Rollei 35 LED family): over / in-range / under, exactly one lit —
+     which one answers where the scene falls against the body's own shutter range */
+  lamp('ok', !!warn && !outSlow && !outFast);
   lamp('flash', afOn || (spec.lamps.includes('flash') && tooDark));
   return spec;
 }
@@ -302,6 +384,10 @@ function vfConfirm(c){
   };
   flash('[data-confirm]', 350);
   flash('[data-lamp="af"]', 900);
+  /* the battery-check lamps answer the half-press itself: the LC-A's red indicator "should
+     shine at the upper left corner" when the release knob is pressed part way, and the
+     AF35M's red lamp "glows on the left in the viewfinder" under the same condition */
+  flash('[data-lamp="battery"]', 900);
   flash('[data-show="af"]', 700);
   // a body whose display answers the half-press (Minolta TC-1: "half pressing the shutter
   // button will display the shutter speed… in the viewfinder") lights it for that moment only
