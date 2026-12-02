@@ -57,8 +57,8 @@ const CAPS = {
       source: 'Minolta TC-1: active IR autofocus in 290 steps with AE/AF lock at half-press; the camera has no compensation dial and no timer' },
   },
   lca: {
-    focus_sys: { mode: 'zone', marks: [],
-      source: 'Lomo LC-A: pan-focus lens set at the hyperfocal zone — the barrel carries no working focus control' },
+    focus_sys: { mode: 'zone', marks: [{ label: '0.8 m' }, { label: '1.5 m' }, { label: '3 m' }, { label: '∞' }],
+      source: 'https://camera-wiki.org/index.php?title=LOMO_LC-A&action=raw + https://rafcamera.com/pdf/em-lca.pdf — focus zone indicators for 0.8 / 1.5 / 3 m / ∞ printed inside the finder; English manual: "Focusing is performed by the distance scale"' },
   },
   xa: {
     focus_sys: { mode: 'rf', marks: [{ label: '0.7 m' }, { label: '1.5 m' }, { label: '3 m' }, { label: '∞' }],
