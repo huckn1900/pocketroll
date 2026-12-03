@@ -182,11 +182,11 @@ const lic = JSON.parse(await evalIn(`(async () => { try {
     before, pvBtn, pvHint, afterUnlock, afterCamTry });
 } catch (e) { return JSON.stringify({ error: String(e) }); } })()`));
 phase('gate', lic);
-check((lic.lockChips || []).length === lic.proFits && (lic.lockChips || []).every(t => /LOCKED/.test(t) && /PRO/.test(t)) && lic.hiddenOther === 5,
-  `every PRO stock the body can take reads LOCKED · PRO (${(lic.lockChips || []).length} of ${lic.proFits}) · ${lic.hiddenOther} stocks made for the other roll size stay off this shelf`, `PRO chips missing or mislabelled (${JSON.stringify(lic.lockChips)})`);
-check((lic.camLockChips || []).length === lic.proCams, `every PRO body reads LOCKED · PRO (${(lic.camLockChips || []).length} of ${lic.proCams})`, `PRO body chips missing (${JSON.stringify(lic.camLockChips)})`);
+check((lic.lockChips || []).length === lic.proFits && (lic.lockChips || []).every(t => /Locked/.test(t) && /Pro/.test(t)) && lic.hiddenOther === 5,
+  `every PRO stock the body can take reads Locked · Pro (${(lic.lockChips || []).length} of ${lic.proFits}) · ${lic.hiddenOther} stocks made for the other roll size stay off this shelf`, `PRO chips missing or mislabelled (${JSON.stringify(lic.lockChips)})`);
+check((lic.camLockChips || []).length === lic.proCams, `every PRO body reads Locked · Pro (${(lic.camLockChips || []).length} of ${lic.proCams})`, `PRO body chips missing (${JSON.stringify(lic.camLockChips)})`);
 check(lic.availChips + lic.selChips === lic.freeFilms && lic.soonChips === lic.soonFilms,
-  `free stocks stay usable (${lic.availChips} available + ${lic.selChips} selected) and the unfinished one stays COMING SOON`,
+  `free stocks stay usable (${lic.availChips} available + ${lic.selChips} selected) and the unfinished one stays Coming Soon`,
   `shelf states do not match the tiers (${JSON.stringify(lic)})`);
 check(/this body takes 135 rollfilm/.test(lic.gateNote || '') && !lic.bagNote,
   `the shelf states the roll size the body in hand takes: "${(lic.gateNote || '').slice(0, 60)}…"`, `shelf does not state the roll size (${JSON.stringify([lic.gateNote, lic.bagNote])})`);

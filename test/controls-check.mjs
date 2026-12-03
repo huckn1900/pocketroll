@@ -335,7 +335,7 @@ const initId = addInit.result.identifier;
 const LIC = `(async () => {
   await new Promise(r => setTimeout(r, 1800));   // boot's honest re-verify happens here
   const chips = [...document.querySelectorAll('#filmList .stchip')].map(e => e.textContent);
-  return { unlocked: chips.some(t => t.includes('● UNLOCKED')), locked: chips.some(t => /🔒/.test(t)),
+  return { unlocked: chips.some(t => t.includes('● Unlocked')), locked: chips.some(t => /🔒/.test(t)),
     kept: !!localStorage.getItem('pocketroll-license'), lic: licenseOk };
 })()`;
 await J(`${base}/index.html`, `(async () => {
@@ -350,6 +350,51 @@ const refunded = await J(`${base}/index.html`, LIC, 3600);
 check(refunded.locked && !refunded.kept && refunded.lic === false, 'a refunded key re-locks at boot and clears the cache', JSON.stringify(refunded));
 await J(`${base}/index.html`, `(async () => { localStorage.removeItem('pocketroll-test-fetch'); localStorage.removeItem('pocketroll-license'); return 'cleared'; })()`, 2000);
 await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: initId });
+
+/* ── 8b. typography hierarchy (Round 49): labels that are READ are Sentence case; labels that
+   are PRINTED stay print; the sizes sit on the ladder. Same rules for classic, Cinema
+   Collection and Medium Format cards — one shelf, one hierarchy. ── */
+const TYPE = `(async () => {
+  const cs = (el) => el ? getComputedStyle(el) : null;
+  const px = (el) => el ? parseFloat(cs(el).fontSize) : 0;
+  const tabs = [...document.querySelectorAll('#filmTabs .tab')].map(t => t.textContent.trim());
+  const deckTabs = [...document.querySelectorAll('.deckhead .tab')].map(t => t.textContent.trim());
+  const heads = [...document.querySelectorAll('#deckRollPage h2')].map(h => ({
+    text: h.textContent.trim(), px: px(h), ls: cs(h).letterSpacing }));
+  const jheads = [...document.querySelectorAll('.journalcard .jhead')].map(j => ({
+    text: j.textContent.trim(), px: px(j), ls: cs(j).letterSpacing }));
+  const caps = [...document.querySelectorAll('.brandcap')].map(c => c.textContent.trim());
+  const chips = [...document.querySelectorAll('#filmList .stchip')].map(e => e.textContent.trim());
+  const badChips = chips.filter(t => !/^(?:●|🔒 )?(Selected|Available|Unlocked|Locked · Pro|Coming Soon)$/.test(t));
+  return {
+    tabs, deckTabs, heads, jheads, caps, badChips,
+    namePx: px(document.querySelector('.item.filmitem .t')),
+    identPx: px(document.querySelector('.item.filmitem .d')),
+    vibeLs: (cs(document.querySelector('.item.filmitem .d.vibe')) || {}).letterSpacing,
+    pvPx: px(document.querySelector('#filmPreview h2'))
+  };
+})()`;
+const ty = await J(`${base}/index.html?page=roll`, TYPE, 2600);
+check(ty && ty.tabs.join('|') === 'All Films|Color|B&W|Medium|Cine Neg|Collection',
+  'category names are Sentence case — All Films · Color · B&W · Medium · Cine Neg · Collection', JSON.stringify(ty.tabs));
+check(ty && ty.deckTabs.join('|') === 'THE ROLL|CAMERA BAG',
+  'the two page tabs keep their ALL-CAPS identity — nothing below them is stamped uppercase', JSON.stringify(ty.deckTabs));
+check(ty && ty.heads.length && ty.heads.every(h => h.text === 'Load a Film' || h.text === 'Waiting Rolls'),
+  'page headings are Sentence case', JSON.stringify((ty || {}).heads));
+check(ty && ty.heads.every(h => h.px >= 15 && h.px <= 17 && parseFloat(h.ls) <= 1.2),
+  'section headings sit on the ladder: 15–17px with quiet tracking', JSON.stringify((ty || {}).heads));
+check(ty && ty.jheads.length && ty.jheads.every(h => h.text === 'The Shooting Journal' && h.px >= 15 && h.px <= 17 && parseFloat(h.ls) <= 1.2),
+  'the notebook keeps its own heading level — Sentence case, not stamped', JSON.stringify((ty || {}).jheads));
+check(ty && !ty.caps.some(c => c === c.toUpperCase()) && ty.caps.includes('Cinema Collection'),
+  `group captions read as names, not stamps (${(ty || {}).caps?.length || 0} groups, Cinema Collection included)`, JSON.stringify((ty || {}).caps));
+check(ty && !ty.badChips.length,
+  'status vocabulary is Sentence case — Selected / Available / Unlocked / Locked · Pro / Coming Soon', JSON.stringify((ty || {}).badChips));
+check(ty && ty.namePx >= 18 && ty.namePx <= 20 && ty.identPx >= 11 && ty.identPx <= 12,
+  'the film name leads at 18–20px; its identity line stays compact technical metadata at 11–12px', `${(ty || {}).namePx}/${(ty || {}).identPx}`);
+check(ty && (ty.vibeLs === 'normal' || parseFloat(ty.vibeLs) === 0),
+  'descriptions carry no letter spacing', String((ty || {}).vibeLs));
+check(ty && ty.pvPx >= 24 && ty.pvPx <= 26,
+  'the film preview opens as a page: its title leads at 24–26px', String((ty || {}).pvPx));
 
 /* ── 9. a whole roll: 36 exposures, the full-roll gate, one develop → one archive record ── */
 const FULL = `(async () => {

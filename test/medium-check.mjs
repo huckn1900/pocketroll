@@ -160,7 +160,7 @@ const c = JSON.parse(await evalIn(`(async () => { try {
   const afterPvTry = { film: state.film?.id, rollId: state.rollId };
   document.querySelector('#filmPreview [data-close]').click();
   const gateNote = document.getElementById('filmGate').textContent;
-  const chipSel35 = [...document.querySelectorAll('.filmitem .stchip')].some(el => /SELECTED/.test(el.textContent));
+  const chipSel35 = [...document.querySelectorAll('.filmitem .stchip')].some(el => /Selected/.test(el.textContent));
   // switch to the medium-format body: the shelf flips to 120 stock only
   loadCamera(state.cameras.find(x => x.id === 'p67'), { quiet: true });
   const mfShown = mfTab.style.display !== 'none';
@@ -174,7 +174,7 @@ const c = JSON.parse(await evalIn(`(async () => { try {
 } catch (e) { return JSON.stringify({ error: String(e) }); } })()`));
 phase('C', c);
 check(c.mfHidden && !c.shown35.some(t => /120 ROLLFILM/.test(t)) && c.chipSel35,
-  `a 35mm body's shelf lists only 135 stock (${c.shown35.length} cards, loaded one says SELECTED) and hides the MEDIUM tab`, `120 stock visible in a 35mm shelf`);
+  `a 35mm body's shelf lists only 135 stock (${c.shown35.length} cards, loaded one says Selected) and hides the Medium tab`, `120 stock visible in a 35mm shelf`);
 check(c.refused === false && c.afterRefuse?.film === c.before?.film && c.afterRefuse?.rollId === c.before?.rollId && c.afterRefuse?.shotsLeft === c.before?.shotsLeft,
   'a 120-only stock cannot load into a 35mm body · the roll in the camera is untouched', `incompatible load changed state (${JSON.stringify(c)})`);
 check(c.pvBtn === 'NOT FOR THIS BODY' && /120/.test(c.pvHint || ''), `the preview names the refusal: "${c.pvBtn}"`, `preview does not explain the format (${c.pvBtn})`);

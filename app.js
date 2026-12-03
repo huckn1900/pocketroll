@@ -1258,7 +1258,7 @@ async function ownerKeyOk(q){
    (still in development, not loadable). */
 function filmCat(f){
   // Two libraries, one shelf: CLASSIC stocks group by lab category (their real-world identity);
-  // CINEMA COLLECTION profiles are original simulations inspired by a film's visual language,
+  // Cinema Collection profiles are original simulations inspired by a film's visual language,
   // so they sit in their own tab and are never mixed into Kodak/Fuji/Ilford groups.
   if (f.collection === 'cinema') return 'collection';
   if (f.type === 'bw') return 'bw';
@@ -1350,19 +1350,21 @@ function canMark(f){
 /* One badge component for both shelves, so a camera card and a film card say the same words
    in the same shape. A card states its relation to the camera in exactly one place, and the
    words never contradict each other:
-   SELECTED (in the camera now) · AVAILABLE (selectable now) · UNLOCKED (a Pro stock this
-   build opened) · LOCKED · PRO (finished, needs Pro) · COMING SOON (still being made).
+   Selected (in the camera now) · Available (selectable now) · Unlocked (a Pro stock this
+   build opened) · Locked · Pro (finished, needs Pro) · Coming Soon (still being made).
+   Round 49 (typography): a status label is read, not stamped — Sentence case, medium weight,
+   quiet tracking; ALL CAPS stays for the technical identity line above it.
    A LOCKED · PRO badge already names the tier, so a locked card never also carries the PRO
    tag — two marks saying one thing is exactly the confusion the user ruled out. */
 function stateChip(st){
-  if (st === 'sel') return '<span class="stchip sel">SELECTED</span>';
-  if (st === 'unlock') return '<span class="stchip unlock">&#9679; UNLOCKED</span>';
-  if (st === 'lock') return '<span class="stchip lock">&#128274; LOCKED · PRO</span>';
-  if (st === 'soon') return '<span class="stchip soon">COMING SOON</span>';
-  return '<span class="stchip avail">AVAILABLE</span>';
+  if (st === 'sel') return '<span class="stchip sel">Selected</span>';
+  if (st === 'unlock') return '<span class="stchip unlock">&#9679; Unlocked</span>';
+  if (st === 'lock') return '<span class="stchip lock">&#128274; Locked · Pro</span>';
+  if (st === 'soon') return '<span class="stchip soon">Coming Soon</span>';
+  return '<span class="stchip avail">Available</span>';
 }
 /* The badge comes from the live camera, not from the profile alone: whatever is loaded says
-   SELECTED, and an opened Pro stock says UNLOCKED instead of pretending it is free stock. */
+   Selected, and an opened Pro stock says Unlocked instead of pretending it is free stock. */
 function shelfState(kind, item){
   const active = kind === 'cam' ? (state.cam?.id === item.id) : (state.film?.id === item.id);
   if (active) return 'sel';
@@ -1471,8 +1473,8 @@ let filmCatOn = 'all';
     film prints at and how many frames that gate holds. Profiles drive it all, so a
     future camera pack only needs a profile. */
 const BAG_ROUTES = [
-  ['everyday', 'EVERYDAY COMPACT'], ['rangefinder', 'POCKET RANGEFINDER'],
-  ['mechanical', 'MECHANICAL CLASSIC'], ['premium', 'PREMIUM COMPACT'], ['medium', 'MEDIUM FORMAT'],
+  ['everyday', 'Everyday Compact'], ['rangefinder', 'Pocket Rangefinder'],
+  ['mechanical', 'Mechanical Classic'], ['premium', 'Premium Compact'], ['medium', 'Medium Format'],
 ];
 function lensLine(c){
   return c.lens.focal_mm ? `${c.lens.focal_mm}mm ${c.lens.aperture}` : String(c.lens.aperture);
@@ -1532,7 +1534,7 @@ function buildLists(){
         if (st === 'lock'){ proHint(); return; }
         // a body that holds a different roll refuses the swap until the roll is resolved
         if (!loadCamera(c)) return;
-        // the deck stays open on its camera page: the shelf itself says SELECTED now,
+        // the deck stays open on its camera page: the shelf itself says Selected now,
         // so closing the page would be the page saying nothing at the moment it changed
         buildLists();
       };
@@ -1600,8 +1602,8 @@ function buildFilmList(){
     const cap = document.createElement('div');
     cap.className = 'brandcap';
     cap.textContent = group === COL_KEY
-      ? 'CINEMA COLLECTION'
-      : String(group).toUpperCase();
+      ? 'Cinema Collection'
+      : String(group); /* maker names are proper nouns in the data — Sentence case is their own spelling */
     fl.appendChild(cap);
     byGroup[group].forEach(f => {
       /* The card leads with the film, not with its purchase status: the name is the loudest
@@ -1722,24 +1724,24 @@ async function openFilmPreview(f){
   $('pvTitle').textContent = filmTitle(f);
   /* The preview must say exactly what the shelf chip says. A finished Pro stock is not
      "in production" — that phrasing reads as unfinished, which is the confusion the user
-     ruled out: LOCKED means finished and unlocked by buying Pro, COMING SOON means still
+     ruled out: Locked · Pro means finished and unlocked by buying Pro, Coming Soon means still
      being made. In a test build a Pro stock is open, and the line says exactly that —
      opening it here does not claim the free web demo owns it permanently. */
   let statusLine;
   /* status is optional on profiles that are still manufactured (Double-X 5222 still ships as
      Kodak's X-ray film) — never read it unguarded. */
   const disc = String(f.status || '').startsWith('disc');
-  if (st === 'sel') statusLine = 'IN THE CAMERA NOW';
-  else if (st === 'soon') statusLine = 'IN DEVELOPMENT';
-  else if (st === 'lock') statusLine = disc ? 'DISCONTINUED PRO STOCK · UNLOCKS WITH YOUR PRO CODE' : 'PRO STOCK · UNLOCKS WITH YOUR PRO CODE';
-  else if (st === 'unlock') statusLine = disc ? 'DISCONTINUED PRO STOCK · OPEN FOR TESTING HERE' : 'PRO STOCK · OPEN FOR TESTING HERE';
-  else statusLine = 'AVAILABLE NOW';
+  if (st === 'sel') statusLine = 'In the camera now';
+  else if (st === 'soon') statusLine = 'In development';
+  else if (st === 'lock') statusLine = disc ? 'Discontinued Pro stock · unlocks with your Pro code' : 'Pro stock · unlocks with your Pro code';
+  else if (st === 'unlock') statusLine = disc ? 'Discontinued Pro stock · open for testing here' : 'Pro stock · open for testing here';
+  else statusLine = 'Available now';
   // the lab process belongs with the stock's identity, not buried in a footnote
   $('pvMeta').textContent = `${f.iso_sim ? `${f.iso} · SIMULATED ISO` : `${f.iso}`} · ${TYPE_TAG[f.type]}${filmFormats(f).includes('120') ? ' · 120 ROLLFILM' : ''} · ${statusLine}${f.process ? ` · PROCESS ${f.process}` : ''} · samples rendered by the POCKETROLL engine on a neutral body`;
   /* A Cinema Collection roll names what inspired it and what we do not use — no footage, no
      grade, no affiliation. Real stocks have no inspiration line; the empty note stays hidden. */
   $('pvInsp').textContent = f.collection === 'cinema' && f.inspiration
-    ? `INSPIRATION · ${f.inspiration} · an original POCKETROLL simulation of its visual language — no frames, stills, posters or grades from the film are used · not affiliated with, endorsed by or licensed by the film, its makers or any studio`
+    ? `Inspiration · ${f.inspiration} · an original POCKETROLL simulation of its visual language — no frames, stills, posters or grades from the film are used · not affiliated with, endorsed by or licensed by the film, its makers or any studio`
     : '';
   $('pvStory').textContent = f.story || '';
   renderParamBars(f);
@@ -1747,10 +1749,10 @@ async function openFilmPreview(f){
      any samples: opening a stock never threads anything into the camera. */
   const fits = filmFits(f, state.cam);
   $('pvNote').textContent = st === 'sel'
-    ? 'ALREADY LOADED · this page loads nothing. The roll in the camera is untouched by opening it.'
+    ? 'Already loaded · this page loads nothing. The roll in the camera is untouched by opening it.'
     : !fits
-      ? 'PREVIEW ONLY · this page loads nothing. This stock is made for a different roll size than the body in hand takes.'
-      : 'PREVIEW ONLY · this page loads nothing. LOAD FILM below threads a fresh roll into the camera.';
+      ? 'Preview only · this page loads nothing. This stock is made for a different roll size than the body in hand takes.'
+      : 'Preview only · this page loads nothing. LOAD FILM below threads a fresh roll into the camera.';
   const btn = $('pvLoad');
   btn.classList.toggle('locked', st === 'lock' && fits);
   /* A stock made for another roll size cannot be threaded into the body in hand; the page
@@ -1799,7 +1801,7 @@ const MANUAL_EDITION = '04';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v59';
+const BUILD = 'pocketroll-v60';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW

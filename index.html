@@ -461,6 +461,13 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .decktrack::-webkit-scrollbar{display:none}
 .deckpage{flex:0 0 100%;min-width:100%;scroll-snap-align:start;overflow-y:auto;
   padding:2px 16px calc(24px + env(safe-area-inset-bottom))}
+/* Round 49 (typography): a heading inside a deck page is a SECTION heading — bold condensed at
+   --fs-head, Sentence case, quiet tracking — not a page stamp. The deck tabs above it keep the
+   ALL-CAPS page identity (THE ROLL / CAMERA BAG), so no two consecutive levels are uppercase.
+   A film preview is its own page, so its title leads at 25px close-tracked; the title is the
+   stock's name — a film specification — and stays exactly as the catalogue writes it. */
+#deckRollPage h2{font-size:var(--fs-head);letter-spacing:.03em;margin:0 0 8px;text-wrap:balance}
+#filmPreview h2{font-size:25px;letter-spacing:.02em;margin:0 0 8px;text-wrap:balance}
 .closebtn{float:right;background:none;border:none;color:var(--sub);font-size:16px;cursor:pointer}
 .divide{border-top:1px solid #b8a88f;margin:16px 0}
 .darkbtn{width:100%;background:var(--dark);color:#e8dcc9;border:1px solid #4a4238;border-radius:10px;
@@ -469,7 +476,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .darkbtn.small{font-size:10px;padding:9px;color:var(--dim)}
 .item{background:var(--dark);color:#cfc5b4;border-radius:10px;padding:10px 12px;margin-top:7px;display:flex;justify-content:space-between;gap:8px;cursor:pointer}
 /* the item in the camera is not merely outlined: it reads as the one in use — a red rail,
-   a warmer panel, and its badge says SELECTED */
+   a warmer panel, and its badge says Selected */
 .item.active{border-left:3px solid var(--red);background:#2b2620}
 .item .t{font-size:12px;font-weight:700;letter-spacing:.06em;color:#e8dcc9}
 .item .d{font-size:10px;color:var(--dim);margin-top:2px;font-family:'PC Mono',ui-monospace,monospace}
@@ -478,7 +485,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .item .d.op{color:var(--dimmer);margin-top:3px}
 /* license tiers: free demo shows 5+5; locked profiles preview but unlock with a Pro code.
    Round 36 dropped the standalone PRO tag — a card states its tier inside its single status
-   badge (UNLOCKED · PRO / LOCKED · PRO), so the film's name keeps the widest line. A locked
+   badge (Unlocked · Pro / Locked · Pro), so the film's name keeps the widest line. A locked
    card is only lightly quieted: its text still has to be readable, not ghosted. */
 .item.locked{opacity:.85}
 /* GET PRO is a real purchase button now (Payhip, one-time): the red only ever means the
@@ -543,13 +550,13 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
   padding:8px;cursor:pointer;z-index:60;border-bottom:1px solid #4a4238}
 /* One badge component for cameras and films alike — a card states its relation to the camera
    in exactly one place, and the words never contradict each other:
-   SELECTED (in the camera now · red) · AVAILABLE (selectable now · green) ·
-   UNLOCKED · PRO (a Pro stock this build opened · green, still says where it came from) ·
-   LOCKED · PRO (finished, needs Pro · amber, carries the lock glyph) ·
-   COMING SOON (still being made · dim, grey background — a grey shelf, not a warning).
+   Selected (in the camera now · red) · Available (selectable now · green) ·
+   Unlocked · Pro (a Pro stock this build opened · green, still says where it came from) ·
+   Locked · Pro (finished, needs Pro · amber, carries the lock glyph) ·
+   Coming Soon (still being made · dim, grey background — a grey shelf, not a warning).
    Round 36: the badge is compact metadata, not a column. It sizes to its own words, sits on
    the card's last line flush right, and gives the film's own information the width instead. */
-.stchip{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.08em;
+.stchip{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;font-weight:500;letter-spacing:.04em;
   padding:4px 7px;border-radius:5px;border:1px solid #4a4238;color:var(--dim);
   white-space:nowrap;flex:none;margin-left:auto}
 .stchip.avail{color:#93b87c;border-color:#4d6b3f}
@@ -574,7 +581,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
   gap:14px;padding:14px 16px}
 .item.filmitem .ic{width:48px;height:72px;flex:none;display:flex;align-items:center;justify-content:center}
 .item.filmitem .ic svg{width:48px;height:72px;display:block}
-.item.filmitem .t{display:flex;align-items:baseline;gap:8px;font-size:17px;letter-spacing:.04em;line-height:1.25}
+.item.filmitem .t{display:flex;align-items:baseline;gap:8px;font-size:19px;letter-spacing:.02em;line-height:1.25}
 .item.filmitem .t .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* identity line: instrument print, so mono — it only gets truncated if it truly overflows */
 .item.filmitem .d{font-size:12px;letter-spacing:.08em;margin-top:5px;color:var(--dim);
@@ -590,7 +597,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 @media (max-width:430px){
   .item.filmitem{grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px}
   .item.filmitem .ic,.item.filmitem .ic svg{width:44px;height:66px}
-  .item.filmitem .t{font-size:15px}
+  .item.filmitem .t{font-size:18px}
   .stline i{width:9px;height:7px}
 }
 /* Camera bag card: the same two rails as the film shelf — a fixed body glyph and an information
@@ -623,9 +630,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
   .item.camitem .d{font-size:11px}
   .item.camitem .d.vibe{font-size:12px}
 }
-/* brand caption: groups the shelf so dozens of expansion packs stay readable */
-.brandline{font-family:'PC Cond',sans-serif;font-size:9px;letter-spacing:.16em;color:var(--sub);margin:2px 0 8px}
-.brandcap{font-family:'PC Cond',sans-serif;font-size:9px;letter-spacing:.18em;color:var(--sub);
+/* brand caption: groups the shelf so dozens of expansion packs stay readable. Round 49
+   (typography): the maker line is an instruction — prose, sentence case, no tracking; the
+   group caption is a section heading — bold condensed at --fs-head, sentence case, quiet
+   tracking, ink (it carries information on a cream page). */
+.brandline{font-family:var(--prose),sans-serif;font-size:13px;letter-spacing:0;color:var(--sub);margin:2px 0 8px}
+.brandcap{font-family:'PC Cond',sans-serif;font-weight:700;font-size:17px;letter-spacing:.03em;color:var(--ink);
   margin:14px 0 1px;border-top:1px solid #b8a88f;padding-top:8px}
 .brandcap:first-child{border-top:none;padding-top:0;margin-top:4px}
 /* film preview page: samples come from the POCKETROLL engine on a neutral body */
@@ -720,9 +730,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .tab{font-family:'PC Cond',sans-serif;font-size:10px;letter-spacing:.12em;padding:8px 12px;border-radius:8px;
   background:#2e2822;border:1px solid #4a4238;color:var(--dim);cursor:pointer;text-align:center}
 .tab.on{background:var(--dark);border-color:#cfc5b4;color:#e8dcc9}
-/* the film shelf carries six tabs including COLLECTION and MEDIUM — at phone width they flow to a
-   second line instead of being clipped off the page; the base .tabs stays flex elsewhere */
+/* the film shelf carries six tabs — All Films · Color · B&W · Medium · Cine Neg · Collection.
+   Round 49 (typography): category names are Sentence case — a filter is read, not stamped;
+   the condensed face stays, tracking goes quiet. At phone width they flow to a second line
+   instead of being clipped off the page; the base .tabs stays flex elsewhere */
 #filmTabs{flex-wrap:wrap}
+#filmTabs .tab{letter-spacing:.05em}
 /* The archive tab row is three equal columns flush with the record cards below it. The
    favourites filter is a filter, not a fourth page, so it rides the row under BY ROLLS — same
    width, same left edge as the tab above it — instead of floating to the sheet's right edge
@@ -778,7 +791,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
    keeps its label beside the first line instead of centring it against the whole box, and the
    small label sits on the same reading line as the words beside it. */
 .journalcard{background:var(--cream);color:var(--ink);border-radius:10px;padding:14px;margin-top:14px}
-.journalcard .jhead{font-family:'PC Cond','Roboto Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.14em}
+.journalcard .jhead{font-family:'PC Cond','Roboto Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.03em} /* Round 49: a section heading, Sentence case */
 .journalcard .jhint{font-family:var(--prose);font-size:12px;color:var(--sub);margin:6px 0 10px;line-height:1.5}
 .jrow{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px;align-items:baseline;margin-bottom:10px}
 .jrow span{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;color:var(--sub);letter-spacing:.12em}
@@ -818,7 +831,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
    squares told nobody anything, so each state now carries its own lightness AND its own hue:
    flat black = nothing shot yet (the cell a fresh roll shows), warm brown = a frame that exists
    but has never been seen (the latent cell's glow, same temperature), the app's green = developed
-   — the same hue an AVAILABLE chip means, because a developed roll is the one that is usable
+   — the same hue an Available chip means, because a developed roll is the one that is usable
    (its strip cell carries the real print, so the swatch states the state, not the photo), and
    grey with a hatch = the light destroyed it, exactly as a fogged cell reads. Labels are printed
    centred under their own swatch, in the readable ink, not pushed against the left edge. */
@@ -867,7 +880,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
   --fs-label:12px; /* mono labels, badges, captions, edge print */
   --fs-meta:13px;  /* secondary lines, hints, small technical values */
   --fs-body:15px;  /* prose you are meant to read */
-  --fs-head:17px;  /* section titles, bold uppercase */
+  --fs-head:17px;  /* section headings — bold condensed, Sentence case; buttons borrow the size but stay print caps */
   --fs-page:20px;  /* a page's own title */
   --lh:1.75;
 }
@@ -929,7 +942,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
    a dark panel reads as content, not as a ghost); only a line that adds nothing is dimmer. */
 .item .d{font-size:var(--fs-meta);line-height:1.45;margin-top:5px;color:var(--dim)}
 .item .d.op{font-size:var(--fs-label);color:var(--dimmer)}
-.stchip{font-size:var(--fs-micro);padding:4px 8px;border-radius:5px;letter-spacing:.08em}
+.stchip{font-size:var(--fs-micro);padding:4px 8px;border-radius:5px;letter-spacing:.04em}
 .getpro{font-size:var(--fs-head);padding:14px}
 .prohint{font-family:var(--prose);font-size:var(--fs-meta);font-weight:400;line-height:var(--lh-prose);
   letter-spacing:0;margin-top:8px;text-align:center;color:var(--sub)}
@@ -965,14 +978,15 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .legend{margin:12px 0 4px}
 .legend i{height:26px}
 .legend div{font-size:var(--fs-label);letter-spacing:.06em;color:var(--sub)}
-.brandline{font-size:var(--fs-label);letter-spacing:.1em;margin:4px 0 10px}
-.brandcap{font-size:var(--fs-label);letter-spacing:.12em;margin:16px 0 4px;padding-top:10px}
+.brandline{font-size:var(--fs-meta);letter-spacing:0;margin:4px 0 10px}
+.brandcap{font-size:var(--fs-head);letter-spacing:.03em;margin:16px 0 4px;padding-top:10px}
 /* the film and body cards: two rails, content-sized height, one internal rhythm — the name
    leads, the identity prints under it, the description wraps to two lines, the status is a
    compact mark on the last line flush right with the colour swatches */
 .item.filmitem,.item.camitem{padding:14px}
 .item.filmitem .d,.item.camitem .d{font-size:var(--fs-meta);margin-top:5px}
-.item.filmitem .d.op,.item.camitem .d.op{font-size:var(--fs-label);color:var(--dimmer)}
+.item.filmitem .d{font-size:var(--fs-label)} /* film identity line is compact technical metadata */
+.item.filmitem .d.op,.item.camitem .d.op{font-size:var(--fs-micro);color:var(--dimmer)}
 .item.filmitem .d.vibe,.item.camitem .d.vibe{font-family:var(--prose);font-size:var(--fs-label);
   font-weight:400;line-height:var(--lh-prose);letter-spacing:0;margin-top:6px;color:#cfc5b4}
 .stline{margin-top:10px}
@@ -982,8 +996,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .spec span{color:var(--dim)}
 @media (max-width:430px){
   .item.filmitem,.item.camitem{padding:12px}
-  .item.filmitem .t,.item.camitem .t{font-size:var(--fs-body)}
-  .item.filmitem .d,.item.camitem .d{font-size:var(--fs-meta)}
+  .item.camitem .t{font-size:var(--fs-body)}
+  .item.filmitem .t{font-size:18px} /* the film name stays 18px even on a small phone */
+  .item.camitem .d{font-size:var(--fs-meta)}
+  .item.filmitem .d{font-size:var(--fs-label)} /* identity line: 12px technical metadata */
   .item.filmitem .d.vibe,.item.camitem .d.vibe{font-size:var(--fs-label)}
   .stline i{width:11px;height:8px}
 }
@@ -1218,7 +1234,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
              to this roll id, editable after development. No geolocation is ever asked — a
              location here is a word the photographer typed, not a measurement. -->
         <div class="journalcard" id="journalBlock" style="display:none">
-          <div class="jhead">THE SHOOTING JOURNAL</div>
+          <div class="jhead">The Shooting Journal</div>
           <div class="jhint">where this roll was shot, the light, what it is about — written by hand, stays with the roll</div>
           <label class="jrow"><span>TITLE</span><input id="jTitle" maxlength="60" placeholder="optional name for this roll"></label>
           <label class="jrow"><span>LOCATION</span><input id="jLocation" maxlength="80" placeholder="where it was shot"></label>
@@ -1231,7 +1247,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
              camera is busy is shown here and threads only once this camera is empty —
              one camera, one roll at a time. -->
         <div class="divide" id="waitingDiv" style="display:none"></div>
-        <h2 id="waitingHead" style="display:none">WAITING ROLLS</h2>
+        <h2 id="waitingHead" style="display:none">Waiting Rolls</h2>
         <div class="note" id="waitingRoll" style="display:none"></div>
         <button class="darkbtn small" id="waitingLoad" style="display:none">LOAD WAITING ROLL</button>
         <div class="legend" id="stripLegend">
@@ -1241,7 +1257,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
           <div><i class="fog"></i>FOGGED</div>
         </div>
         <div class="divide"></div>
-        <h2>LOAD A FILM</h2>
+        <h2>Load a Film</h2>
         <div class="note">each stock has its own colour science; tapping a film opens its preview first</div>
         <!-- The tabs are the filter; how many stocks sit behind one is a count, not a fact
              about the shelf, and the shelf itself already lists every stock — so no number here.
@@ -1251,12 +1267,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
              takes 120 film — a 35mm camera cannot load a 120 stock, so that shelf is not
              something it can show. -->
         <div class="tabs" id="filmTabs">
-          <button class="tab on" data-cat="all">ALL FILMS</button>
-          <button class="tab" data-cat="color">COLOR</button>
+          <button class="tab on" data-cat="all">All Films</button>
+          <button class="tab" data-cat="color">Color</button>
           <button class="tab" data-cat="bw">B&amp;W</button>
-          <button class="tab" data-cat="medium">MEDIUM</button>
-          <button class="tab" data-cat="cinema">CINE NEG</button>
-          <button class="tab" data-cat="collection">COLLECTION</button>
+          <button class="tab" data-cat="medium">Medium</button>
+          <button class="tab" data-cat="cinema">Cine Neg</button>
+          <button class="tab" data-cat="collection">Collection</button>
         </div>
         <div class="brandline" id="filmBrands"></div>
         <!-- only filled when the web gate is opened for testing; empty in the released build -->
@@ -1314,7 +1330,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     <!-- only filled for Cinema Collection rolls: what inspired it, and what we do NOT use -->
     <div class="note" id="pvInsp"></div>
     <!-- previewing and loading are different acts; the page says so before any samples -->
-    <div class="note" id="pvNote">PREVIEW ONLY · this page loads nothing. LOAD FILM below threads a fresh roll into the camera.</div>
+    <div class="note" id="pvNote">Preview only · this page loads nothing. LOAD FILM below threads a fresh roll into the camera.</div>
     <div class="pvsamples" id="pvSamples"></div>
     <div class="pvstory" id="pvStory"></div>
     <div id="pvBars"></div>
@@ -1620,7 +1636,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
         not affiliated with, endorsed by, sponsored by or approved by any of them, and no
         manufacturer has reviewed this work. Every image in this app is generated by our own
         engine; it is not a photograph taken on film. Naming a film here is how we write
-        about it &#8212; it is not a claim to it. Rolls in our CINEMA COLLECTION are original simulations built from a study of a film's visual language; the film title and its director appear only as inspiration references, never as our own brand, and no film frame, still, poster or studio branding is used anywhere in this app.</div></div>
+        about it &#8212; it is not a claim to it. Rolls in our Cinema Collection are original simulations built from a study of a film's visual language; the film title and its director appear only as inspiration references, never as our own brand, and no film frame, still, poster or studio branding is used anywhere in this app.</div></div>
 
     <div class="mkdef"><div class="k">USE OF THE WEBSITE</div>
       <div class="v">POCKETROLL 35 is provided as an independent project. Features,
@@ -1654,7 +1670,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
        location, weather, subject, personal notes, an optional roll title — written by hand,
        editable after development, travels in backups with the roll -->
     <div class="journalcard" id="journalRollCtl" style="display:none">
-      <div class="jhead">THE SHOOTING JOURNAL</div>
+      <div class="jhead">The Shooting Journal</div>
       <div class="jhint">for this roll · written by hand · stays editable after development</div>
       <label class="jrow"><span>TITLE</span><input id="jRollTitle" maxlength="60" placeholder="optional name for this roll"></label>
       <label class="jrow"><span>LOCATION</span><input id="jRollLocation" maxlength="80" placeholder="where it was shot"></label>

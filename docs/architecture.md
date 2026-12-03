@@ -7,7 +7,7 @@
 | Tier | Price | Distribution | Contents |
 |---|---|---|---|
 | **Free Web Demo** | US$0 | https://huckn1900.github.io/pocketroll/ | classic 5 films + 5 cameras, full core ritual (shoot → latent → develop → contact sheet → archive) |
-| **POCKETROLL 35 PRO** | **US$4.99 one-time** | Payhip product with auto-generated license key → the code unlocks THIS web app | full finished library: all film profiles + all camera profiles, permanent — no subscription. Profiles still in development carry `status:"coming"` and show as COMING SOON (not included in Pro until released) |
+| **POCKETROLL 35 PRO** | **US$4.99 one-time** | Payhip product with auto-generated license key → the code unlocks THIS web app | full finished library: all film profiles + all camera profiles, permanent — no subscription. Profiles still in development carry `status:"coming"` and show as Coming Soon (not included in Pro until released) |
 | **Expansion Packs** | per pack, optional | future, same Payhip product template ($2.49 class) | Film Packs (new stocks/color science/grain) & Camera Packs (new bodies/imaging character); each purchase permanently unlocks its pack |
 
 Flow: **TRY IT** (free web) → **OWN IT** (one-time Pro unlock on Payhip, code entered in Settings) → **EXPAND IT** (content packs).
@@ -80,8 +80,8 @@ Every content item/pack carries:
   the five 120 medium-format stocks, `format:['120']`), 5
   `pro/discontinued` (Kodachrome 64 D-70 shut down 2009; Kodacolor 1955; Scala 200 2005;
   Vericolor; HiE-100 2007 — each rendered as an approximation, stated on the shelf), 13
-  `pro/original` (the CINEMA COLLECTION: original POCKETROLL stocks carrying
-  `collection:'cinema'`, never a real brand stock), 1 `expansion/coming` (COMING SOON, not
+  `pro/original` (the Cinema Collection: original POCKETROLL stocks carrying
+  `collection:'cinema'`, never a real brand stock), 1 `expansion/coming` (Coming Soon, not
   purchasable). Bodies: 5 `free/ready`, 13 `pro` (premium compacts such as Contax T2,
   MJU-II, GR1v, TC-01, L35AF). The status fields — current / original / discontinued / expansion —
   are kept distinct in the data; the shelf prints what each record actually says.
@@ -103,14 +103,14 @@ Every content item/pack carries:
 
 **Web licensing gate (web only).** `app.js` carries `const WEB_LICENSE` and `entitled()` is the
 only place entitlement is decided. `'free'` is the released gate: the classic five stocks and
-five bodies load, every PRO stock and body stays visible on the shelf reading `LOCKED · PRO`,
+five bodies load, every PRO stock and body stays visible on the shelf reading `Locked · Pro`,
 and its preview offers `UNLOCK WITH PRO` instead of loading. `'all'` opens every finished
 profile in the browser so each one's colour science and operation can be tried and calibrated;
 profiles keep their `tier`, and that mode prints the one-line note saying it is a test build so
 opening everything never reads as "the free web owns the full library". Shipping either way
 changes that single constant only — pricing and entitlements are untouched. Both shelves use the
 same gate: a profile is a profile. `test/roll-check.mjs` asserts it: every PRO card reads
-LOCKED · PRO, the free tier stays AVAILABLE / SELECTED, the unfinished stock stays COMING SOON,
+Locked · Pro, the free tier stays Available / Selected, the unfinished stock stays Coming Soon,
 the release build prints no test-build note, and trying a PRO stock or body never touches the
 roll or the camera.
 **Every stock owns its own parameters.** No shared colour preset: white balance, exposure bias,
@@ -157,7 +157,7 @@ The film library is two libraries on one shelf:
 
 - **CLASSIC FILM** — real stocks, each labelled with its lab process (C-41 / ECN-2 / E-6 / B&W /
   D-70), grouped by maker on the shelf.
-- **CINEMA COLLECTION** — original POCKETROLL film stocks inspired by the visual language of
+- **Cinema Collection** — original POCKETROLL film stocks inspired by the visual language of
   films. Not a movie filter, not a post-processing preset: a loadable, shootable, developable
   roll like any other stock, rendered by our own Film Engine.
 
@@ -592,7 +592,7 @@ Compatibility is a machine check, never a name guess: `filmFits(f, cam)` asks wh
 profile's declared formats include the body's roll size (`gate.film`, default `135`). A 35mm
 body lists only 135 stock; a medium-format body only 120; loading a stock made for the other
 size is refused with the reason stated and the roll in the camera untouched. The shelf on the
-ROLL page lists only stock the body in hand takes and states its roll size; the MEDIUM tab
+ROLL page lists only stock the body in hand takes and states its roll size; the Medium tab
 appears only for 120 bodies. The 120 collection (Portra 400, Ektar 100, HP5 Plus, Tri-X 400,
 Velvia 50 — all Pro initially) is not a renamed copy: each variant keeps its family's emulsion
 identity (ISO, type, saturation, contrast, white balance, colour response) and is re-calibrated
@@ -845,6 +845,31 @@ clear the cache), a refund (`enabled:false`) re-locks honestly — both paths ar
 replacing the payhip fetch *before* app scripts run (`Page.addScriptToEvaluateOnNewDocument` in
 `controls-check`). No backend was added; the account API key is not in the app; the only
 external identifiers shipped are the public store URL and the product secret.
+
+## Typography hierarchy and casing (added 2026-12-03, v60 — refinement, not a redesign)
+
+The user's rule: **"A status label is read, not stamped."** Casing is decided by what the text
+*is*, not by decoration — and no two consecutive levels of one hierarchy may both be uppercase:
+
+- **READ in sentence case**: page titles (`Load a Film`, `Waiting Rolls`), section headings
+  (`The Shooting Journal`, group captions like `Cinema Collection`, `Everyday Compact`), category
+  names (`All Films / Color / B&W / Medium / Cine Neg / Collection`), status labels
+  (`Selected · Available · Unlocked · Locked · Pro · Coming Soon`), preview status lines and
+  prose hints. Sentence case applies identically to Classic Film, Cinema Collection and
+  Medium Format — one vocabulary, one ladder.
+- **PRINT in ALL CAPS**: the two deck tabs (`THE ROLL`, `CAMERA BAG`) are the page identity;
+  the compact technical identity line (`400 ISO · CINEMA COLLECTION`), instrument print (counter
+  labels, strip edge print), spec keys (`FOCUS · EXPOSURE · FILM`), action buttons (`LOAD FILM`,
+  `DEVELOP`, `OPEN BACK DOOR`) and the manual booklet, which is printed matter. The maker line
+  above a shelf group is prose instruction, not print — it sits in sentence-case prose.
+- **Scale** (the `:root` ladder is still the single source): page title 24–26px bold condensed,
+  section heading 15–17px bold with quiet tracking (.03em), film name 18–20px bold, technical
+  metadata 11–12px medium uppercase, description 14–15px prose regular with **no letter spacing**,
+  status labels 11–12px medium with .04em. Font roles unchanged (PC Cond / PC Mono / prose);
+  colour tokens unchanged; no layout changes.
+- **Regression**: `test/controls-check.mjs` section 8b asserts the tabs join, the deck tabs stay
+  uppercase, heading sizes/tracking, the chip vocabulary regex, the name-vs-identity size split,
+  zero letter spacing on descriptions, and the preview title at 24–26px.
 
 ## Release surfaces — two pages, one version (user-defined, 2026-11-28)
 
