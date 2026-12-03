@@ -77,17 +77,32 @@ function wireCameraLifecycle(){
    roll. A 6×7 back cannot carry a 135 roll that already has exposures on it, and neither
    can a 6×4.5 back carry a 6×7 one — both are 120 film, but the negatives differ. */
 function rollCapacity(){ return (state.cam && state.cam.frames) || 36; }
+/* The roll a body takes is stated by its gate — the machine-readable film code the print
+   geometry itself names. Bodies without a gate are 135 cameras; this is the body's own
+   declaration, never a guess from the model name. */
+function camFilmFormat(c){ return (c && c.gate && c.gate.film) || '135'; }
 function gateKey(c){ return c?.gate ? `${c.gate.film}:${Math.round(c.gate.aspect * 1000) / 1000}` : '135'; }
 function loadCamera(c, { quiet = false } = {}){
   const otherGate = state.cam ? gateKey(c) !== gateKey(state.cam) : false;
+  let unloaded = false, hadRoll = false, rethreaded = false;
   if (state.rollId && otherGate){
     if (state.frames.length){ toast('that body prints a different frame size · develop it or open the back door first'); return false; }
     // nothing exposed yet: the empty roll comes out and the new body holds its own gate
-    state.rollId = newRollId(); state.loadedAt = Date.now();
     state.frames = []; state.developed = false; state.sheet = null;
     // an empty chamber re-threaded into a new body leaves nothing behind, marks included
     state.fogged = 0;
+    hadRoll = true;
+    /* A spool made for a different roll size cannot sit in this chamber — with nothing
+       exposed it simply comes out, and the chamber states its own format. A stock that
+       does fit this gate is re-threaded as the new body's own roll, with that body's
+       own capacity: a fresh roll starts whole, never carrying the old body's count. */
+    if (state.film && !filmFits(state.film, c)) { unloaded = true; dropCurrentRoll(); unloadFilm(); }
+    else { state.rollId = newRollId(); state.loadedAt = Date.now(); rethreaded = true; }
   }
+  /* No roll in the chamber, but a spool made for another roll size still sits applied to
+     the engine (a developed 120 roll's film, say): it cannot stay on a body that takes a
+     different film either — the plate states the chamber that is actually in hand. */
+  if (!state.rollId && state.film && !filmFits(state.film, c)) { unloaded = true; unloadFilm(); }
   state.cam = c;
   /* the body's own dials rest when the body changes: an EV dial, a delay lever and a focus
      knob belong to the camera in hand, not to the roll — the new body starts at its rest. */
@@ -97,8 +112,9 @@ function loadCamera(c, { quiet = false } = {}){
   // number or a print format ("6×7", "35", "35Ti") is not a name by itself, so those
   // profiles carry `plate` with the maker on it; self-identifying models print as-is.
   $('camModel').textContent = (c.plate || c.model).toUpperCase();
-  // the counter follows the gate this body holds, never a hardcoded 36
-  state.shotsLeft = state.rollId ? Math.min(state.shotsLeft, rollCapacity()) : rollCapacity();
+  // the counter follows the gate this body holds, never a hardcoded 36; a roll re-threaded
+  // into this body just now is a fresh roll, so its count starts whole
+  state.shotsLeft = (state.rollId && !rethreaded) ? Math.min(state.shotsLeft, rollCapacity()) : rollCapacity();
   renderHud();
   renderOpts();
   renderCounter();
@@ -112,7 +128,9 @@ function loadCamera(c, { quiet = false } = {}){
      hand, and whether the film stayed. No full-page transition — the bag closes and the
      camera screen updates in place. */
   if (!quiet) toast(otherGate
-    ? `${c.brand} ${c.model} · different gate — this body holds ${rollCapacity()} frames`
+    ? unloaded
+      ? `${c.brand} ${c.model} · this body takes ${camFilmFormat(c)} rollfilm — ${hadRoll ? 'the empty roll came out · ' : ''}load a stock made for this gate`
+      : `${c.brand} ${c.model} · different gate — this body holds ${rollCapacity()} frames`
     : `${c.brand} ${c.model} selected · ${state.film ? `${state.film.name} stays loaded, ${state.shotsLeft} frames left` : 'no film loaded'}`);
   return true;
 }

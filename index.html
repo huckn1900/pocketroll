@@ -720,7 +720,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .tab{font-family:'PC Cond',sans-serif;font-size:10px;letter-spacing:.12em;padding:8px 12px;border-radius:8px;
   background:#2e2822;border:1px solid #4a4238;color:var(--dim);cursor:pointer;text-align:center}
 .tab.on{background:var(--dark);border-color:#cfc5b4;color:#e8dcc9}
-/* the film shelf carries five tabs including COLLECTION — at phone width they flow to a
+/* the film shelf carries six tabs including COLLECTION and MEDIUM — at phone width they flow to a
    second line instead of being clipped off the page; the base .tabs stays flex elsewhere */
 #filmTabs{flex-wrap:wrap}
 /* The archive tab row is three equal columns flush with the record cards below it. The
@@ -1246,11 +1246,15 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
         <!-- The tabs are the filter; how many stocks sit behind one is a count, not a fact
              about the shelf, and the shelf itself already lists every stock — so no number here.
              CINE NEG = real stocks that shoot on film sets (classic library); COLLECTION = the
-             Cinema Collection: original simulations inspired by cinema's visual language. -->
+             Cinema Collection: original simulations inspired by cinema's visual language.
+             MEDIUM lists the 120 rollfilm collection and appears only when the body in hand
+             takes 120 film — a 35mm camera cannot load a 120 stock, so that shelf is not
+             something it can show. -->
         <div class="tabs" id="filmTabs">
           <button class="tab on" data-cat="all">ALL FILMS</button>
           <button class="tab" data-cat="color">COLOR</button>
           <button class="tab" data-cat="bw">B&amp;W</button>
+          <button class="tab" data-cat="medium">MEDIUM</button>
           <button class="tab" data-cat="cinema">CINE NEG</button>
           <button class="tab" data-cat="collection">COLLECTION</button>
         </div>
@@ -1439,7 +1443,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     <div class="mkrow"><div class="n">02</div><div>
       <div class="t">LOAD YOUR FILM</div>
       <div class="b">Its left page is THE ROLL. Tap a stock to read its preview — samples
-        rendered by this app itself, not photographs from the net — then LOAD FILM.</div>
+        rendered by this app itself, not photographs from the net — then LOAD FILM. The shelf
+        lists only stock the body in hand takes: 35mm bodies load 135 cassettes, medium-format
+        bodies load 120 rollfilm.</div>
     </div></div>
 
     <div class="mkrow"><div class="n">03</div><div>
@@ -1539,6 +1545,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     <div class="mkbody">
       <p>A roll holds a fixed number of exposures: 36 on a 35mm body, fewer on a 120 body — 8
         for 6×7, 16 for 6×4.5. Every photograph takes exactly one of them.</p>
+      <p>A body takes one roll size. 35mm bodies load 135 cassettes; the medium-format bodies
+        load 120 rollfilm, whose negatives are larger — 55×70mm on 6×7, 41.5×56mm on 6×4.5 —
+        and print at those proportions. Stock made for the other size is refused with the reason
+        stated, and the roll already in the camera is untouched. The camera decides the frame;
+        the film decides the look.</p>
       <p>Nothing appears until you develop. Frames you have exposed stay latent in the strip:
         dark, numbered, carrying their edge marks. A tap gives a momentary peek, never a print.</p>
       <p><b>DEVELOP ROLL</b> runs the whole roll through developer, stop bath, fixer and wash.

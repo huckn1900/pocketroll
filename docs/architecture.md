@@ -75,8 +75,9 @@ Every content item/pack carries:
 
 ## Current implementation status (web prototype)
 
-- The shipped library is measured from `assets/`, not written in docs: **46 film profiles** and
-  **18 camera bodies**. Distribution today — films: 5 `free/current`, 22 `pro/current`, 5
+- The shipped library is measured from `assets/`, not written in docs: **51 film profiles** and
+  **18 camera bodies**. Distribution today — films: 5 `free/current`, 27 `pro/current` (including
+  the five 120 medium-format stocks, `format:['120']`), 5
   `pro/discontinued` (Kodachrome 64 D-70 shut down 2009; Kodacolor 1955; Scala 200 2005;
   Vericolor; HiE-100 2007 — each rendered as an approximation, stated on the shelf), 13
   `pro/original` (the CINEMA COLLECTION: original POCKETROLL stocks carrying
@@ -577,11 +578,31 @@ medium-format bodies — 6×7 at 1.273, 6×4.5 at 1.349 — never trimmed to 4:3
 finder stage ratio, and sets the export frame ratio and the roll capacity — `rollCapacity()`
 reads the profile, never 36. Pentax 6×7 prints 55×70mm on 120 (eight exposures, waist-level
 screen, TTL metering, interchangeable lens); GA645 Professional prints 41.5×56mm on 120
-(sixteen exposures, per its manual). Both keep the medium-format character honest: grain reads
-finer per pixel (`grain_bias` < 1) because the negative is larger. An archive record carries the
-`format` it was shot on, so a 120 roll never comes back labelled as 35mm. Swapping to a body
-with a different gate is refused while an exposed roll is loaded; after DEVELOP or a back-door
-fog, the empty roll is exchanged and the new body holds its own capacity.
+(sixteen exposures, per its manual). An archive record carries the `format` it was shot on, so
+a 120 roll never comes back labelled as 35mm. Swapping to a body with a different gate is
+refused while an exposed roll is loaded; after DEVELOP or a back-door fog, the empty roll is
+exchanged and the new body holds its own capacity — the counter follows the gate, never a
+hardcoded 36.
+
+**The format contract (MEDIUM FORMAT — 120 FILM).** The camera determines the frame geometry;
+the film determines the photographic characteristics. Every film profile declares an explicit
+`format` (`['135']` or `['120']`, a missing field reads as `['135']` so old data and old
+backups keep working — no storage migration) and a `film_family` linking related emulsions.
+Compatibility is a machine check, never a name guess: `filmFits(f, cam)` asks whether the
+profile's declared formats include the body's roll size (`gate.film`, default `135`). A 35mm
+body lists only 135 stock; a medium-format body only 120; loading a stock made for the other
+size is refused with the reason stated and the roll in the camera untouched. The shelf on the
+ROLL page lists only stock the body in hand takes and states its roll size; the MEDIUM tab
+appears only for 120 bodies. The 120 collection (Portra 400, Ektar 100, HP5 Plus, Tri-X 400,
+Velvia 50 — all Pro initially) is not a renamed copy: each variant keeps its family's emulsion
+identity (ISO, type, saturation, contrast, white balance, colour response) and is re-calibrated
+for the larger negative — grain size and strength are *lower*, because a 55×70mm negative reads
+finer at comparable output pixels, never exaggerated; highlights and halation are tuned per
+stock. `scripts/patch-medium-films.mjs` maintains the variants and rejects any copy that only
+changed the film name. `test/medium-check.mjs` measures the whole contract in real use:
+8-frame and 16-frame roll counters, refusal with an untouched roll, gate-aware body switching,
+export/restore round-trips, contact-sheet cells at the body's true proportions, and legacy
+backups without format fields loading unchanged.
 
 **Candidates, in priority order (8).** Olympus XA ✓ · Rollei 35 ✓ · Canonet QL17 GIII ✓ ·
 Konica Big Mini BM-201 ✓ · Pentax 6×7 ✓ · Fujifilm GA645 ✓ · Nikon 35Ti ✓ · Konica Hexar AF ✓.

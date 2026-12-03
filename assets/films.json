@@ -51,7 +51,11 @@
     "band": "#d8c9a9",
     "label": "TRI-X"
    },
-   "process": "B&W"
+   "process": "B&W",
+   "format": [
+    "135"
+   ],
+   "film_family": "trix400"
   },
   {
    "id": "hp5plus",
@@ -103,7 +107,11 @@
     "band": "#4f8f3f",
     "label": "HP5"
    },
-   "process": "B&W"
+   "process": "B&W",
+   "format": [
+    "135"
+   ],
+   "film_family": "hp5plus"
   },
   {
    "id": "delta100",
@@ -155,7 +163,10 @@
     "band": "#6d5a93",
     "label": "DELTA"
    },
-   "process": "B&W"
+   "process": "B&W",
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "kentmere400",
@@ -207,7 +218,10 @@
     "band": "#3f6f8f",
     "label": "KENTMERE"
    },
-   "process": "B&W"
+   "process": "B&W",
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "portra160",
@@ -259,7 +273,10 @@
     "band": "#d9b64a",
     "label": "PORTRA"
    },
-   "process": "C-41"
+   "process": "C-41",
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "portra400",
@@ -311,7 +328,11 @@
     "band": "#d9b64a",
     "label": "PORTRA"
    },
-   "process": "C-41"
+   "process": "C-41",
+   "format": [
+    "135"
+   ],
+   "film_family": "portra400"
   },
   {
    "id": "gold200",
@@ -363,7 +384,10 @@
     "band": "#201c17",
     "label": "GOLD"
    },
-   "process": "C-41"
+   "process": "C-41",
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "ektar100",
@@ -415,7 +439,11 @@
     "band": "#d2a03b",
     "label": "EKTAR"
    },
-   "process": "C-41"
+   "process": "C-41",
+   "format": [
+    "135"
+   ],
+   "film_family": "ektar100"
   },
   {
    "id": "colorplus",
@@ -467,7 +495,10 @@
     "band": "#efe6d2",
     "label": "COLORPLUS"
    },
-   "process": "C-41"
+   "process": "C-41",
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "vision3-500t",
@@ -519,7 +550,10 @@
     "band": "#d97a37",
     "label": "VISION3"
    },
-   "process": "ECN-2"
+   "process": "ECN-2",
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "cinestill800t",
@@ -571,7 +605,10 @@
     "band": "#d4552f",
     "label": "CINESTILL"
    },
-   "process": "C-41"
+   "process": "C-41",
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "velvia50",
@@ -623,7 +660,11 @@
     "band": "#b8402e",
     "label": "VELVIA"
    },
-   "process": "E-6"
+   "process": "E-6",
+   "format": [
+    "135"
+   ],
+   "film_family": "velvia50"
   },
   {
    "id": "provia100f",
@@ -675,7 +716,10 @@
     "band": "#2f6fa0",
     "label": "PROVIA"
    },
-   "process": "E-6"
+   "process": "E-6",
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "e100",
@@ -727,7 +771,10 @@
     "band": "#c07a2f",
     "label": "EKTACHROME"
    },
-   "process": "E-6"
+   "process": "E-6",
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "kodachrome64",
@@ -779,7 +826,10 @@
     "band": "#efe6d2",
     "label": "KODACHROME"
    },
-   "process": "D-70"
+   "process": "D-70",
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "superia400",
@@ -830,7 +880,10 @@
     "band": "#c24a6b",
     "label": "SUPERIA"
    },
-   "process": "C-41"
+   "process": "C-41",
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "portra800",
@@ -882,7 +935,10 @@
     "body": "#c9a97e",
     "band": "#3a2c1d",
     "label": "PORTRA 800"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "ultramax400",
@@ -934,7 +990,10 @@
     "body": "#d08a3a",
     "band": "#241a11",
     "label": "ULTRAMAX"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "fp4plus",
@@ -986,7 +1045,10 @@
     "body": "#2e3a46",
     "band": "#e8eaf0",
     "label": "FP4"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "delta3200",
@@ -1038,7 +1100,10 @@
     "body": "#2a2b2b",
     "band": "#e36b2a",
     "label": "DELTA 3200"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "acros2",
@@ -1090,7 +1155,10 @@
     "body": "#1f2226",
     "band": "#d7dee4",
     "label": "ACROS II"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "cinestill400d",
@@ -1142,7 +1210,10 @@
     "body": "#23272b",
     "band": "#2f8f86",
     "label": "400D"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "cinestill50d",
@@ -1194,7 +1265,10 @@
     "body": "#2b2520",
     "band": "#b4884a",
     "label": "50D"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "fomapan100",
@@ -1246,7 +1320,10 @@
     "body": "#8b6f4a",
     "band": "#2b2118",
     "label": "FOMAPAN"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "metropolis",
@@ -1298,7 +1375,10 @@
     "body": "#20303a",
     "band": "#e29a55",
     "label": "METROPOLIS"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "purple",
@@ -1350,7 +1430,10 @@
     "body": "#3a2246",
     "band": "#b36fd0",
     "label": "PURPLE"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "ferrania-p30",
@@ -1402,7 +1485,10 @@
     "body": "#6e2c22",
     "band": "#e4c79a",
     "label": "P30"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "tmax100",
@@ -1454,7 +1540,10 @@
     "body": "#2b2b2b",
     "band": "#e8c93f",
     "label": "T-MAX"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "hanabi",
@@ -1508,7 +1597,10 @@
     "body": "#20303d",
     "band": "#d8c9a9",
     "label": "HANABI"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "huayang",
@@ -1562,7 +1654,10 @@
     "body": "#3a221c",
     "band": "#d8c9a9",
     "label": "HUAYANG"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "legenda",
@@ -1616,7 +1711,10 @@
     "body": "#35271c",
     "band": "#d8c9a9",
     "label": "LEGENDA"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "chuning",
@@ -1670,7 +1768,10 @@
     "body": "#46301f",
     "band": "#d8c9a9",
     "label": "CHUNHING"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "chuklok",
@@ -1724,7 +1825,10 @@
     "body": "#1e2b31",
     "band": "#d8c9a9",
     "label": "CHUKLOK"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "umi",
@@ -1778,7 +1882,10 @@
     "body": "#16303a",
     "band": "#d8c9a9",
     "label": "UMI"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "return",
@@ -1832,7 +1939,10 @@
     "body": "#33352d",
     "band": "#d8c9a9",
     "label": "RETURN"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "aniki",
@@ -1886,7 +1996,10 @@
     "body": "#14202c",
     "band": "#d8c9a9",
     "label": "ANIKI"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "natsu",
@@ -1940,7 +2053,10 @@
     "body": "#3f4a2c",
     "band": "#d8c9a9",
     "label": "NATSU"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "budapest",
@@ -1994,7 +2110,10 @@
     "body": "#8f5563",
     "band": "#d8c9a9",
     "label": "BUDAPEST"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "asteroid",
@@ -2048,7 +2167,10 @@
     "body": "#7a4a2b",
     "band": "#d8c9a9",
     "label": "ASTEROID"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "code",
@@ -2102,7 +2224,10 @@
     "body": "#3d5a44",
     "band": "#d8c9a9",
     "label": "CODE"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "desert",
@@ -2156,7 +2281,10 @@
     "body": "#2b4257",
     "band": "#d8c9a9",
     "label": "DESERT"
-   }
+   },
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "doublex",
@@ -2207,7 +2335,10 @@
     "band": "#d8c9a9",
     "label": "DOUBLE-X"
    },
-   "process": "B&W"
+   "process": "B&W",
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "kodacolor",
@@ -2260,7 +2391,10 @@
     "label": "KODACOLOR"
    },
    "process": "C-22",
-   "display_brand": "Kodak"
+   "display_brand": "Kodak",
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "scala200",
@@ -2312,7 +2446,10 @@
     "band": "#d8c9a9",
     "label": "SCALA"
    },
-   "process": "AP-44"
+   "process": "AP-44",
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "vericolor",
@@ -2366,7 +2503,10 @@
     "label": "VERICOLOR"
    },
    "process": "VERICOLOR",
-   "display_brand": "Kodak"
+   "display_brand": "Kodak",
+   "format": [
+    "135"
+   ]
   },
   {
    "id": "hie100",
@@ -2419,7 +2559,290 @@
     "band": "#efe6d2",
     "label": "HIE"
    },
+   "process": "B&W",
+   "format": [
+    "135"
+   ]
+  },
+  {
+   "id": "portra400-120",
+   "brand": "Kodak",
+   "name": "Portra 400",
+   "type": "color_negative",
+   "iso": 400,
+   "status": "current",
+   "era": "reissued 2012",
+   "story": "Portra's latitude on a 6×7 negative: peachy highlights, olive shadows, grain finer where a larger negative prints. Same emulsion family as Portra 400 35mm; these parameters are calibrated for the 55×70mm gate.",
+   "filter_params": {
+    "contrast": 0.92,
+    "black_lift": 0.08,
+    "white_point": 0.94,
+    "saturation": 0.88,
+    "grain_size": 0.68,
+    "grain_strength": 0.26,
+    "tint_highlights": "#f7e3c8",
+    "tint_shadows": "#37432e",
+    "halation": 0.16,
+    "vignette": 0.06,
+    "fade": 0.08,
+    "wb": [
+     1.05,
+     1,
+     0.93
+    ],
+    "exposure": 0.08,
+    "highlights": 0.56,
+    "shadows": -0.14,
+    "rgb_matrix": [
+     0.88,
+     0.1,
+     0.02,
+     0.02,
+     0.94,
+     0.04,
+     0.02,
+     0.06,
+     0.92
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0.07,
+   "leak_strength": 0.45,
+   "format": [
+    "120"
+   ],
+   "film_family": "portra400",
+   "tier": "pro",
+   "can": {
+    "body": "#232120",
+    "band": "#d9b64a",
+    "label": "PORTRA"
+   },
+   "process": "C-41"
+  },
+  {
+   "id": "ektar100-120",
+   "brand": "Kodak",
+   "name": "Ektar 100",
+   "type": "color_negative",
+   "iso": 100,
+   "status": "current",
+   "era": "1989",
+   "story": "Ektar's dense saturation on 120: vivid reds and greens on a 6×4.5 negative, finer grain at print scale. Same emulsion family as Ektar 100 35mm; these parameters are calibrated for the 41.5×56mm gate.",
+   "filter_params": {
+    "contrast": 1.15,
+    "black_lift": 0.02,
+    "white_point": 0.97,
+    "saturation": 1.25,
+    "grain_size": 0.44,
+    "grain_strength": 0.15,
+    "tint_highlights": "#f9e8d2",
+    "tint_shadows": "#181a12",
+    "halation": 0.11,
+    "vignette": 0.06,
+    "fade": 0,
+    "wb": [
+     1.06,
+     1,
+     0.92
+    ],
+    "exposure": 0,
+    "highlights": 0.33,
+    "shadows": 0.12,
+    "rgb_matrix": [
+     0.92,
+     0.05,
+     0.03,
+     0.02,
+     0.93,
+     0.05,
+     0.04,
+     0.04,
+     0.92
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0.08,
+   "leak_strength": 0.5,
+   "format": [
+    "120"
+   ],
+   "film_family": "ektar100",
+   "tier": "pro",
+   "can": {
+    "body": "#232120",
+    "band": "#d2a03b",
+    "label": "EKTAR"
+   },
+   "process": "C-41"
+  },
+  {
+   "id": "hp5plus-120",
+   "brand": "Ilford",
+   "name": "HP5 Plus",
+   "type": "bw",
+   "iso": 400,
+   "status": "current",
+   "era": "HP lineage since 1960s",
+   "story": "HP5 Plus on 120: softer midtones than Tri-X, forgiving and pushable, with grain finer where a larger negative prints. Same emulsion family as HP5 Plus 35mm; these parameters are calibrated for 120 rollfilm.",
+   "filter_params": {
+    "contrast": 0.98,
+    "black_lift": 0.07,
+    "white_point": 0.96,
+    "saturation": 0,
+    "grain_size": 0.78,
+    "grain_strength": 0.38,
+    "tint_highlights": "#eeeae2",
+    "tint_shadows": "#16181c",
+    "halation": 0.09,
+    "vignette": 0.05,
+    "fade": 0.04,
+    "wb": [
+     1,
+     1,
+     1
+    ],
+    "exposure": 0.05,
+    "highlights": 0.4,
+    "shadows": -0.12,
+    "rgb_matrix": [
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "grain_color": false
+   },
+   "leak_prob": 0.14,
+   "leak_strength": 0.6,
+   "format": [
+    "120"
+   ],
+   "film_family": "hp5plus",
+   "tier": "pro",
+   "can": {
+    "body": "#e6e3da",
+    "band": "#4f8f3f",
+    "label": "HP5"
+   },
    "process": "B&W"
+  },
+  {
+   "id": "trix400-120",
+   "brand": "Kodak",
+   "name": "Tri-X 400",
+   "type": "bw",
+   "iso": 400,
+   "status": "current",
+   "era": "1954",
+   "story": "Tri-X at medium-format scale: the grain of reportage, present but finer on a 6×7 negative, dramatic midtones intact. Same emulsion family as Tri-X 400 35mm; these parameters are calibrated for the 55×70mm gate.",
+   "filter_params": {
+    "contrast": 1.18,
+    "black_lift": 0.02,
+    "white_point": 0.98,
+    "saturation": 0,
+    "grain_size": 0.98,
+    "grain_strength": 0.44,
+    "tint_highlights": "#f2efe6",
+    "tint_shadows": "#101216",
+    "halation": 0.11,
+    "vignette": 0.05,
+    "fade": 0,
+    "wb": [
+     1,
+     1,
+     1
+    ],
+    "exposure": 0,
+    "highlights": 0.26,
+    "shadows": 0.1,
+    "rgb_matrix": [
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "grain_color": false
+   },
+   "leak_prob": 0.12,
+   "leak_strength": 0.55,
+   "format": [
+    "120"
+   ],
+   "film_family": "trix400",
+   "tier": "pro",
+   "can": {
+    "body": "#211f1e",
+    "band": "#d8c9a9",
+    "label": "TRI-X"
+   },
+   "process": "B&W"
+  },
+  {
+   "id": "velvia50-120",
+   "brand": "Fujifilm",
+   "name": "Velvia 50",
+   "type": "slide",
+   "iso": 50,
+   "status": "current",
+   "era": "1990",
+   "story": "Velvia's punch on 120: extreme saturation and deep blacks laid on a larger negative, grain nearly invisible at print scale. Same emulsion family as Velvia 50 35mm; these parameters are calibrated for 120 rollfilm.",
+   "filter_params": {
+    "contrast": 1.3,
+    "black_lift": 0,
+    "white_point": 1,
+    "saturation": 1.35,
+    "grain_size": 0.34,
+    "grain_strength": 0.11,
+    "tint_highlights": "#f4ecdf",
+    "tint_shadows": "#0b1014",
+    "halation": 0.06,
+    "vignette": 0.05,
+    "fade": 0,
+    "wb": [
+     0.97,
+     1,
+     1.05
+    ],
+    "exposure": -0.1,
+    "highlights": 0.33,
+    "shadows": 0.34,
+    "rgb_matrix": [
+     0.96,
+     0.02,
+     0.02,
+     0.01,
+     0.9,
+     0.09,
+     0.03,
+     0.02,
+     0.95
+    ],
+    "grain_color": true
+   },
+   "leak_prob": 0.08,
+   "leak_strength": 0.45,
+   "format": [
+    "120"
+   ],
+   "film_family": "velvia50",
+   "tier": "pro",
+   "can": {
+    "body": "#c8ccc6",
+    "band": "#b8402e",
+    "label": "VELVIA"
+   },
+   "process": "E-6"
   }
  ]
 }

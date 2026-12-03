@@ -7,6 +7,15 @@
    preview) offers the physical choices, this module only enforces the rule. */
 'use strict';
 
+/* Film format is a declared fact on the profile, never inferred from a name or an ISO number.
+   A stock states the rolls it is made for ('135' cassette or '120' rollfilm); a body states
+   the roll its gate takes (see camFilmFormat in camera-manager). Compatibility is the
+   intersection of those two declarations — nothing in this app guesses it. Profiles written
+   before the format field existed are 135 stocks, so a missing field reads as ['135']: old
+   data and old backups keep working without a migration. */
+function filmFormats(f){ return Array.isArray(f.format) && f.format.length ? f.format : ['135']; }
+function filmFits(f, cam){ return filmFormats(f).includes(camFilmFormat(cam)); }
+
 function applyFilm(f){
   state.film = f;
   engine.setCombo(state.cam, f);
@@ -17,7 +26,25 @@ function applyFilm(f){
   $('filmMark').innerHTML = canMark(f);
   renderHud();
 }
+/* Taking a stock out of the chamber leaves the plate stating an empty chamber — the same
+   readouts a camera with no film shows. Only ever called when a loaded stock cannot stay
+   in a body whose gate takes a different roll, so nothing is silently swapped. */
+function unloadFilm(){
+  state.film = null;
+  engine.setCombo(state.cam, null);
+  $('vfFilm').textContent = 'NO FILM';
+  $('filmLine').textContent = 'NO FILM';
+  $('filmIso').textContent = '—';
+  $('filmMark').innerHTML = '';
+  renderHud();
+}
 function loadFilm(f, { force = false } = {}){
+  /* A stock made for another roll size cannot be threaded into this body — and this refusal
+     changes nothing: the roll in the camera and its exposed frames stay exactly as they are. */
+  if (!filmFits(f, state.cam)){
+    toast(`${f.name} is ${filmFormats(f).join('/')} film · ${state.cam?.model || 'this body'} takes ${camFilmFormat(state.cam)} rollfilm · the roll in the camera is untouched`);
+    return false;
+  }
   if (!force && rollInCamera()) return false; // the caller has to resolve the roll first
   applyFilm(f);
   state.rollId = newRollId(); state.shotsLeft = rollCapacity();

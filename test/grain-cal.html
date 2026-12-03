@@ -54,7 +54,9 @@ td.a{color:#c9a45a}
   const onlyFilm = Q.get('film');
   const onlyScene = Q.get('scene');
   let films = (await (await fetch('../assets/films.json')).json()).films
-    .filter(f => ['gold200', 'portra400', 'trix400', 'cinestill800t'].includes(f.id));
+    .filter(f => ['gold200', 'portra400', 'trix400', 'cinestill800t',
+      'portra400-120', 'ektar100', 'ektar100-120', 'hp5plus', 'hp5plus-120',
+      'trix400-120', 'velvia50', 'velvia50-120'].includes(f.id));
   if (onlyFilm) films = films.filter(f => f.id === onlyFilm);
   const cellOf = (f, w, cfg) => {
     const g = cfg ? Object.assign({}, GRAIN, cfg) : GRAIN;

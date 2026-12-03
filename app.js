@@ -1452,6 +1452,10 @@ function labLine(f){
   const parts = [];
   if (p && p.toUpperCase() !== String(IMPLIED_LAB[f.type] || '').toUpperCase()) parts.push(p);
   if (String(f.status || '').startsWith('disc')) parts.push(f.status);
+  /* A 35mm shelf needs no format notice — every stock there is a cassette. A 120 stock
+     names its roll on the card exactly as a real box does: the format is the fact that
+     distinguishes it from its 35mm family, so it prints on its own dim line. */
+  if (filmFormats(f).includes('120')) parts.push('120 ROLLFILM');
   return parts.length ? `<div class="d op">${esc(parts.join(' · '))}</div>` : '';
 }
 /* The category as the CARD prints it: caps, because the card is a shelf label, not a data
@@ -1543,12 +1547,25 @@ function buildLists(){
 }
 function buildFilmList(){
   const fl = $('filmList'); fl.innerHTML = '';
-  document.querySelectorAll('#filmTabs .tab').forEach(t => t.classList.toggle('on', t.dataset.cat === filmCatOn));
-  /* A filter for a collection with no rolls in it yet is not a shelf fact — an empty tab
-     would promise stock that does not exist, so it stays hidden until the first roll ships. */
+  /* A filter for a shelf with nothing in it is not a shelf fact — an empty tab would promise
+     stock that does not exist. The collection tab hides until the first roll ships; the
+     medium-format tab answers the body in hand: a 35mm camera cannot load a 120 stock, so
+     its shelf has no medium-format page until a 120 body is in hand. A filter that stopped
+     meaning anything falls back to the full shelf. */
+  const mfTab = document.querySelector('#filmTabs .tab[data-cat="medium"]');
+  const mediumOn = camFilmFormat(state.cam) === '120';
+  if (filmCatOn === 'medium' && !mediumOn) filmCatOn = 'all';
+  if (filmCatOn === 'collection' && !state.films.some(f => f.collection === 'cinema')) filmCatOn = 'all';
+  if (mfTab) mfTab.style.display = mediumOn ? '' : 'none';
   const colTab = document.querySelector('#filmTabs .tab[data-cat="collection"]');
   if (colTab) colTab.style.display = state.films.some(f => f.collection === 'cinema') ? '' : 'none';
-  const visible = state.films.filter(f => filmCatOn === 'all' || filmCat(f) === filmCatOn);
+  document.querySelectorAll('#filmTabs .tab').forEach(t => t.classList.toggle('on', t.dataset.cat === filmCatOn));
+  /* The shelf lists what the body in hand can actually load. A 35mm body shows its 135
+     stocks and the 120-only stocks stay off; a 120 body shows the 120 collection. The rule
+     is the two declared formats (filmFits) — never a guess from a name or an ISO. */
+  const visible = state.films.filter(f => filmFits(f, state.cam)
+    && (filmCatOn === 'all'
+      || (filmCatOn === 'medium' ? filmFormats(f).includes('120') : filmCat(f) === filmCatOn)));
   /* A stock groups by its maker; a Cinema Collection roll groups by its collection — it must
      never sit under a Kodak or Ilford caption, because it is not that maker's film. The
      sentinel key lives only inside this function; profiles carry collection, not this string. */
@@ -1560,13 +1577,25 @@ function buildFilmList(){
   const capline = $('filmBrands');
   if (capline) capline.textContent = filmCatOn === 'collection'
     ? 'original simulations inspired by the visual language of film · no movie frames, stills, posters or grades used · not affiliated with, endorsed by, or licensed by any studio or filmmaker'
-    : makers.join(' · ');
+    : filmCatOn === 'medium'
+      ? '120 rollfilm for the medium-format bodies in CAMERA · larger negatives, each stock calibrated for the 120 format'
+      : makers.join(' · ');
   /* A test build has to say so: the shelf still shows which catalog tier each stock belongs
      to, so opening everything here never reads as "the web demo is the full library". */
   const gateNote = $('filmGate');
-  if (gateNote) gateNote.textContent = WEB_LICENSE === 'all'
-    ? 'test build · every finished stock is open here so the science can be checked. the released web keeps the free five; PRO stocks unlock with a Pro code.'
-    : '';
+  if (gateNote) {
+    /* The body's format is a shelf fact the user can see: stocks made for another roll size
+       are hidden by the filter, and the line says why — switching bodies in CAMERA is what
+       changes the shelf, not scrolling further down it. */
+    const offShelf = state.films.filter(f => !filmFits(f, state.cam)).length;
+    const fmtLine = offShelf
+      ? `this body takes ${camFilmFormat(state.cam)} rollfilm · ${offShelf} stock${offShelf === 1 ? '' : 's'} made for other roll sizes stay off this shelf — change bodies in CAMERA to see them`
+      : '';
+    const testLine = WEB_LICENSE === 'all'
+      ? 'test build · every finished stock is open here so the science can be checked. the released web keeps the free five; PRO stocks unlock with a Pro code.'
+      : '';
+    gateNote.textContent = [testLine, fmtLine].filter(Boolean).join(' · ');
+  }
   groups.forEach(group => {
     const cap = document.createElement('div');
     cap.className = 'brandcap';
@@ -1653,6 +1682,13 @@ function hideSwapGate(){
   const gate = $('pvSwap'); if (gate) gate.style.display = 'none';
 }
 function tryLoadFilm(f){
+  /* A stock made for another roll size offers no physical choice here — developing or
+     fogging the current roll would not make it loadable. The refusal says the format
+     fact and leaves the roll untouched. */
+  if (!filmFits(f, state.cam)){
+    toast(`${f.name} is ${filmFormats(f).join('/')} film · ${state.cam?.model || 'this body'} takes ${camFilmFormat(state.cam)} rollfilm · nothing in the camera changed`);
+    return;
+  }
   if (loadFilm(f)) { buildFilmList(); $('filmPreview').classList.remove('open'); hideSwapGate(); return; }
   pendingFilm = f;
   const gate = $('pvSwap');
@@ -1699,7 +1735,7 @@ async function openFilmPreview(f){
   else if (st === 'unlock') statusLine = disc ? 'DISCONTINUED PRO STOCK · OPEN FOR TESTING HERE' : 'PRO STOCK · OPEN FOR TESTING HERE';
   else statusLine = 'AVAILABLE NOW';
   // the lab process belongs with the stock's identity, not buried in a footnote
-  $('pvMeta').textContent = `${f.iso_sim ? `${f.iso} · SIMULATED ISO` : `${f.iso}`} · ${TYPE_TAG[f.type]} · ${statusLine}${f.process ? ` · PROCESS ${f.process}` : ''} · samples rendered by the POCKETROLL engine on a neutral body`;
+  $('pvMeta').textContent = `${f.iso_sim ? `${f.iso} · SIMULATED ISO` : `${f.iso}`} · ${TYPE_TAG[f.type]}${filmFormats(f).includes('120') ? ' · 120 ROLLFILM' : ''} · ${statusLine}${f.process ? ` · PROCESS ${f.process}` : ''} · samples rendered by the POCKETROLL engine on a neutral body`;
   /* A Cinema Collection roll names what inspired it and what we do not use — no footage, no
      grade, no affiliation. Real stocks have no inspiration line; the empty note stays hidden. */
   $('pvInsp').textContent = f.collection === 'cinema' && f.inspiration
@@ -1709,12 +1745,21 @@ async function openFilmPreview(f){
   renderParamBars(f);
   /* Previewing and loading are different acts, so the page says which one it is doing before
      any samples: opening a stock never threads anything into the camera. */
+  const fits = filmFits(f, state.cam);
   $('pvNote').textContent = st === 'sel'
     ? 'ALREADY LOADED · this page loads nothing. The roll in the camera is untouched by opening it.'
-    : 'PREVIEW ONLY · this page loads nothing. LOAD FILM below threads a fresh roll into the camera.';
+    : !fits
+      ? 'PREVIEW ONLY · this page loads nothing. This stock is made for a different roll size than the body in hand takes.'
+      : 'PREVIEW ONLY · this page loads nothing. LOAD FILM below threads a fresh roll into the camera.';
   const btn = $('pvLoad');
-  btn.classList.toggle('locked', st === 'lock');
-  if (st === 'sel'){
+  btn.classList.toggle('locked', st === 'lock' && fits);
+  /* A stock made for another roll size cannot be threaded into the body in hand; the page
+     says so plainly and loads nothing — this refusal never touches the current roll or its
+     exposed frames. Compatibility is the two declared formats, never a guess. */
+  if (!fits){
+    btn.textContent = 'NOT FOR THIS BODY'; btn.disabled = true; btn.onclick = null;
+    $('pvHint').textContent = `${f.name} is made for ${filmFormats(f).join(' or ')} rollfilm · ${state.cam?.model || 'this body'} takes ${camFilmFormat(state.cam)} — load a stock this gate takes, or change bodies in CAMERA`;
+  } else if (st === 'sel'){
     // a stock already threaded cannot be "loaded" again; the roll it holds is the real state
     btn.textContent = 'ALREADY IN THE CAMERA'; btn.disabled = true; btn.onclick = null;
     $('pvHint').textContent = `threaded in ${state.cam?.model || 'this body'} · ${state.shotsLeft} frames left · develop or resolve the roll to change it`;
@@ -1754,7 +1799,7 @@ const MANUAL_EDITION = '04';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v58';
+const BUILD = 'pocketroll-v59';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -1819,7 +1864,17 @@ async function boot(){
   /* Nothing stands in for the sensor. The finder waits for the feed, and the leader screen
      says what it is waiting for while profiles, the pending roll and storage are being read. */
   const cam = state.cameras.find(c => c.id === q.get('cam')) || state.cameras.find(c => c.id === 'trip35');
-  const fil = state.films.find(f => f.id === q.get('film')) || state.films.find(f => f.id === 'gold200');
+  /* The stock chosen at boot must fit the body it will be threaded into: the camera states
+     its roll size, so a medium-format ?cam= starts on a 120 stock, and an explicit ?film=
+     that cannot fit this body is refused with the reason stated, never silently swapped
+     into different gear. The free default stays Gold 200 for every 35mm body. */
+  const reqFilm = state.films.find(f => f.id === q.get('film'));
+  if (reqFilm && !filmFits(reqFilm, cam))
+    toast(`${reqFilm.name} is ${filmFormats(reqFilm).join('/')} film · ${cam.model} takes ${camFilmFormat(cam)} rollfilm · a stock made for this body was loaded instead`);
+  const pref = state.films.find(f => f.id === 'gold200');
+  const fil = (reqFilm && filmFits(reqFilm, cam)) ? reqFilm
+    : (pref && filmFits(pref, cam)) ? pref
+    : (state.films.find(f => filmFits(f, cam)) || state.films[0]);
   if (q.get('date') === '1') state.opts.date = true; // test hook: force date stamp for this run
   loadCamera(cam, { quiet: true });
   if (q.get('hud') === 'full') $('vfStage').classList.add('full');

@@ -75,6 +75,13 @@ function restoreCurrentRoll(rec){
     toast(`this roll names gear this app does not have (${rec.cam || 'unknown body'} · ${rec.film || 'unknown stock'}) · it stays on record, not loaded`);
     return false;
   }
+  /* The pair in the record is checked against the declared formats too: a 120 roll cannot be
+     reloaded into a 135 body and a 135 roll into a 120 chamber. The record keeps its own
+     camera and film unchanged on the shelf — nothing is silently reinterpreted. */
+  if (!filmFits(f, c)) {
+    toast(`this roll pairs a ${filmFormats(f).join('/')} stock with a ${camFilmFormat(c)} body · it stays on record, not loaded`);
+    return false;
+  }
   applyFilm(f);
   loadCamera(c, { quiet: true });
   state.rollId = rec.id; state.loadedAt = rec.loadedAt || Date.now();

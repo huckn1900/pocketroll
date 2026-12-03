@@ -31,6 +31,10 @@ const PROCESS = {
   // only — those three are NOT implied by their shelf category, so the card prints them.
   doublex: 'B&W', hie100: 'B&W',
   kodacolor: 'C-22', vericolor: 'VERICOLOR', scala200: 'AP-44',
+  // the 120 variants run the same lab chemistry as their families — the format is the roll,
+  // not the process; the family's shelf category already implies this lab line
+  'portra400-120': 'C-41', 'ektar100-120': 'C-41', 'velvia50-120': 'E-6',
+  'hp5plus-120': 'B&W', 'trix400-120': 'B&W',
 };
 
 const doc = JSON.parse(fs.readFileSync('assets/films.json', 'utf8'));

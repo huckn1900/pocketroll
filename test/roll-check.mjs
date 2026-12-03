@@ -150,6 +150,10 @@ check(!(gate.storedIds || []).includes(gate.beforeSwitch?.rollId), 'the fogged r
 const lic = JSON.parse(await evalIn(`(async () => { try {
   document.getElementById('openDeck').click();
   const proFilms = state.films.filter(f => f.tier !== 'free' && f.status !== 'coming');
+  // the shelf lists only stock the body in hand takes: PRO stocks for the other roll size
+  // stay off this shelf, so the chip count matches the fitting PRO stocks, not the catalog.
+  const proFits = proFilms.filter(f => filmFits(f, state.cam));
+  const hiddenOther = proFilms.length - proFits.length;
   const soonFilms = state.films.filter(f => f.status === 'coming');
   const freeFilms = state.films.filter(f => f.tier === 'free');
   const proCams = state.cameras.filter(c => c.tier !== 'free');
@@ -161,7 +165,7 @@ const lic = JSON.parse(await evalIn(`(async () => { try {
   const gateNote = document.getElementById('filmGate').textContent;
   const bagNote = document.getElementById('bagGate').textContent;
   const before = { film: state.film?.id, cam: state.cam?.id, frames: state.frames.length, rollId: state.rollId };
-  const lf = state.films.find(f => f.tier !== 'free' && f.status !== 'coming');
+  const lf = state.films.find(f => f.tier !== 'free' && f.status !== 'coming' && filmFits(f, state.cam));
   await openFilmPreview(lf);
   const pvBtn = document.getElementById('pvLoad').textContent;
   const pvHint = document.getElementById('pvHint').textContent;
@@ -173,18 +177,19 @@ const lic = JSON.parse(await evalIn(`(async () => { try {
   if (camCard) camCard.click();
   const afterCamTry = { cam: state.cam?.id };
   document.querySelector('#deckModal [data-close]').click();
-  return JSON.stringify({ proFilms: proFilms.length, soonFilms: soonFilms.length, freeFilms: freeFilms.length,
+  return JSON.stringify({ proFilms: proFilms.length, proFits: proFits.length, hiddenOther, soonFilms: soonFilms.length, freeFilms: freeFilms.length,
     proCams: proCams.length, lockChips, soonChips, availChips, selChips, camLockChips, gateNote, bagNote,
     before, pvBtn, pvHint, afterUnlock, afterCamTry });
 } catch (e) { return JSON.stringify({ error: String(e) }); } })()`));
 phase('gate', lic);
-check((lic.lockChips || []).length === lic.proFilms && (lic.lockChips || []).every(t => /LOCKED/.test(t) && /PRO/.test(t)),
-  `every PRO stock reads LOCKED · PRO (${(lic.lockChips || []).length} of ${lic.proFilms})`, `PRO chips missing or mislabelled (${JSON.stringify(lic.lockChips)})`);
+check((lic.lockChips || []).length === lic.proFits && (lic.lockChips || []).every(t => /LOCKED/.test(t) && /PRO/.test(t)) && lic.hiddenOther === 5,
+  `every PRO stock the body can take reads LOCKED · PRO (${(lic.lockChips || []).length} of ${lic.proFits}) · ${lic.hiddenOther} stocks made for the other roll size stay off this shelf`, `PRO chips missing or mislabelled (${JSON.stringify(lic.lockChips)})`);
 check((lic.camLockChips || []).length === lic.proCams, `every PRO body reads LOCKED · PRO (${(lic.camLockChips || []).length} of ${lic.proCams})`, `PRO body chips missing (${JSON.stringify(lic.camLockChips)})`);
 check(lic.availChips + lic.selChips === lic.freeFilms && lic.soonChips === lic.soonFilms,
   `free stocks stay usable (${lic.availChips} available + ${lic.selChips} selected) and the unfinished one stays COMING SOON`,
   `shelf states do not match the tiers (${JSON.stringify(lic)})`);
-check(!lic.gateNote && !lic.bagNote, 'no test-build note in a release build', `gate notes still printing (${JSON.stringify([lic.gateNote, lic.bagNote])})`);
+check(/this body takes 135 rollfilm/.test(lic.gateNote || '') && !lic.bagNote,
+  `the shelf states the roll size the body in hand takes: "${(lic.gateNote || '').slice(0, 60)}…"`, `shelf does not state the roll size (${JSON.stringify([lic.gateNote, lic.bagNote])})`);
 check(lic.pvBtn === 'UNLOCK WITH PRO' && /Pro code/.test(lic.pvHint || ''), `a PRO stock offers purchase, not loading: "${lic.pvBtn}"`, `preview button wrong (${lic.pvBtn})`);
 check(lic.afterUnlock?.film === lic.before?.film && lic.afterUnlock?.rollId === lic.before?.rollId, 'trying a PRO stock leaves the roll in the camera alone', `the roll changed (${JSON.stringify(lic)})`);
 check(lic.afterCamTry?.cam === lic.before?.cam, 'trying a PRO body leaves the camera alone', `the body changed (${JSON.stringify(lic.afterCamTry)})`);
