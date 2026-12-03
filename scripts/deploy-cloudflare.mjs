@@ -22,18 +22,16 @@ if (!token) throw new Error('missing --token');
 const project = opt('project', 'pocketroll35');
 const root = opt('dir', '.');
 
-// The deployable surface mirrors sw.js SHELL — anything not listed here must not
-// ship, or the deployed app would offer files the service worker never knows.
-const FILES = [
-  'index.html', 'app.js', 'sw.js',
-  'storage/database.js', 'storage/current-roll.js', 'storage/archive.js', 'storage/backup.js',
-  'film/roll-manager.js', 'film/development.js',
-  'camera/viewfinder.js', 'camera/camera-manager.js', 'camera/capture.js',
-  'licensing/license.js',
-  'manifest.webmanifest', 'icon.png', 'icon-192.png',
-  'assets/cameras.json', 'assets/films.json', 'assets/samples/street.jpg',
-  'assets/fonts/roboto-condensed-700.woff2', 'assets/fonts/ibm-plex-mono-400.woff2',
-];
+// The deployable surface IS sw.js SHELL — parsed from the file, never copied here.
+// A hardcoded list drifts when modules are added: at v56 the new storage/journal.js
+// and camera/self-timer.js were never uploaded, and Pages answered those paths with
+// index.html (HTTP 200), so the app hung at "starting camera". Anything outside
+// SHELL must not ship; anything inside it must, or the deployed app breaks.
+const swSrc = await readFile(`${root}/sw.js`, 'utf8');
+const shellBlock = swSrc.match(/const SHELL = \[([\s\S]*?)\]/);
+if (!shellBlock) throw new Error('sw.js: SHELL array not found');
+const FILES = [...shellBlock[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).filter((p) => p !== './');
+if (!FILES.length) throw new Error('sw.js: SHELL is empty');
 const MIME = {
   html: 'text/html', js: 'text/javascript', json: 'application/json',
   woff2: 'font/woff2', jpg: 'image/jpeg', png: 'image/png', svg: 'image/svg+xml',
@@ -166,12 +164,29 @@ const probeHttp = async (base, path) => {
   return `${path} -> FAILED after retries (${last})`;
 };
 
+const verifyShell = async (base) => {
+  // Every shell file must really exist on the branch: Pages answers a missing
+  // path with index.html and HTTP 200, so a code asset served as HTML is the
+  // signature of a file that never uploaded. A missing file stops the release.
+  const problems = [];
+  for (const rel of FILES) {
+    let res = null, text = '';
+    for (let i = 0; i < 8; i++) {
+      try { res = await fetch(base + '/' + rel, { headers: { 'Cache-Control': 'no-cache' } }); text = res.ok ? await res.text() : ''; break; }
+      catch { await new Promise(r => setTimeout(r, 10000)); }
+    }
+    const fallback = /\.(js|json)$/.test(rel) && text.trimStart().startsWith('<!DOCTYPE');
+    if (!res || !res.ok || !text || fallback) problems.push(`${rel} -> ${res ? res.status : 'unreachable'}${fallback ? ' (served HTML: file missing on the deployment)' : ''}`);
+    else console.log(`${rel} -> 200 ${text.length}B`);
+  }
+  if (problems.length) throw new Error('deployment is missing shell files:\n' + problems.join('\n'));
+};
+
 const probeBranch = 'probe-' + Date.now().toString(36);
 const probeId = await makeDeployment(probeBranch);
 console.log('probe deployment', probeId, 'status:', await waitDeploy(probeId));
 const probeBase = `https://${probeBranch}.${project}.pages.dev`;
-console.log(await probeHttp(probeBase, '/'));
-console.log(await probeHttp(probeBase, '/app.js'));
+await verifyShell(probeBase);
 await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/pages/projects/${project}/deployments/${probeId}?force=true`, {
   method: 'DELETE', headers: { Authorization: 'Bearer ' + token },
 });
@@ -189,8 +204,7 @@ console.log(home);
 // verify the live app carries THIS build (marker read from the local file, never hardcoded)
 const localBuild = (String(await readFile(root + '/app.js')).match(/BUILD = '([^']+)'/) || [])[1] || 'none';
 console.log('/app.js contains live build marker:', localBuild, '/', appjs.includes(localBuild));
-console.log(await probeHttp(prodBase, '/manifest.webmanifest'));
-console.log(await probeHttp(prodBase, '/assets/films.json'));
+await verifyShell(prodBase);
 
 const deps = await (await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/pages/projects/${project}/deployments`, {
   headers: { Authorization: 'Bearer ' + token },
