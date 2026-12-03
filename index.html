@@ -337,20 +337,25 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 /* a finished roll reads empty on purpose: 00 is a state, not a broken number */
 .counter.done .num{color:#6d6455}
 .counter.done .foot{color:#6d6455}
-/* The nameplate matches the counter plate's height and its own edges: the label prints at the
-   top on the same line as FRAMES LEFT, and the loaded can pins to the bottom edge, facing the
-   counter's OF n EXP / SHOT n row. Nothing in the middle is padding — a plate is a plate, and
-   its rows print on tight line-heights so the status row stays short and the finder gets the
-   rest of the screen. */
-.plate{background:var(--dark);border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;justify-content:space-between}
+/* The nameplate matches the counter plate's height and its own edges, and it prints like an
+   instrument, not a column of loosely pinned text: the label sits at the top on the same line
+   as FRAMES LEFT, the model prints directly under it, and the loaded film row pins to the
+   bottom edge facing the counter's OF n EXP / SHOT n row. justify-content is deliberately not
+   used here — space-between distributed the plate's free space between every row, which let
+   the model drift away from its label and turned three printed lines into a floating stack. */
+.plate{background:var(--dark);border-radius:12px;padding:9px 11px;display:flex;flex-direction:column}
 .plate .lbl{font-family:'PC Mono',ui-monospace,monospace;font-size:8px;letter-spacing:.18em;color:var(--dim);line-height:1.1}
-.plate .model{font-family:'PC Cond',sans-serif;font-size:14px;font-weight:700;letter-spacing:.05em;color:#efe6d3;line-height:1.1;margin-top:5px}
-/* the film lives on the nameplate as a canister chip; at 18px the colour band carries the
-   identity, so no text is drawn on the can at this size. */
-.filmchip{display:flex;align-items:center;gap:7px;padding-top:6px;border-top:1px solid rgba(233,223,205,.14);line-height:1}
-.filmchip svg{width:18px;height:22px;flex:none}
-.filmchip .fname{font-family:'PC Cond',sans-serif;font-size:11px;font-weight:700;letter-spacing:.09em;color:#c9bda6}
-.filmchip .fiso{font-family:'PC Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.1em;color:var(--dim);margin-left:auto}
+.plate .model{font-family:'PC Cond',sans-serif;font-size:14px;font-weight:700;letter-spacing:.05em;color:#efe6d3;line-height:1.1;margin-top:6px}
+/* the film row is the plate's bottom edge: the film name and its ISO print on one shared
+   baseline (not centred against each other's boxes), the can glyph floats centred against that
+   line, and a long name ellipsises inside its own column so the ISO — a fixed readout — is
+   never pushed off the plate. */
+.filmchip{display:flex;align-items:baseline;gap:8px;margin-top:auto;padding-top:8px;
+  border-top:1px solid rgba(233,223,205,.14)}
+.filmchip svg{width:18px;height:22px;flex:none;align-self:center}
+.filmchip .fname{font-family:'PC Cond',sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;
+  color:#c9bda6;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filmchip .fiso{font-family:'PC Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.1em;color:var(--dim);flex:none;white-space:nowrap}
 
 /* ── 4. controls ── one thumb row pinned at the bottom of the screen. Solid cream, no rule
     above it: the row sits on the same ground as the rest of the screen, and it stays opaque
@@ -738,11 +743,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .favbtn.on{border-color:var(--red);color:#ffd9c2}
 .fmeta{font-family:'PC Mono',ui-monospace,monospace;font-size:9px;color:var(--dim);padding:6px 10px;letter-spacing:.03em}
 /* roll record fields */
-.rollmeta{margin:8px 0 10px;border:1px solid #3a332b;border-radius:8px;padding:6px 10px;background:var(--dark)}
+.rollmeta{margin:8px 0 10px;border:1px solid #3a332b;border-radius:10px;padding:6px 10px;background:var(--dark)}
 .rollmeta .mrow{display:flex;justify-content:space-between;font-family:'PC Mono',ui-monospace,monospace;
   font-size:10px;color:#cfc5b4;padding:3px 0;letter-spacing:.04em}
 .rollmeta .mrow span:first-child{color:var(--dim)}
-.rollnotes{width:100%;background:#2e2822;border:1px solid #4a4238;border-radius:8px;color:#e8dcc9;
+.rollnotes{width:100%;background:#2e2822;border:1px solid #4a4238;border-radius:10px;color:#e8dcc9;
   font-family:'PC Mono',ui-monospace,monospace;font-size:11px;padding:9px 10px;margin:0 0 10px}
 .rollnotes:focus{border-color:#cfc5b4;outline:none}
 /* ---------- controls of the body in hand ----------
@@ -767,15 +772,19 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .ctlchip{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.1em;color:#cfc5b4}
 /* ---------- the shooting journal ----------
    A paper card on the dark deck: the notebook belongs to the roll, not to the app. Same ink
-   fields the record sheets use; no new colors, no new tokens. */
+   fields the record sheets use; no new colors, no new tokens.
+   The rows print like a form in a printed manual, not like two columns of boxes: every label
+   shares the baseline of its field's first line (align-items:baseline), so the tall NOTES box
+   keeps its label beside the first line instead of centring it against the whole box, and the
+   small label sits on the same reading line as the words beside it. */
 .journalcard{background:var(--cream);color:var(--ink);border-radius:10px;padding:14px;margin-top:14px}
 .journalcard .jhead{font-family:'PC Cond','Roboto Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.14em}
 .journalcard .jhint{font-family:var(--prose);font-size:12px;color:var(--sub);margin:6px 0 10px;line-height:1.5}
-.jrow{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
-.jrow.wide{align-items:start}
-.jrow span{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;color:var(--sub);letter-spacing:.08em}
-.jrow input,.jrow textarea{width:100%;background:#2e2822;border:1px solid #4a4238;border-radius:8px;
-  color:#e8dcc9;padding:9px;font-family:var(--prose);font-size:13px}
+.jrow{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px;align-items:baseline;margin-bottom:10px}
+.jrow span{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;color:var(--sub);letter-spacing:.12em}
+.jrow input,.jrow textarea{width:100%;background:#2e2822;border:1px solid #4a4238;border-radius:10px;
+  color:#e8dcc9;padding:9px;font-family:var(--prose);font-size:13px;line-height:1.4}
+.jrow input::placeholder,.jrow textarea::placeholder{color:#7c7263}
 .jrow textarea{min-height:64px;resize:vertical;line-height:1.5}
 .jrow input:focus,.jrow textarea:focus{border-color:#cfc5b4;outline:none}
 .journalcard .darkbtn{margin-top:8px}
@@ -1058,10 +1067,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .rollmeta .mrow span:first-child{color:var(--dim)}
 .rollnotes{font-size:var(--fs-body);line-height:1.6;padding:12px}
 /* the journal card and the body's controls read at the same scale as the rest of the sheet;
-   the instrument marks (dial needle, lever, numerals) stay at their gauge print */
+   the instrument marks (dial needle, lever, numerals) stay at their gauge print. Field labels
+   are form labels, not gauge marks, so they print at the label step on this scale. */
 .journalcard{padding:16px}
 .journalcard .jhead{font-size:var(--fs-head)}
 .journalcard .jhint{font-size:var(--fs-meta)}
+.jrow span{font-size:var(--fs-label)}
 .jrow input,.jrow textarea{font-size:var(--fs-body);padding:11px}
 .ctlhead{font-size:var(--fs-head)}
 .ctlnote{font-family:var(--prose);font-size:var(--fs-meta);letter-spacing:.02em}
@@ -1213,7 +1224,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
           <label class="jrow"><span>LOCATION</span><input id="jLocation" maxlength="80" placeholder="where it was shot"></label>
           <label class="jrow"><span>WEATHER</span><input id="jWeather" maxlength="60" placeholder="the light that day"></label>
           <label class="jrow"><span>SUBJECT</span><input id="jSubject" maxlength="120" placeholder="what the roll is about"></label>
-          <label class="jrow wide"><span>NOTES</span><textarea id="jNotes" maxlength="400" placeholder="personal notes"></textarea></label>
+          <label class="jrow"><span>NOTES</span><textarea id="jNotes" maxlength="400" placeholder="personal notes"></textarea></label>
           <button class="darkbtn small" id="journalSave">WRITE IN THE JOURNAL</button>
         </div>
         <!-- The waiting shelf lives on this roll page: an undeveloped roll restored while the
@@ -1627,7 +1638,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     <button class="closebtn" data-close>✕</button>
     <h2 id="rollTitle">roll</h2>
     <div class="rollmeta" id="rollMeta"></div>
-    <input class="rollnotes" id="rollNotes" maxlength="120" placeholder="darkroom record note — kept with the archive record">
+    <input class="rollnotes" id="rollNotes" maxlength="120" placeholder="roll notes — kept with this record">
     <!-- the journal is the photographer's notebook for this roll, separate from the lab record:
        location, weather, subject, personal notes, an optional roll title — written by hand,
        editable after development, travels in backups with the roll -->
@@ -1638,7 +1649,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       <label class="jrow"><span>LOCATION</span><input id="jRollLocation" maxlength="80" placeholder="where it was shot"></label>
       <label class="jrow"><span>WEATHER</span><input id="jRollWeather" maxlength="60" placeholder="the light that day"></label>
       <label class="jrow"><span>SUBJECT</span><input id="jRollSubject" maxlength="120" placeholder="what the roll is about"></label>
-      <label class="jrow wide"><span>NOTES</span><textarea id="jRollNotes" maxlength="400" placeholder="personal notes"></textarea></label>
+      <label class="jrow"><span>NOTES</span><textarea id="jRollNotes" maxlength="400" placeholder="personal notes"></textarea></label>
       <button class="darkbtn small" id="jRollSave">SAVE THE JOURNAL</button>
     </div>
     <button class="darkbtn small" id="zipBtn" style="display:none">DOWNLOAD ROLL (.zip) — full-res frames + roll.json</button>

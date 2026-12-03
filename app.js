@@ -1181,7 +1181,7 @@ function openRoll(r){
   const n = $('rollNotes');
   if (n) {
     n.value = r.notes || '';
-    n.placeholder = 'roll notes — e.g. "Weekend in Toronto — Autumn 2026"';
+    n.placeholder = 'roll notes — e.g. "Autumn weekend"';
     n.onchange = async () => { r.notes = n.value.trim(); await updateRoll(r); renderArchive(); toast('roll notes saved with the archive'); };
   }
   const z = $('zipBtn');
@@ -1754,7 +1754,7 @@ const MANUAL_EDITION = '04';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v57';
+const BUILD = 'pocketroll-v58';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
