@@ -31,6 +31,11 @@ for (const p of shell) {
 if (!dep.includes('${root}/sw.js') || !dep.includes('const SHELL')) {
   failures.push('deploy-cloudflare.mjs must parse SHELL from sw.js, not carry its own list');
 }
+// SHELL never lists sw.js itself — the deploy script must add it explicitly,
+// or /sw.js answers with index.html and every installed client keeps its old worker.
+if (!dep.includes("FILES.push('sw.js')")) {
+  failures.push('deploy-cloudflare.mjs must upload sw.js itself (not in SHELL)');
+}
 
 console.log(failures.length ? 'FAILURES:\n' + failures.join('\n') : `deploy surface ok · ${shell.length} shell entries · ${scripts.length} page scripts`);
 process.exit(failures.length ? 1 : 0);

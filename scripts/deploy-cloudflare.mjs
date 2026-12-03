@@ -31,6 +31,10 @@ const swSrc = await readFile(`${root}/sw.js`, 'utf8');
 const shellBlock = swSrc.match(/const SHELL = \[([\s\S]*?)\]/);
 if (!shellBlock) throw new Error('sw.js: SHELL array not found');
 const FILES = [...shellBlock[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).filter((p) => p !== './');
+// sw.js itself is not in SHELL (a service worker never fetches itself), but it is part
+// of the deployable surface: without it Pages answers /sw.js with index.html and every
+// installed client keeps its old worker. It must upload on every release.
+if (!FILES.includes('sw.js')) FILES.push('sw.js');
 if (!FILES.length) throw new Error('sw.js: SHELL is empty');
 const MIME = {
   html: 'text/html', js: 'text/javascript', json: 'application/json',
