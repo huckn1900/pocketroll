@@ -272,8 +272,9 @@ class FilmEngine {
     const grainBias = this.cam?.camera_character?.grain_bias ?? 1;
     const cell = Math.max(1, (p.grain_size || 1) * (w / 720) * G.size * isoScale * grainBias);
     // ISO raises clump SIZE physically (that is what a fast stock is); it raises amplitude
-    // far less, so Tri-X reads coarse rather than loud. Underexposure still pushes grain.
-    const ampMul = G.base + G.isoAmp * isoScale + Math.max(0, -(p.exposure || 0)) * 0.3;
+    // far less, so Tri-X reads coarse rather than loud. Underexposure still pushes grain —
+    // and it counts the EV dial too: totalExp is the exposure the frame actually got.
+    const ampMul = G.base + G.isoAmp * isoScale + Math.max(0, -totalExp) * 0.3;
     const grainColor = p.grain_color !== false; // B&W stocks get pure luminance grain
     const interpolate = cell > G.fineMax;       // below that a cell is a pixel: nothing to soften
     const noise = this.noise;
@@ -1817,7 +1818,7 @@ const MANUAL_EDITION = '04';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v61';
+const BUILD = 'pocketroll-v62';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW

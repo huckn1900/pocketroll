@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>POCKETROLL film calibration · spec part 2 · eight scene types · identical sources</title>
+<style>
+body{background:#141311;font-family:ui-monospace,Menlo,Consolas,monospace;color:#e8dcc9;padding:16px}
+h1{font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:4px}
+h1 small{color:#8d8577;letter-spacing:.09em;text-transform:none}
+h2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#ff5a3c;margin:16px 0 8px}
+.card{background:#211d1a;border:1px solid #4a4238;border-radius:9px;padding:8px;display:inline-block;margin:0 10px 10px 0;vertical-align:top}
+.card canvas{width:340px;display:block;border-radius:3px}
+.card .t{font-size:10px;letter-spacing:.09em;margin-top:5px;color:#ff5a3c}
+.card .m{font-size:9px;color:#8d8577;margin-top:3px;white-space:pre-wrap}
+table{border-collapse:collapse;font-size:10px;margin-top:8px;width:100%;max-width:1100px}
+th,td{padding:3px 6px;border-bottom:1px solid #332c25;text-align:left;white-space:nowrap}
+th{color:#8d8577;letter-spacing:.08em;text-transform:uppercase}
+td.a{color:#c9a45a}
+#sum{font-size:11px;color:#ff5a3c;margin-top:10px;white-space:pre-wrap;max-width:1100px}
+</style>
+</head>
+<body>
+<h1>film calibration · spec part 2 · <small>eight scene types on identical deterministic sources — every difference measured here comes from the stock, nothing else</small></h1>
+<div id="sum">running…</div>
+<h2>review cards · what the numbers describe</h2>
+<div id="cards"></div>
+<h2>A · stock differentiation · every stock on one flat mid-tone surface (390×219, neutral body)</h2>
+<table id="tblStocks"><thead><tr><th>stock</th><th>iso</th><th>type</th><th>gs</th><th>gz</th><th>grain σ</th><th>colour σ</th><th>blocky</th><th>clump px</th></tr></thead><tbody></tbody></table>
+<h2>B · scene calibration · eight scene types × representative stocks (720×480)</h2>
+<table id="tblScenes"><thead><tr><th>stock</th><th>scene</th><th>zone σ (mid-tone peak bell)</th><th>zone means</th><th>r−b</th><th>clipped</th><th>detail kept</th></tr></thead><tbody></tbody></table>
+<h2>C · response · ISO changes clump size and amplitude; the EV dial reaches the grain path</h2>
+<table id="tblResp"><thead><tr><th>test</th><th>setting</th><th>clump px</th><th>grain σ</th><th>frame mean</th><th>HC light-band σ</th></tr></thead><tbody></tbody></table>
+<h2>D · nothing repeats · frame-sized field, ρ measured at the legacy tile period (1200×675)</h2>
+<table id="tblRepeat"><thead><tr><th>stock</th><th>ρ at 256·cell</th><th>tile wraps</th></tr></thead><tbody></tbody></table>
+<script src="../app.js"></script>
+<script>
+(async () => {
+  const Q = new URLSearchParams(location.search);
+  const onlyFilm = Q.get('film'), onlyScene = Q.get('scene');
+  const SW = 720, SH = 480;        // scene render size
+  const PW = 390, PH = 219;        // stock-differentiation surface (phone viewfinder size)
+  const WW = 1200, WH = 675;       // wide flat — where a tiling field would wrap
+
+  /* deterministic pseudo-random placement: same seed, same scene, every load */
+  const lcg = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+  /* ── the eight scene types the spec names, plus the real reference photograph ──
+     Zones are fractions [x, y, w, h] of the frame. Every scene is drawn from fixed
+     geometry + fixed-seed placement, so the SAME pixels go through EVERY stock. */
+  const SCENES = {};
+  SCENES.portrait = { name: 'portrait · soft skin on neutral ground',
+    zones: { face: [.44, .42, .12, .07], bg: [.03, .03, .16, .16] },
+    draw(c, w, h){
+      const bg = c.createLinearGradient(0, 0, w, h); bg.addColorStop(0, '#4a5560'); bg.addColorStop(1, '#2c343c');
+      c.fillStyle = bg; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#33424e'; c.beginPath(); c.ellipse(w*.5, h*1.05, w*.34, h*.30, 0, 0, 7); c.fill();
+      const fg = c.createRadialGradient(w*.46, h*.36, w*.02, w*.5, h*.42, w*.16);
+      fg.addColorStop(0, '#e8c4a0'); fg.addColorStop(.7, '#d8a878'); fg.addColorStop(1, '#a87850');
+      c.fillStyle = fg; c.beginPath(); c.ellipse(w*.5, h*.42, w*.115, h*.185, 0, 0, 7); c.fill();
+      c.fillStyle = '#2a2118'; c.beginPath(); c.ellipse(w*.5, h*.30, w*.125, h*.10, 0, Math.PI, Math.PI*2); c.fill();
+      c.fillStyle = '#241c14';
+      c.beginPath(); c.ellipse(w*.462, h*.40, w*.016, h*.010, 0, 0, 7); c.fill();
+      c.beginPath(); c.ellipse(w*.538, h*.40, w*.016, h*.010, 0, 0, 7); c.fill();
+      c.strokeStyle = '#8a5a40'; c.lineWidth = 2; c.beginPath(); c.moveTo(w*.472, h*.50); c.quadraticCurveTo(w*.5, h*.515, w*.528, h*.50); c.stroke();
+    } };
+  SCENES.skin = { name: 'skin tones · three patches on neutral gray',
+    zones: { light: [.10, .30, .20, .40], medium: [.40, .30, .20, .40], deep: [.70, .30, .20, .40] },
+    draw(c, w, h){
+      c.fillStyle = '#808080'; c.fillRect(0, 0, w, h);
+      const patches = [['#f0c8a8', .08, 80], ['#d9a066', .38, 380], ['#8d5a3c', .68, 680]];
+      for (const [col, px, seed] of patches){
+        c.fillStyle = col; c.fillRect(w*px, h*.25, w*.24, h*.5);
+        const r = lcg(seed);                      // faint structure so the patch is not a flat field
+        c.globalAlpha = 0.08;
+        for (let i = 0; i < 220; i++){
+          c.fillStyle = r() > .5 ? '#000' : '#fff';
+          c.fillRect(w*px + r()*w*.24, h*.25 + r()*h*.5, 2, 2);
+        }
+        c.globalAlpha = 1;
+      }
+    } };
+  SCENES.sky = { name: 'blue sky · deep blue, haze band, ground',
+    zones: { deep: [.08, .04, .24, .12], haze: [.30, .55, .30, .12], ground: [.10, .80, .24, .14] },
+    draw(c, w, h){
+      const g = c.createLinearGradient(0, 0, 0, h*.72);
+      g.addColorStop(0, '#2c5c94'); g.addColorStop(.55, '#6898c8'); g.addColorStop(1, '#c8dce8');
+      c.fillStyle = g; c.fillRect(0, 0, w, h*.72);
+      const r = lcg(7);                           // thin cloud band — structure for the sky to carry
+      c.fillStyle = 'rgba(240,244,248,.75)';
+      for (let i = 0; i < 14; i++){
+        c.beginPath(); c.ellipse(r()*w, h*(.18 + r()*.3), w*(.08 + r()*.16), h*(.015 + r()*.02), 0, 0, 7); c.fill();
+      }
+      c.fillStyle = '#3a4a34'; c.fillRect(0, h*.72, w, h*.28);
+      c.fillStyle = '#2c3a28'; c.fillRect(0, h*.72, w, h*.02);
+    } };
+  SCENES.vegetation = { name: 'vegetation · dense high-frequency canopy',
+    zones: { canopy: [.15, .15, .55, .55] },
+    draw(c, w, h){
+      c.fillStyle = '#1c2c18'; c.fillRect(0, 0, w, h);
+      const r = lcg(42);
+      for (let i = 0; i < 2600; i++){
+        const s = 2 + r()*7, t = r();
+        c.fillStyle = t < .45 ? '#2c4a24' : t < .8 ? '#3c6230' : t < .95 ? '#548044' : '#7ca858';
+        c.beginPath(); c.ellipse(r()*w, r()*h, s, s*(.5 + r()*.6), r()*Math.PI, 0, 7); c.fill();
+      }
+      for (let i = 0; i < 260; i++){ c.fillStyle = 'rgba(190,220,140,.5)'; c.fillRect(r()*w, r()*h, 2, 2); }
+    } };
+  SCENES.tungsten = { name: 'tungsten interior · warm wall, lamp, furniture',
+    zones: { wall: [.08, .24, .18, .26], patch: [.28, .20, .12, .18], lamp: [.72, .16, .12, .12] },
+    draw(c, w, h){
+      const g = c.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#6a4c30'); g.addColorStop(.6, '#8a6440'); g.addColorStop(1, '#3c2c1c');
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      const lg = c.createRadialGradient(w*.78, h*.22, 2, w*.78, h*.22, w*.30);
+      lg.addColorStop(0, 'rgba(255,224,160,.95)'); lg.addColorStop(.35, 'rgba(255,190,110,.45)'); lg.addColorStop(1, 'rgba(255,170,90,0)');
+      c.fillStyle = lg; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#ffe8b8'; c.beginPath(); c.arc(w*.78, h*.22, w*.018, 0, 7); c.fill();
+      c.fillStyle = '#241a10'; c.fillRect(w*.06, h*.55, w*.30, h*.45);
+      c.fillStyle = '#2c2014'; c.fillRect(w*.44, h*.62, w*.22, h*.38);
+      c.fillStyle = '#a87848'; c.fillRect(w*.28, h*.20, w*.12, h*.18);   // warm mid-tone patch on the wall
+    } };
+  SCENES.backlit = { name: 'backlit · low sun, glow ring, silhouette',
+    zones: { sun: [.76, .26, .08, .08], ring: [.58, .08, .40, .14], corner: [.04, .06, .12, .10], silhouette: [.24, .40, .12, .14], shadow: [.06, .82, .20, .12] },
+    draw(c, w, h){
+      const g = c.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#141c2c'); g.addColorStop(.7, '#243044'); g.addColorStop(1, '#101824');
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      const sg = c.createRadialGradient(w*.80, h*.30, 2, w*.80, h*.30, w*.16);
+      sg.addColorStop(0, '#fff4d8'); sg.addColorStop(.25, '#ffd890'); sg.addColorStop(1, 'rgba(255,180,90,0)');
+      c.fillStyle = sg; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#fff8e8'; c.beginPath(); c.arc(w*.80, h*.30, w*.030, 0, 7); c.fill();
+      c.fillStyle = '#0c1018'; c.fillRect(0, h*.78, w, h*.22);
+      c.fillStyle = '#0a0c10';
+      c.beginPath(); c.ellipse(w*.30, h*.46, w*.052, h*.075, 0, 0, 7); c.fill();
+      c.beginPath(); c.ellipse(w*.30, h*.78, w*.105, h*.20, 0, Math.PI, Math.PI*2); c.fill();
+    } };
+  SCENES.lowlight = { name: 'low light · dark scene, three distant lights',
+    zones: { dark: [.30, .52, .24, .16], light: [.18, .30, .08, .08] },
+    draw(c, w, h){
+      const g = c.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#0a0d14'); g.addColorStop(1, '#141a24');
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      for (const [lx, ly, s] of [[.22, .34, .014], [.52, .28, .010], [.78, .40, .012]]){
+        const lg = c.createRadialGradient(w*lx, h*ly, 1, w*lx, h*ly, w*.09);
+        lg.addColorStop(0, 'rgba(255,214,150,.9)'); lg.addColorStop(1, 'rgba(255,190,110,0)');
+        c.fillStyle = lg; c.fillRect(0, 0, w, h);
+        c.fillStyle = '#ffe4b0'; c.beginPath(); c.arc(w*lx, h*ly, w*s, 0, 7); c.fill();
+      }
+      c.fillStyle = 'rgba(60,70,90,.25)'; c.fillRect(0, h*.72, w, h*.28);
+    } };
+  SCENES.highcontrast = { name: 'high contrast · hard light / mid / dark bands',
+    zones: { dark: [.06, .30, .20, .40], mid: [.36, .06, .10, .20], light: [.72, .30, .20, .40] },
+    draw(c, w, h){
+      c.fillStyle = '#201c16'; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#847c6c'; c.fillRect(w/3, 0, w/3, h);
+      c.fillStyle = '#dcd4c4'; c.fillRect(2*w/3, 0, w/3, h);
+      c.fillStyle = '#0c0a08'; c.fillRect(w/3 - 2, 0, 4, h); c.fillRect(2*w/3 - 2, 0, 4, h);
+      c.fillStyle = '#f4efe4'; c.fillRect(w*.44, h*.38, w*.12, h*.24);   // hard-edged box spanning the mid band
+    } };
+  const street = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = '../assets/samples/street.jpg'; });
+  if (street) SCENES.street = { name: 'street photograph · the real reference',
+    zones: { full: null, detail: [.55, .45, .35, .40] },
+    draw(c, w, h){ c.drawImage(street, 0, 0, w, h); } };
+
+  /* ── metrics ── */
+  const zoneRect = (frac, w, h) => frac ? [Math.round(frac[0]*w), Math.round(frac[1]*h), Math.round(frac[2]*w), Math.round(frac[3]*h)] : [0, 0, w, h];
+  function zoneStats(cv, frac){
+    const [x, y, w, h] = zoneRect(frac, cv.width, cv.height);
+    const d = cv.getContext('2d').getImageData(x, y, w, h).data;
+    let l = 0, l2 = 0, sr = 0, sb = 0, clip = 0, cmean = 0; const n = d.length / 4;
+    const cbs = new Float32Array(n);
+    for (let i = 0, p = 0; i < d.length; i += 4, p++){
+      const lum = .2126*d[i] + .7152*d[i+1] + .0722*d[i+2];
+      l += lum; l2 += lum*lum; sr += d[i]; sb += d[i+2];
+      cbs[p] = d[i] - d[i+2]; cmean += cbs[p];
+      if (d[i] >= 250 || d[i+1] >= 250 || d[i+2] >= 250) clip++;
+    }
+    cmean /= n;
+    let csq = 0; for (const v of cbs) csq += (v-cmean)*(v-cmean);
+    return { mean: +(l/n).toFixed(1), std: +Math.sqrt(Math.max(0, l2/n - (l/n)**2)).toFixed(2),
+             rb: +((sr - sb)/n).toFixed(1), chroma: +Math.sqrt(csq/n).toFixed(2), clipped: +(clip/n).toFixed(4) };
+  }
+  function grainStats(cv, x, y, w, h){
+    const d = cv.getContext('2d').getImageData(x, y, w, h).data;
+    const lum = new Float32Array(w*h); let mean = 0;
+    for (let i = 0, p = 0; i < d.length; i += 4, p++){ const l = .2126*d[i] + .7152*d[i+1] + .0722*d[i+2]; lum[p] = l; mean += l; }
+    mean /= lum.length;
+    let sq = 0; for (const v of lum) sq += (v-mean)*(v-mean);
+    let cmean = 0; const cb = new Float32Array(lum.length);
+    for (let i = 0, p = 0; i < d.length; i += 4, p++){ cb[p] = d[i] - d[i+2]; cmean += cb[p]; }
+    cmean /= cb.length;
+    let csq = 0; for (const v of cb) csq += (v-cmean)*(v-cmean);
+    let same = 0, n = 0;
+    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w-1; xx++){
+      if (Math.abs(lum[yy*w+xx] - lum[yy*w+xx+1]) < 0.6) same++; n++;
+    }
+    return { std: +Math.sqrt(sq/lum.length).toFixed(2), chroma: +Math.sqrt(csq/lum.length).toFixed(2), blocky: +(same/Math.max(1,n)).toFixed(2) };
+  }
+  function structureStats(cv, x, y, w, h){
+    const d = cv.getContext('2d').getImageData(x, y, w, h).data;
+    const lum = (xx, yy) => .2126*d[(yy*w+xx)*4] + .7152*d[(yy*w+xx)*4+1] + .0722*d[(yy*w+xx)*4+2];
+    let g = 0;
+    for (let yy = 1; yy < h-1; yy++) for (let xx = 1; xx < w-1; xx++)
+      g += Math.abs(lum(xx+1,yy)-lum(xx-1,yy)) + Math.abs(lum(xx,yy+1)-lum(xx,yy-1));
+    return g / (w*h);
+  }
+  function repeatStats(cv, cell){
+    const w = cv.width, h = cv.height, p = Math.round(256*cell), wraps = +(w/p).toFixed(2);
+    const cols = w - p;
+    if (p < 2 || cols < 16) return { rho: null, wraps };
+    const d = cv.getContext('2d').getImageData(0, 0, w, h).data;
+    const lum = (x, y) => .2126*d[(y*w+x)*4] + .7152*d[(y*w+x)*4+1] + .0722*d[(y*w+x)*4+2];
+    const A = [], B = [];
+    for (let y = 4; y < h-4; y += 2) for (let x = 0; x < cols; x++){ A.push(lum(x, y)); B.push(lum(x+p, y)); }
+    const n = A.length; if (n < 16) return { rho: null, wraps };
+    const mA = A.reduce((s,v)=>s+v,0)/n, mB = B.reduce((s,v)=>s+v,0)/n;
+    let cov = 0, va = 0, vb = 0;
+    for (let i = 0; i < n; i++){ const a = A[i]-mA, b = B[i]-mB; cov += a*b; va += a*a; vb += b*b; }
+    return { rho: +(cov/Math.sqrt(va*vb)).toFixed(2), wraps };
+  }
+
+  /* ── render helpers ── */
+  const cellOf = (f, w) => {
+    const iso = Math.min(1.6, Math.max(0.8, Math.pow((f.iso || 100)/100, 0.32)));
+    return Math.max(1, (f.filter_params.grain_size || 1) * (w/720) * GRAIN.size * iso);
+  };
+  function renderScene(sceneId, film, ev){
+    const src = document.createElement('canvas'); src.width = SW; src.height = SH;
+    SCENES[sceneId].draw(src.getContext('2d'), SW, SH);
+    const cv = document.createElement('canvas'); cv.width = SW; cv.height = SH;
+    const eng = new FilmEngine(cv); eng.setCombo(NEUTRAL_CAM, film);
+    if (ev) eng.setEV(ev);
+    eng.process(src, src.width, src.height);
+    return cv;
+  }
+  function renderFlat(film, ev, w, h){
+    const src = document.createElement('canvas'); src.width = w; src.height = h;
+    src.getContext('2d').fillStyle = '#6e6e6e'; src.getContext('2d').fillRect(0, 0, w, h);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const eng = new FilmEngine(cv); eng.setCombo(NEUTRAL_CAM, film);
+    if (ev) eng.setEV(ev);
+    eng.process(src, src.width, src.height);
+    return cv;
+  }
+  const cleanScene = (sceneId, film) => {          // grain-free reference for detail-kept
+    const src = document.createElement('canvas'); src.width = SW; src.height = SH;
+    SCENES[sceneId].draw(src.getContext('2d'), SW, SH);
+    const cv = document.createElement('canvas'); cv.width = SW; cv.height = SH;
+    const eng = new FilmEngine(cv); eng.setCombo(NEUTRAL_CAM, film); eng.setGrain({ amp: 0 });
+    eng.process(src, src.width, src.height);
+    return cv;
+  };
+
+  const films = (await (await fetch('../assets/films.json')).json()).films;
+  const byId = Object.fromEntries(films.map(f => [f.id, f]));
+  const grainFilms = films.filter(f => (f.filter_params || {}).grain_strength > 0);
+  const REPS = ['gold200', 'portra400', 'trix400', 'hp5plus', 'velvia50', 'cinestill800t', 'delta3200', 'aniki']
+    .map(id => byId[id]).filter(Boolean);
+  const sceneIds = Object.keys(SCENES).filter(id => !onlyScene || id === onlyScene);
+  const repFilms = onlyFilm ? REPS.filter(f => f.id === onlyFilm) : REPS;
+
+  const out = { scenes: {}, stocks: [], iso: [], ev: [], repeats: [], summary: '' };
+
+  /* ── A · stock differentiation: every stock on one flat surface ── */
+  for (const f of grainFilms){
+    if (onlyFilm && f.id !== onlyFilm) continue;
+    const cv = renderFlat(f, 0, PW, PH);
+    const g = grainStats(cv, 0, 0, PW, PH);
+    out.stocks.push({ id: f.id, iso: f.iso, type: f.type, gs: f.filter_params.grain_strength,
+      gz: f.filter_params.grain_size, bw: f.filter_params.grain_color === false,
+      sigma: g.std, chroma: g.chroma, blocky: g.blocky, cell: +cellOf(f, PW).toFixed(2) });
+  }
+
+  /* ── B · scene calibration ── */
+  for (const f of repFilms){
+    out.scenes[f.id] = {};
+    for (const sid of sceneIds){
+      const cv = renderScene(sid, f, 0);
+      const zones = {};
+      for (const [zn, zfrac] of Object.entries(SCENES[sid].zones)) zones[zn] = zoneStats(cv, zfrac);
+      const [gx, gy, gw, gh] = zoneRect([.2, .2, .6, .6], SW, SH);
+      const g = grainStats(cv, gx, gy, gw, gh);
+      const row = { zones, grain: g, cell: +cellOf(f, SW).toFixed(2) };
+      if (sid === 'portrait' || sid === 'vegetation' || sid === 'street'){
+        const clean = cleanScene(sid, f);
+        const [cx, cy, cw, ch] = zoneRect(sid === 'street' ? [.55, .45, .35, .40] : SCENES[sid].zones[Object.keys(SCENES[sid].zones)[0]], SW, SH);
+        const a = structureStats(cv, cx, cy, cw, ch), b = structureStats(clean, cx, cy, cw, ch);
+        row.detail = +(a / Math.max(1e-6, b)).toFixed(3);
+      }
+      out.scenes[f.id][sid] = row;
+    }
+  }
+
+  /* ── C · response: ISO and the EV dial ── */
+  const gold = byId.gold200, aniki = byId.aniki;
+  if (gold){
+    for (const iso of [100, 400, 1600]){
+      const clone = Object.assign({}, gold, { iso });
+      const cv = renderFlat(clone, 0, PW, PH);
+      const g = grainStats(cv, 0, 0, PW, PH);
+      out.iso.push({ iso, cell: +cellOf(clone, PW).toFixed(2), sigma: g.std });
+    }
+    for (const ev of [-1, 0, 1]){
+      const flat = renderFlat(gold, ev, PW, PH);
+      const hc = renderScene('highcontrast', gold, ev);
+      out.ev.push({ film: 'gold200', ev,
+        meanFlat: zoneStats(flat, null).mean, stdFlat: grainStats(flat, 0, 0, PW, PH).std,
+        meanHC: zoneStats(hc, SCENES.highcontrast.zones.light).mean,
+        stdHCLight: zoneStats(hc, SCENES.highcontrast.zones.light).std });
+    }
+  }
+  if (aniki){
+    for (const ev of [-0.6, 0, 0.6]){
+      const flat = renderFlat(aniki, ev, PW, PH);
+      const hc = renderScene('highcontrast', aniki, ev);
+      out.ev.push({ film: 'aniki', ev,
+        meanFlat: zoneStats(flat, null).mean, stdFlat: grainStats(flat, 0, 0, PW, PH).std,
+        meanHC: zoneStats(hc, SCENES.highcontrast.zones.light).mean,
+        stdHCLight: zoneStats(hc, SCENES.highcontrast.zones.light).std });
+    }
+  }
+
+  /* ── D · nothing repeats ── */
+  for (const id of ['gold200', 'trix400', 'delta3200']){
+    const f = byId[id]; if (!f) continue;
+    const cv = renderFlat(f, 0, WW, WH);
+    const r = repeatStats(cv, cellOf(f, WW));
+    out.repeats.push({ id, rho: r.rho, wraps: r.wraps });
+  }
+
+  /* ── review cards (human eyes on what the numbers describe) ── */
+  const cards = [
+    ['highcontrast', 'gold200', 0, 'the bell made visible: grain peaks in the mid band, fades out in the light band'],
+    ['backlit', 'trix400', 0, 'backlight: glow ring lifts, silhouette keeps shadow grain, only the sun disc clips'],
+    ['skin', 'aniki', 0, 'skin tones: three patches — the stock must not dye the skin cold'],
+    ['lowlight', 'delta3200', 0, 'low light: a fast stock in the dark — grain present, not silently crushed'],
+  ];
+  const cardsEl = document.getElementById('cards');
+  for (const [sid, fid, ev, note] of cards){
+    const f = byId[fid]; if (!f || !SCENES[sid]) continue;
+    const cv = renderScene(sid, f, ev);
+    const card = document.createElement('div'); card.className = 'card';
+    card.appendChild(cv);
+    const t = document.createElement('div'); t.className = 't'; t.textContent = `${sid} · ${fid}${ev ? ' · EV ' + ev : ''}`;
+    const m = document.createElement('div'); m.className = 'm'; m.textContent = note;
+    card.appendChild(t); card.appendChild(m); cardsEl.appendChild(card);
+  }
+
+  /* ── tables ── */
+  const tb = (id, rows) => { const el = document.querySelector(`#${id} tbody`); el.innerHTML = '';
+    for (const r of rows){ const tr = document.createElement('tr'); tr.innerHTML = r; el.appendChild(tr); } };
+  tb('tblStocks', out.stocks.map(s => `<td class="a">${s.id}</td><td>${s.iso}</td><td>${s.type}</td><td>${s.gs}</td><td>${s.gz}</td><td>${s.sigma}</td><td>${s.chroma}</td><td>${s.blocky}</td><td>${s.cell}</td>`));
+  const sceneRows = [];
+  for (const f of repFilms){
+    for (const sid of sceneIds){
+      const row = out.scenes[f.id]?.[sid]; if (!row) continue;
+      const zs = Object.entries(row.zones).map(([zn, z]) => `${zn} σ${z.std}`).join(' · ');
+      const zm = Object.entries(row.zones).map(([zn, z]) => `${zn} ${z.mean}`).join(' · ');
+      const rb = Object.entries(row.zones).map(([zn, z]) => `${zn} ${z.rb}`).join(' · ');
+      const clip = Math.max(...Object.values(row.zones).map(z => z.clipped));
+      sceneRows.push(`<td class="a">${f.id}</td><td>${sid}</td><td>${zs}</td><td>${zm}</td><td>${rb}</td><td>${clip}</td><td>${row.detail ?? '—'}</td>`);
+    }
+  }
+  tb('tblScenes', sceneRows);
+  const respRows = out.iso.map(r => `<td class="a">ISO response · gold200</td><td>iso ${r.iso}</td><td>${r.cell}</td><td>${r.sigma}</td><td>—</td><td>—</td>`);
+  for (const r of out.ev) respRows.push(`<td class="a">EV response</td><td>${r.film} · ev ${r.ev}</td><td>—</td><td>${r.stdFlat}</td><td>${r.meanFlat}</td><td>${r.stdHCLight}</td>`);
+  tb('tblResp', respRows);
+  tb('tblRepeat', out.repeats.map(r => `<td class="a">${r.id}</td><td>${r.rho}</td><td>${r.wraps}</td>`));
+
+  out.summary = `stocks: ${out.stocks.length} measured · scenes: ${repFilms.length}×${sceneIds.length} · iso rows ${out.iso.length} · ev rows ${out.ev.length} · repeats ${out.repeats.length}`;
+  document.getElementById('sum').textContent = out.summary;
+  window.__FILM_CAL = out;
+})().catch(e => { window.__FILM_CAL = { error: String(e) }; document.getElementById('sum').textContent = 'ERROR ' + e; });
+</script>
+</body>
+</html>

@@ -119,6 +119,34 @@ shadow behaviour, leak probability are per-profile numbers (`scripts/patch-films
 matrix rows summing to 1). The spread below is a *simulated* target direction, not published
 manufacturer data.
 
+**Grain pipeline + calibration (spec part 2, v62).** All shipped grain reads one constant —
+`GRAIN` in `app.js` (amp 22 · size 1.3 · chromatic 0.18 · isoAmp 0.35 · base 0.85 · tile false
+· fineMax 1.6); `FilmEngine.setGrain()` is a calibration-only override the app never calls, so
+every stock renders with the same physical model and its own `grain_strength`/`grain_size`.
+Grain responds to ISO through clump SIZE first (a fast stock reads coarse, not loud) and to
+exposure through `ampMul`, which follows `totalExp` — the stock's own bias **plus the EV dial**
+(v62: the dial's underexposure now pushes grain, exactly as the comment always promised; at
+ev=0 the formula is identical to before, so nothing shifts for untouched captures). Visibility
+follows printed luminance: the bell peaks in midtones and fades toward both extremes, so a
+blown highlight carries no grain and a crushed toe carries little — the shadow/highlight
+differentiation is the curve, measured per zone. `test/film-cal.html` renders the eight scene
+types the spec names (portrait · skin tones · blue sky · vegetation · tungsten · backlit · low
+light · high contrast) plus the real street reference, every scene deterministic and **identical
+for every stock**, on a neutral body; `test/film-cal-check.mjs` asserts what the numbers claim:
+every stock's grain signature unique at reported precision, B&W pure luminance, colour dye
+speckle present, skin never dyed cold (r−b ≥ −1 on all three patches — a warm split-tone is
+craft, a cool dye is a failure), tungsten warmth kept by colour stocks, backlight rolls off
+without frame clipping while the silhouette keeps shadow grain, low light stays dark with grain
+present, high contrast peaks in the midtones with shadows surviving (the dark-vs-light ORDER is
+film character — a slide crushes its toe, a halation-heavy negative bleeds into the dark band —
+reported, not asserted), vegetation and portrait structure kept with grain on top (detail ≥
+0.80/0.85), ISO raising clump size 1→1.46px and amplitude mildly on an identical source, the EV
+dial moving exposure and reaching the grain path (highlight grain 2.7→7.3 underexposed; a
+negative-bias stock pushes grain on −EV and clears it on +EV), and ρ ≈ 0 at the legacy tile
+period — nothing repeats. Near-twin grain pairs exist (e100≈kodacolor, cinestill50d≈umi at
+phone size): their difference lives in colour science, which `test/calibration.html` proves
+separately; the checker reports them instead of failing.
+
 | Image route | Stocks covering it |
 | --- | --- |
 | Warm everyday | Gold 200, ColorPlus 200 |
