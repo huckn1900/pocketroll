@@ -78,8 +78,11 @@ function ding(){ // darkroom timer bell when the roll comes out of the fixer
   } catch(e){ /* silent */ }
 }
 /* contact sheet: lab-style proof sheet of the developed roll — film base with
-   sprocket holes, edge printing, frames in a grid with orange frame numbers */
-async function buildSheet(urls){
+   sprocket holes, edge printing, frames in a grid with orange frame numbers.
+   `from` is an optional label source for rebuilding a sheet from an archived
+   record ({filmLabel, camModel, journal}); without it the sheet labels come
+   from the camera and film in hand, the way the darkroom ran them. */
+async function buildSheet(urls, from){
   const imgs = [];
   for (const u of urls){
     const im = new Image(); im.src = u;
@@ -102,12 +105,12 @@ async function buildSheet(urls){
   // clean label strip on top: type only — sprocket holes live in the bottom band,
   // so the print never collides with them.
   try { await document.fonts.load('bold 15px "PC Mono"'); } catch {}
-  const f = state.film;
-  const filmLabel = f ? f.brand + ' ' + f.name + (String(f.name).includes(String(f.iso)) ? '' : ' ' + f.iso) : 'CONTACT PRINT';
+  const f = from ? null : state.film;
+  const filmLabel = (from && from.filmLabel) || (f ? f.brand + ' ' + f.name + (String(f.name).includes(String(f.iso)) ? '' : ' ' + f.iso) : 'CONTACT PRINT');
   ctx.fillStyle = '#c9a45a'; ctx.font = 'bold 15px "PC Mono", ui-monospace, monospace';
   if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
   ctx.fillText(`POCKETROLL LAB · ${filmLabel.toUpperCase()}`, edge, 34);
-  const meta = `${(state.cam?.model || 'SCAN').toUpperCase()} · ${imgs.length} FRAMES`;
+  const meta = `${(from && from.camModel ? from.camModel : (state.cam?.model || 'SCAN')).toUpperCase()} · ${imgs.length} FRAMES`;
   ctx.font = '12px "PC Mono", ui-monospace, monospace';
   ctx.fillStyle = '#9a8a6e';
   ctx.fillText(meta, c.width - edge - ctx.measureText(meta).width, 34);
@@ -130,7 +133,7 @@ async function buildSheet(urls){
   /* A roll with a notebook prints its name on the sheet edge, the way a lab writes what the
      roll holds on the film base itself. Only a short title, subject or place makes the edge;
      a roll without a notebook leaves the edge as it always was. */
-  const jr = state.rollId ? journalFor(state.rollId) : null;
+  const jr = from ? (from.journal || null) : (state.rollId ? journalFor(state.rollId) : null);
   if (jr) {
     const line = (jr.title || jr.subject || jr.location || '').toUpperCase().slice(0, 40);
     if (line) ctx.fillText(line, c.width - edge - ctx.measureText(line).width, c.height - 10);

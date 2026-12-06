@@ -1183,6 +1183,7 @@ function openScan(s){
   viewerRoll = null;
   const jb = $('journalRollCtl'); if (jb) jb.style.display = 'none';
   const mb = $('metaBtn'); if (mb) mb.style.display = 'none';
+  const pb = $('pdfBtn'); if (pb) pb.style.display = 'none';
   const z = $('zipBtn'); if (z) z.style.display = 'none';
   const grid = $('rollGrid'); grid.innerHTML = '';
   const img = imgEl(s.u, '');
@@ -1251,6 +1252,8 @@ function openRoll(r){
   if (z) { z.style.display = ''; z.onclick = async () => { downloadBytes(await rollZip(r), `roll_${r.id}.zip`); toast('roll exported as zip'); }; }
   const mb = $('metaBtn');
   if (mb){ mb.style.display = ''; mb.onclick = () => { downloadBytes(metadataBytes(rollMetadata(r)), `roll_${r.id}_metadata.json`); toast('roll metadata exported · every frame\'s record as JSON'); }; }
+  const pb = $('pdfBtn');
+  if (pb){ pb.style.display = ''; pb.onclick = async () => { toast('binding the photo book…'); downloadBytes(await pdfFor(r), `roll_${r.id}.pdf`); toast('photo book exported · cover + every frame'); }; }
   const grid = $('rollGrid'); grid.innerHTML = '';
   r.frames.forEach((f, i) => {
     const img = imgEl(f.t || f.u, '');
@@ -1261,17 +1264,31 @@ function openRoll(r){
   });
   $('rollViewer').classList.add('open');
 }
+/* The catalog facts behind a frame's record: the lens and year of the body the
+   exposure names, the process the stock it ran through is developed by. Facts
+   from the material library only — a frame never carries what the library does
+   not say. */
+function frameCatalogRows(m){
+  if (!m || typeof m !== 'object') return '';
+  const cam = (state.cameras || []).find(c => c.id === m.camId);
+  const film = (state.films || []).find(x => x.id === m.filmId);
+  const lens = cam && cam.lens ? `${cam.lens.focal_mm}mm ${cam.lens.aperture}` : null;
+  return (lens ? `<div class="mrow"><span>LENS</span><span>${esc(lens)}${cam.year ? ' · ' + cam.year : ''}</span></div>` : '')
+    + (film && film.process ? `<div class="mrow"><span>PROCESS</span><span>${esc(film.process)}</span></div>` : '');
+}
 function openFrame(r, i){
   $('rollTitle').textContent = `FRAME ${i + 1} · ${r.film}`;
   $('rollMeta').innerHTML = rollMetaBlock(r)
     + `<div class="mrow"><span>THIS FRAME</span><span>${esc(r.cam)} · frame ${i + 1} of ${r.frames.length}</span></div>`
-    + frameMetaRows(r.frames[i] && r.frames[i].meta);
+    + frameMetaRows(r.frames[i] && r.frames[i].meta)
+    + frameCatalogRows(r.frames[i] && r.frames[i].meta);
   viewerRoll = r;
   const jb = $('journalRollCtl');
   if (jb){ jb.style.display = ''; fillJournalFields(JFIELDS_VIEW, journalFor(r.id)); }
   const n = $('rollNotes'); if (n) { n.value = r.notes || ''; n.onchange = async () => { r.notes = n.value.trim(); await updateRoll(r); renderArchive(); }; }
   const mb = $('metaBtn');
   if (mb){ mb.style.display = ''; mb.onclick = () => { downloadBytes(metadataBytes(frameSidecar(r, i)), `roll_${r.id}_frame_${i + 1}_metadata.json`); toast('frame metadata exported · the sidecar for this print'); }; }
+  const pb = $('pdfBtn'); if (pb) pb.style.display = 'none';
   const z = $('zipBtn'); if (z) z.style.display = 'none';
   const grid = $('rollGrid'); grid.innerHTML = '';
   const img = imgEl(r.frames[i].u, '');
@@ -2115,7 +2132,9 @@ async function boot(){
   const wl = $('waitingLoad'); if (wl) wl.onclick = loadWaitingRoll;
   $('developRoll').onclick = developRoll;
   $('developMain').onclick = developRoll;
-  $('sheetBtn').onclick = () => { if (state.sheet) download(state.sheet, 'sheet'); else toast('develop a roll first'); };
+  /* the sheet on the deck belongs to the roll most recently developed — that
+     record is what names the download, never the film id in the camera now */
+  $('sheetBtn').onclick = () => { if (!state.sheet){ toast('develop a roll first'); return; } const r0 = state.rolls[0]; downloadFile(state.sheet, r0 ? `roll_${r0.id}_contact_sheet.jpg` : 'pocketroll_contact_sheet.jpg'); };
   $('optDate').onclick = () => { state.opts.date = !state.opts.date; saveOpts(); renderOpts(); toast(state.opts.date ? "date stamp on · prints stamped at exposure" : 'date stamp off'); };
   $('optFlash').onclick = () => {
     if (!state.cam || state.cam.hud?.flash !== 'on'){ toast('this body has no built-in flash'); return; }

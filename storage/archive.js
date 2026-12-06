@@ -181,12 +181,69 @@ async function blobOf(dataUrl){
   if (dataUrl instanceof Blob) return new Uint8Array(await dataUrl.arrayBuffer()); // a record straight from the store
   const r = await fetch(dataUrl); return new Uint8Array(await r.arrayBuffer());
 }
+/* The contact sheet of an archived roll, rebuilt from the record itself: the same
+   generator the darkroom ran, with the labels the record carries and the journal
+   as it stands now — a sheet always tells what the roll holds today. */
+async function sheetForRoll(r){
+  const j = typeof journalFor === 'function' ? journalFor(r.id) : null;
+  const filmLabel = `${r.film || 'CONTACT PRINT'}${r.iso && !String(r.film || '').includes(String(r.iso)) ? ' ' + r.iso : ''}`.toUpperCase();
+  return buildSheet(r.frames.map(f => f.u), { filmLabel, camModel: r.cam || 'SCAN', journal: j || null });
+}
+/* The README every whole-roll archive carries: what the folder is, what is in it,
+   and the honesty clause in plain words — no folder in this app pretends to hold
+   something it does not. */
+function zipReadme(r){
+  const d = (t) => Number.isFinite(t) ? new Date(t).toISOString() : 'unknown';
+  const lines = [
+    `POCKETROLL ${r.id}`, '',
+    `camera:    ${r.cam || 'unknown'}`,
+    `film:      ${r.film || 'unknown'}${r.iso ? ' · ISO ' + r.iso : ''}`,
+    `format:    ${r.format || ''}`,
+    `loaded:    ${d(r.loadedAt)}`,
+    `developed: ${d(r.developedAt)}`,
+    `frames:    ${r.frames.length}`,
+  ];
+  if (r.notes) lines.push(`notes:     ${r.notes}`);
+  lines.push(
+    '',
+    'WHAT THIS IS',
+    'A whole-roll archive from POCKETROLL 35, a film-simulation app. The images',
+    'here are rendered by its simulation engine — they are not photographs from a',
+    'physical camera, and no sensor data ever left a device.',
+    '',
+    'FOLDERS',
+    'Developed/     the developed prints, full resolution, one per frame',
+    'ContactSheet/  the lab contact sheet, rebuilt from these frames',
+    'Metadata/      frame_01.json … per-frame records, plus roll.json for the roll',
+    'Journal.json   the roll\'s notebook, if it has one',
+    '',
+    'Every record describes the simulated exposure and the real camera and stock',
+    'it references. Distances are settings, exposures are computations — nothing',
+    'here is measured. The full honesty note is in Metadata/roll.json.',
+    '',
+    `exported: ${new Date().toISOString()}`,
+  );
+  return lines.join('\n');
+}
+/* Whole-roll archive: one folder, honest contents — the developed prints, the
+   contact sheet rebuilt from them, a JSON sidecar per frame, the roll record,
+   the notebook, and a README that says plainly what all of it is. Stored, no
+   compression: the prints are already JPEG; zipping them again buys nothing. */
 async function rollZip(r){
+  const root = `POCKETROLL_${r.id}`;
+  const nn = (i) => String(i + 1).padStart(2, '0');
   const entries = [];
-  for (let i = 0; i < r.frames.length; i++) entries.push({ name: `frame_${String(i + 1).padStart(2, '0')}.jpg`, data: await blobOf(r.frames[i].u) });
-  entries.push({ name: 'roll.json', data: new TextEncoder().encode(JSON.stringify({ camera: r.cam, film: r.film, iso: r.iso, format: r.format || '', frames: r.frames.length, loaded: r.loadedAt, developed: r.developedAt, notes: r.notes, frames_meta: r.frames.map(f => f.meta || null) })) });
-  const j = journalFor(r.id);
-  if (j) entries.push({ name: 'journal.json', data: new TextEncoder().encode(JSON.stringify(j)) });
+  for (let i = 0; i < r.frames.length; i++) entries.push({ name: `${root}/Developed/frame_${nn(i)}.jpg`, data: await blobOf(r.frames[i].u) });
+  const sheet = await sheetForRoll(r);
+  if (sheet) entries.push({ name: `${root}/ContactSheet/contact_sheet.jpg`, data: await blobOf(sheet) });
+  for (let i = 0; i < r.frames.length; i++){
+    const sc = frameSidecar(r, i);
+    if (sc) entries.push({ name: `${root}/Metadata/frame_${nn(i)}.json`, data: metadataBytes(sc) });
+  }
+  entries.push({ name: `${root}/Metadata/roll.json`, data: metadataBytes(rollMetadata(r)) });
+  const j = typeof journalFor === 'function' ? journalFor(r.id) : null;
+  if (j) entries.push({ name: `${root}/Journal.json`, data: new TextEncoder().encode(JSON.stringify(j, null, 2)) });
+  entries.push({ name: `${root}/README.txt`, data: new TextEncoder().encode(zipReadme(r)) });
   return zipStore(entries);
 }
 function downloadBytes(bytes, name){
@@ -249,3 +306,86 @@ function rollMetadata(r){
   };
 }
 function metadataBytes(obj){ return new TextEncoder().encode(JSON.stringify(obj, null, 2)); }
+
+/* ---------- photo book: a minimal PDF of the roll ----------
+   No library and no re-encoding: each frame's JPEG rides into the file as a
+   DCTDecode stream — the very bytes the archive holds — one page per frame at
+   the frame's own proportions, after a cover that states what the book is.
+   The writer tracks byte offsets exactly; test/zip-pdf-check.mjs re-reads
+   every xref offset against the object it claims to point at. Cover text is
+   ASCII (Helvetica's standard encoding): an em dash in a roll note prints as a
+   dash — nothing else is silently dropped. A frame whose image never settled
+   gets no page, and the cover says how many pages the book could print. */
+function pdfEsc(s){ return String(s).replace(/[^\x20-\x7E]/g, '-').replace(/([\\()])/g, '\\$1'); }
+async function pdfFor(r){
+  const enc = new TextEncoder();
+  const pages = []; // { w, h, jpeg } for every frame whose image exists
+  for (const f of r.frames){
+    const jpeg = f.u ? new Uint8Array(await blobOf(f.u)) : null;
+    let dim = null;
+    if (jpeg){
+      dim = await new Promise(res => {
+        const im = new Image(); im.src = f.u;
+        im.onload = () => res({ w: im.naturalWidth || 0, h: im.naturalHeight || 0 });
+        im.onerror = () => res(null);
+      });
+    }
+    if (jpeg && dim && dim.w > 0 && dim.h > 0) pages.push({ w: dim.w, h: dim.h, jpeg });
+  }
+  const offs = [0];            // offs[n] = byte offset of object n
+  const parts = [];
+  let off = 0;
+  const push = (u8) => { parts.push(u8); off += u8.length; };
+  const obj = (body) => { offs.push(off); push(enc.encode(body)); };
+  const streamObj = (num, dict, data) => {
+    offs.push(off);
+    push(enc.encode(`${num} 0 obj\n${dict}\nstream\n`));
+    push(data);
+    push(enc.encode('\nendstream\nendobj\n'));
+  };
+  push(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a])); // %PDF-1.4 + binary marker
+  // 1 catalog · 2 pages · 3 font · 4-5 cover · then three objects per frame page
+  const kids = [4]; for (let i = 0; i < pages.length; i++) kids.push(6 + i * 3);
+  obj('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  obj(`2 0 obj\n<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>\nendobj\n`);
+  obj('3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n');
+  const cover = [
+    ['POCKETROLL 35', 20], [`ROLL ARCHIVE - ${r.id}`, 12], ['', 10],
+    [`camera       ${r.cam || 'unknown'}`, 11],
+    [`film         ${r.film || 'unknown'}${r.iso ? '   ISO ' + r.iso : ''}`, 11],
+    [`format       ${r.format || ''}`, 11],
+    [`loaded       ${Number.isFinite(r.loadedAt) ? new Date(r.loadedAt).toISOString() : 'unknown'}`, 11],
+    [`developed    ${Number.isFinite(r.developedAt) ? new Date(r.developedAt).toISOString() : 'unknown'}`, 11],
+    [`frames       ${pages.length === r.frames.length ? r.frames.length : pages.length + ' of ' + r.frames.length + ' (an exposure whose image never settled)'}`, 11],
+    ['', 10],
+    ['These images are rendered by POCKETROLL 35, a film-simulation engine.', 9],
+    ['They are not photographs from a physical camera; no sensor data ever left', 9],
+    ['a device. Distances are settings, exposures are computations. The roll', 9],
+    ["archive this book came from carries every frame's record as JSON.", 9],
+  ];
+  let cs = 'BT\n72 756 Td\n';
+  cover.forEach(([txt, size], i) => {
+    if (i > 0) cs += '0 -17 Td\n';
+    cs += `/F1 ${size} Tf\n(${pdfEsc(txt)}) Tj\n`;
+  });
+  cs += 'ET';
+  const csBytes = enc.encode(cs);
+  obj('4 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+  streamObj(5, `<< /Length ${csBytes.length} >>`, csBytes);
+  pages.forEach((p, i) => {
+    const pg = 6 + i * 3, ct = pg + 1, im = pg + 2;
+    const W = 540, H = Math.max(1, Math.round(540 * p.h / p.w));
+    obj(`${pg} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>\nendobj\n`);
+    const ccs = enc.encode(`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`);
+    streamObj(ct, `<< /Length ${ccs.length} >>`, ccs);
+    streamObj(im, `<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpeg.length} >>`, p.jpeg);
+  });
+  const xrefOff = off;
+  let xref = `xref\n0 ${offs.length}\n0000000000 65535 f \n`;
+  for (let n = 1; n < offs.length; n++) xref += `${String(offs[n]).padStart(10, '0')} 00000 n \n`;
+  push(enc.encode(xref));
+  push(enc.encode(`trailer\n<< /Size ${offs.length} /Root 1 0 R >>\nstartxref\n${xrefOff}\n%%EOF\n`));
+  const total = new Uint8Array(off);
+  let q = 0; for (const b of parts){ total.set(b, q); q += b.length; }
+  return total;
+}

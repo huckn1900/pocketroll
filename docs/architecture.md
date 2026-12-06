@@ -1038,3 +1038,59 @@ viewers. archive-check (10/10) and controls-check (70/70) still green.
 roll.json shape. Stage 7 folds these sidecars into the
 `POCKETROLL_ROLL_001/{Originals,Developed,ContactSheet,Metadata,Journal.json}`
 archive with the contact sheet inside and the optional PDF.
+## Stage 7 (part 1) — whole-roll archive & photo book (2026-12-06)
+
+The whole-roll export grew from a flat pile of JPEGs into an honest archive
+folder, and the roll gained a book.
+
+**The ZIP.** `rollZip()` now writes one folder, `POCKETROLL_<roll id>/`:
+`Developed/frame_NN.jpg` (the prints, full resolution, untouched bytes),
+`ContactSheet/contact_sheet.jpg` (rebuilt from the record by the same darkroom
+generator — `buildSheet()` took an optional label source so an archived roll's
+sheet carries the record's own camera/film/journal labels), `Metadata/` (one
+JSON sidecar per frame + `roll.json`), `Journal.json` when the roll has a
+notebook, and a `README.txt` that states plainly what the folder is and is not.
+Still stored, never compressed: the prints are already JPEG.
+
+**The honesty question, settled in the open.** The update spec listed an
+`Originals/` folder next to `Developed/`. POCKETROLL applies the film
+simulation AT capture — the stored blob IS the developed render; there is no
+separate pre-simulation artifact on the shelf. Shipping an `Originals/` folder
+would mean either duplicating `Developed/` or storing every frame twice (2×
+device storage — a product decision), and an empty or duplicated folder is
+exactly the kind of pretense this app refuses. The archive carries what exists;
+the README says what it is. Storing digital negatives (raw captures) alongside
+the renders is a candidate follow-up if the user wants it.
+
+**The photo book.** `pdfFor()` writes a minimal PDF with no library and no
+re-encoding: a cover (roll facts + the honesty clause) then one page per frame
+at the frame's own proportions, each frame's JPEG embedded as a DCTDecode
+stream — the very bytes the archive holds. Byte offsets are tracked exactly;
+`test/zip-pdf-check.mjs` re-reads every xref offset against the object it
+claims to point at, counts the DCTDecode images, and checks the cover states
+what the book is. A frame whose image never settled gets no page, and the
+cover says how many pages the book could print. Cover text is ASCII
+(Helvetica's standard encoding) — an em dash prints as a dash, nothing else is
+dropped. The roll viewer grows a PHOTO BOOK (.pdf) button beside the zip and
+the metadata button.
+
+**Frame details.** The frame viewer now carries the catalog facts behind the
+frame's record: LENS (focal + aperture + year) and PROCESS (the stock's
+development), from the material library only.
+
+**Naming.** Contact-sheet downloads were named `<current film id>_sheet.jpg` —
+the same mislabeling family Stage 6 fixed for frames. The sheet on the deck
+belongs to the roll most recently developed; that record now names it
+(`roll_<id>_contact_sheet.jpg`).
+
+**Tests.** `test/zip-pdf-check.mjs` (new): ZIP central-directory parse, JPEG
+SOI on prints + sheet, sidecar/roll.json/README content, xref offset
+verification, page count, viewer wiring. Pitfall worth keeping: a regex inside
+an evalIn template literal loses its backslashes (`\s` arrives as `s`) —
+double them (`\\s`) or the page gets a different regex than the file shows.
+Regressions: metadata-check, archive-check, controls-check 70/70,
+deploy-surface green.
+
+**Not yet:** a PDF *toggle* (the book is an export action today), PDF
+visual-render verification (structure is machine-checked; a human should open
+one), and the `Originals/` decision above.
