@@ -66,12 +66,34 @@ body{background:#efe7da;color:var(--ink);font-family:var(--mono);padding:26px 18
   </div>
 </div>
 
+<div class="card">
+  <h2>Shutter voice · 快门声（per body）</h2>
+  <p>18 台机身各自的快门声——不再全场一个 "mirror slap + snap"（那对 leaf-shutter 紧凑型本来就是错的，Hexar 更是著名安静）。每台的声音由 cameras.json 里已考证的 shutter_character 推导：点一台听一台，点过的机身下面印着它的原文。<b>还没并入 app.js</b>——先听，哪里不对告诉我逐台调。</p>
+  <div class="row" id="bodyRow"></div>
+  <p class="rec" id="bodyChar" style="margin-top:10px;text-transform:none;letter-spacing:.04em"></p>
+  <div class="row" style="margin-top:12px">
+    <button class="btn" onclick="Sounds.genericShutter()">▶ app 现状 (generic click)</button>
+  </div>
+</div>
+
 <div class="note">
-  选定后我会并入 app.js：过片声挂在 capture() 的 advance 动画上（按 cameras.json 机身类型选 lever/motor），
+  选定后我会并入 app.js：快门声按机身 shutter_character 逐台合成（capture 时响当前机身的那一台），
+  过片声挂在 capture() 的 advance 动画上（按 cameras.json 机身类型选 lever/motor），
   focus 声挂在对焦框 .lock 的 350ms 锁定上；音量走现有 WebAudio 同一套 small-gain 约定，手机上带现有 haptics。
   要改节奏/更响/更轻/加弹簧回卷声，跟我说具体哪里不对，我先改这里给你再听。
 </div>
 
 <script src="sounds.js"></script>
+<script>
+fetch('assets/cameras.json').then(r => r.json()).then(j => {
+  const row = document.getElementById('bodyRow'), line = document.getElementById('bodyChar');
+  for (const c of j.cameras){
+    const b = document.createElement('button');
+    b.className = 'btn'; b.textContent = c.id;
+    b.onclick = () => { Sounds.bodyShutter(c.shutter_character); line.textContent = c.id + ' — “' + c.shutter_character + '”'; };
+    row.appendChild(b);
+  }
+}).catch(() => { document.getElementById('bodyRow').textContent = 'cameras.json unavailable — serve from the app root'; });
+</script>
 </body>
 </html>

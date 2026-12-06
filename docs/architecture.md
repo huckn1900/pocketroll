@@ -954,3 +954,43 @@ different (`pocketroll-v<n>` vs `pocketroll-test-<n>`) so one browser can never 
 ## Future content updates
 
 New film → new profile JSON only. New camera → same. New pack → pack folder + entitlement. FilmEngine/CameraEngine keep reading configs; no core rewrite.
+## Stage 5 — per-body shutter voice (audition stage, added 2026-12-06)
+
+Every body profile carries a sourced `shutter_character` — leaf vs focal-plane,
+silent vs audible — but the app has always played one generic "mirror slap + snap"
+for all eighteen, which is wrong for leaf-shutter compacts (they have no mirror)
+and contradicts the Hexar's famously silent electronic leaf. Stage 5 derives each
+body's voice from its own documented words.
+
+**The mapping is ours; the words are the source.** `sounds.js shutterVoice()`
+reads the character string and returns synthesis parameters: loudness from the
+adjectives (near-silent / famously silent 0.05, silent 0.07, quiet / measured
+0.14, soft 0.2, audible 0.34, else 0.3), timbre from the noun (snap / quick /
+functional 1750 Hz fast, tight / dry / small 1900 Hz short, clack 1200 Hz,
+clunk / thud dark 650 Hz with a longer decay; measured lengthens the click,
+functional tightens Q, dry shortens the decay), and mechanism from the
+construction (focal-plane adds curtain travel, mirror slap a 190 Hz knock before
+the click, thud a 95 Hz tail that outlasts the voice, metallic a 3.4 kHz
+shimmer, electronic a barely-there 5.2 kHz whisper, motorized flags the wind as
+advance-sound territory). Two bodies sharing a character string share a voice by
+design (AF35M / L35AF); every distinct string must produce a distinct recipe —
+`test/shutter-voice-check.mjs` pins all of it.
+
+**Measured, not assumed.** The check renders all eighteen voices through an
+OfflineAudioContext in headless Chrome and asserts: nothing renders silence, the
+silent family (Trip35 / GR1v / Hexar) is quieter than the quiet family
+(T4 / T2 / 35Ti), which is quieter than the audible family (LC-A / Rollei 35) in
+rendered RMS, and the Pentax 6×7's thud really extends its voice (0.48 s vs
+0.12 s). The first run failed exactly where it should have: the Hexar's whisper
+tone dominated its RMS — a pure 5 kHz sine is perceptually loud at equal gain —
+so the whisper (0.02 → 0.01) and the QL17's ring (×0.25 → ×0.12) came down until
+"famously silent" measured silent.
+
+**Not merged yet — the sound workflow holds.** Per the Round④ rule these voices
+live in `sounds.html` (new "Shutter voice · per body" card: one button per body,
+the sourced character string printed under it, plus the app's current generic
+click as an A/B baseline) until the user has heard them and picked. On merge,
+`app.js shutterSound()` calls the same `shutterVoice()` mapping for `state.cam`
+and keeps the universal haptics (press feedback is the app's, not the body's
+voice). The advance / focus / timer variants on the same page remain pending the
+same audition.
