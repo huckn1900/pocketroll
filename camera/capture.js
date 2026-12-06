@@ -5,12 +5,15 @@
    a half-shot roll never re-decodes twenty photos. The exposure then goes to the roll record. */
 'use strict';
 
-function thumbFromCanvas(src){
-  // thumbnail made at the moment of exposure, from the frame we already have on canvas
+function thumbCanvasFrom(src){
+  // thumbnail geometry: made at the moment of exposure, from the frame we already have on canvas
   const w = Math.min(320, src.width);
   const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * src.height / src.width);
   c.getContext('2d').drawImage(src, 0, 0, w, c.height);
-  return c.toDataURL('image/jpeg', 0.75);
+  return c;
+}
+function thumbFromCanvas(src){
+  return thumbCanvasFrom(src).toDataURL('image/jpeg', 0.75);
 }
 function rollLeak(ctx, w, h){
   const film = state.film;
@@ -107,8 +110,24 @@ function capture(opts){
   const cctx = cap.getContext('2d');
   rollLeak(cctx, w, h);            // per-frame chance, tuned by film stock + body
   if (state.opts.date) stampDate(cctx, w, h);
-  const url = cap.toDataURL('image/jpeg', 0.95); // export quality: full-res, never silently compressed
-  state.frames.push({ url, t: thumbFromCanvas(cap), brand: state.film.brand, iso: state.film.iso, meta: exposureMeta(flashShot) });
+  /* The negative is encoded OFF the main thread: the original becomes a Blob — the object
+     IndexedDB stores directly, no multi-megabase64 string in memory, no encode blocking the
+     finder. The small thumbnail stays a synchronous data URL (a few KB) so the peek glass has
+     something to hold this very instant; its storage copy is a Blob like the original's.
+     A frame whose encode fails stays on the roll as an honest mark — the exposure happened,
+     the image could not be written, and nothing pretends otherwise. */
+  const tc = thumbCanvasFrom(cap);
+  const thumbUrl = tc.toDataURL('image/jpeg', 0.75);
+  const origP = canvasToBlob(cap, 'image/jpeg', 0.95);   // export quality: full-res, never silently compressed
+  const thumbP = canvasToBlob(tc, 'image/jpeg', 0.75);
+  const frame = { url: null, t: thumbUrl, blob: null, tblob: null,
+    brand: state.film.brand, iso: state.film.iso, meta: exposureMeta(flashShot) };
+  frame._p = Promise.all([origP, thumbP]).then(([ob, tb]) => {
+    if (ob){ frame.blob = ob; frame.url = trackObjectURL(ob); } else frame.failed = true;
+    if (tb) frame.tblob = tb;
+    return frame;
+  }, () => { frame.failed = true; return frame; });
+  state.frames.push(frame);
   state.shotsLeft--;
   renderCounter();
   renderStrip();
@@ -130,7 +149,10 @@ function capture(opts){
   setTimeout(() => { peek.classList.remove('on'); stage.classList.remove('peeking'); }, 900);
   setTimeout(() => { peek.style.backgroundImage = ''; }, 1400);
   renderRollPage();
-  saveCurrentRoll(); // the exposure is written down as it happens — refresh loses nothing
+  queueSaveRoll(); // the exposure is written down as it happens — refresh loses nothing
   renderArchive();   // the shelf answers "what do I have" at any moment, not on reopen
   if (state.shotsLeft === 0) toast(`roll finished · ${state.frames.length} frames exposed · ready to DEVELOP`);
+  /* The caller gets the moment this frame's image is settled — tests and the developer wait
+     on it; the shutter UI never does, because the exposure itself already answered above. */
+  return frame._p;
 }

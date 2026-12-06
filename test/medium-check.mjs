@@ -231,7 +231,7 @@ await sleep(3600);
 const e = JSON.parse(await evalIn(`(async () => { try {
   await developRoll();
   await new Promise(r => setTimeout(r, 4000));
-  const payload = backupPayload();
+  const payload = await backupPayload();
   const src = payload.rolls.find(r => /120/.test(r.format || ''));
   await restoreFile(new File([JSON.stringify(payload)], 'mf.json', { type: 'application/json' }), { preview: true });
   const plan = document.getElementById('restorePlanText').textContent;

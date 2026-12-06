@@ -56,15 +56,18 @@ async function loadJournals(){
   }
 }
 /* Merge journals from a backup file: newest copy wins, so restoring an older file never
-   overwrites a note written since. Returns the count that merged. */
-function mergeJournals(list){
+   overwrites a note written since. PURE — the live map is never touched here; the caller
+   commits the result only after the store has agreed, so a failed restore cannot take a
+   notebook with it. Returns the merged map and how many entries the file actually changed. */
+function mergeJournalsPure(current, list){
+  const map = { ...current };
   let n = 0;
   for (const j of Array.isArray(list) ? list : []){
     const s = journalShape(j);
     if (!s) continue;
-    const cur = state.journals[s.rollId];
-    if (!cur || (s.updatedAt || 0) > (cur.updatedAt || 0)){ state.journals[s.rollId] = s; n++; }
+    const cur = map[s.rollId];
+    if (!cur || (s.updatedAt || 0) > (cur.updatedAt || 0)){ map[s.rollId] = s; n++; }
   }
-  return n;
+  return { map, count: n };
 }
 function journalList(){ return Object.values(state.journals); }

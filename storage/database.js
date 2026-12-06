@@ -57,9 +57,11 @@ function idbApply({ puts = [], deletes = [] }){
   });
 }
 /* Only the shapes this app ever writes are accepted as image sources: frames are canvas data
-   URLs (base64 or percent-encoded), an imported file is a blob URL for one decode. A backup
-   file is untrusted data, so anything else — including a string built to break out of an HTML
-   attribute — is refused here, before it can reach markup, a CSS value, or a navigation. */
+   URLs or object URLs this app issued for a stored Blob (the display form of every capture),
+   an imported file is a blob URL for one decode. A backup file is untrusted data, so anything
+   else — including a string built to break out of an HTML attribute — is refused here, before
+   it can reach markup, a CSS value, or a navigation. (External files never carry blob: URLs:
+   the backup boundary rejects them — see externalImageURL.) */
 function safeImageURL(v){
   if (typeof v !== 'string') return null;
   if (/["'<>\\\s]/.test(v)) return null; // markup or whitespace: never a source this app writes
@@ -83,3 +85,92 @@ async function storageEstimate(){
     return { usage: est.usage || 0, quota: est.quota || 0 };
   } catch { return null; }
 }
+/* A write refused because the device is full says so in its own words, not the generic one —
+   the user can act on "full" (export, prune) where they cannot act on "failed". */
+function isQuotaError(e){
+  const n = (e && e.name) || '';
+  return n === 'QuotaExceededError' || /quota|storage.*(full|exceeded)/i.test((e && e.message) || '');
+}
+
+/* ---------- image plumbing: Blobs at rest, object URLs on screen ----------
+   A captured frame is a Blob in IndexedDB and an object URL in the DOM — never a
+   multi-megabase64 string sitting in memory twice. Legacy records and backup files
+   keep their data-URL strings, and every reader here accepts both shapes. */
+const liveBlobURLs = new Set(); // object URLs this app handed out, so they can be revoked
+function trackObjectURL(blob){ const u = URL.createObjectURL(blob); liveBlobURLs.add(u); return u; }
+function untrackObjectURL(v){
+  if (typeof v === 'string' && v.indexOf('blob:') === 0 && liveBlobURLs.has(v)) { URL.revokeObjectURL(v); liveBlobURLs.delete(v); }
+}
+/* A record is leaving memory for good (fogged, deleted, replaced): the URLs it displayed
+   through stop being needed and are revoked. Data URLs are not tracked — nothing to revoke. */
+function releaseFrameImages(frames){
+  for (const f of frames || []) for (const v of [f.url, f.u, f.t]) untrackObjectURL(v);
+}
+/* canvas → Blob, off the main thread. The old toDataURL blocked the finder for the length
+   of the encode; a null result (a browser without toBlob, an exotic failure) is reported,
+   never papered over — the caller marks the frame and says so. */
+function canvasToBlob(canvas, type, quality){
+  return new Promise(res => {
+    if (typeof canvas.toBlob === 'function') {
+      try { canvas.toBlob(b => res(b || null), type, quality); return; } catch { /* fall through */ }
+    }
+    // no toBlob: encode synchronously once and hand back the same bytes as a Blob
+    try {
+      const url = canvas.toDataURL(type, quality);
+      res(fetch(url).then(r => r.blob()).catch(() => null));
+    } catch { res(null); }
+  });
+}
+function blobToDataURL(blob){
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = () => rej(r.error || new Error('image could not be read'));
+    r.readAsDataURL(blob);
+  });
+}
+/* IndexedDB shape → in-memory shape: a Blob image becomes an object URL to display, and the
+   Blob itself stays on the frame as a HIDDEN handle (not enumerable, not serializable) so the
+   next write stores the Blob again — never the URL. Strings pass through untouched. */
+function hydrateFrames(list){
+  return (list || []).map(f => {
+    const out = { ...f };
+    if (out.u instanceof Blob){ Object.defineProperty(out, 'blob', { value: out.u, enumerable: false }); out.u = trackObjectURL(out.u); }
+    if (out.t instanceof Blob){ Object.defineProperty(out, 'tblob', { value: out.t, enumerable: false }); out.t = trackObjectURL(out.t); }
+    return out;
+  });
+}
+/* In-memory shape → IndexedDB shape: the Blob goes back in; a frame whose encode failed
+   keeps whatever source it has (u null) so the record stays honest about the exposure. */
+function dehydrateFrames(list){
+  return (list || []).map(f => ({
+    u: f.blob instanceof Blob ? f.blob : (f.u !== undefined ? f.u : f.url) || null,
+    t: f.tblob instanceof Blob ? f.tblob : f.t || null,
+    fav: !!f.fav,
+    ...(f.meta ? { meta: f.meta } : {}),
+  }));
+}
+/* Any image source this app holds → the data-URL interchange form. JSON cannot carry a Blob
+   or a device-local object URL, so a backup file (and the degraded shelf) never sees either. */
+async function imageToDataURL(v){
+  if (v instanceof Blob) return await blobToDataURL(v);
+  if (typeof v === 'string' && v.indexOf('blob:') === 0) {
+    try { return await blobToDataURL(await (await fetch(v)).blob()); } catch { return null; }
+  }
+  return v || null;
+}
+/* Backup-file shape: every image leaves as a data URL — the same interchange format every
+   version of this app has written. */
+async function jsonFrames(list){
+  const out = [];
+  for (const f of list || []) {
+    const u = await imageToDataURL(f.blob instanceof Blob ? f.blob : (f.u !== undefined ? f.u : f.url));
+    const t = await imageToDataURL(f.tblob instanceof Blob ? f.tblob : f.t);
+    out.push({ u, t: t || u, fav: !!f.fav, ...(f.meta ? { meta: f.meta } : {}) });
+  }
+  return out;
+}
+/* The promise a frame's encoding settles on — always resolves (a failed encode marks the
+   frame, it does not throw). The persist queue and the developer wait on this, so a record
+   never lands half-written and a contact sheet never misses an exposure. */
+function frameReady(f){ return f && f._p ? f._p.then(() => true, () => false) : Promise.resolve(true); }

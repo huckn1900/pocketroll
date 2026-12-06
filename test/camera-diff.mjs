@@ -62,8 +62,8 @@ const SCENE = `
   video.srcObject = cv.captureStream(30); video.play();
   const shoot = async (withLine, settle) => {
     paint(withLine); await new Promise(r => setTimeout(r, settle));
-    capture({ noLeak: true }); // the exposure itself, minus the chamber's quirk overlays
-    await new Promise(r => setTimeout(r, 400));
+    await capture({ noLeak: true }); // the exposure itself, minus the chamber's quirk overlays
+    await new Promise(r => setTimeout(r, 120));
     const im = new Image(); im.src = state.frames[state.frames.length - 1].url; await im.decode();
     const W = im.naturalWidth, H = im.naturalHeight;
     const c = document.createElement('canvas'); c.width = W; c.height = H;

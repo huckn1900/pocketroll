@@ -685,10 +685,14 @@ function renderRollPage(){
   const has = state.frames.length > 0;
   // a medium-format body says what its roll is, because its roll really is different
   const gateNote = state.cam?.gate ? ` · ${state.cam.gate.film} roll, ${state.cam.gate.short_mm}×${state.cam.gate.long_mm}mm gate` : '';
+  /* Has the last exposure reached the device? A photo in memory is not a photo kept: while
+     the persist queue is writing (or a write failed), the roll page says so — honestly. */
+  const ps = rollPersistState();
+  const persistNote = ps.error ? ' · NOT SAVED · export a backup from GALLERY' : ps.saving ? ' · saving to device…' : '';
   $('rollStatus').textContent = isDeveloping ? 'in the developer · wait for the fixer'
     : state.developed ? 'roll developed · archived · load a fresh roll'
     : !state.rollId ? 'no roll in the camera · load a film'
-    : has ? `${state.frames.length} frames exposed · latent until developed${gateNote}`
+    : has ? `${state.frames.length} frames exposed · latent until developed${gateNote}${persistNote}`
     : state.shotsLeft === 0 ? 'roll finished · develop it' : `roll loaded · ${state.shotsLeft} frames left${gateNote}`;
   $('developRoll').style.display = has && !state.developed ? '' : 'none';
   $('developRoll').disabled = isDeveloping;
@@ -913,16 +917,21 @@ async function importPhoto(file){
   const tmp = new FilmEngine(cap); tmp.setCombo(state.cam, state.film);
   tmp.process(img, img.naturalWidth, img.naturalHeight);
   if (state.opts.date) stampDate(cap.getContext('2d'), w, h); // lab print stamp on scans too
-  const out = cap.toDataURL('image/jpeg', 0.95);
+  /* The print is encoded off the main thread like any exposure: the scan rests in the store
+     as a Blob and displays through an object URL. A scan that cannot be encoded is stated,
+     never filed as a blank card. */
+  const outBlob = await canvasToBlob(cap, 'image/jpeg', 0.95);
   URL.revokeObjectURL(url);
+  if (!outBlob){ toast('could not encode that scan · try a smaller photo'); return; }
   /* A scan is a print the lab processed, not an exposure: it goes in the SCAN shelf with
      its own record (which stock ran it), so a 36-frame roll stays a 36-frame roll and the
      counter never lies. The filmstrip only ever shows what the shutter actually exposed. */
   const scan = { id: 'scan-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
-    u: out, t: thumbFromCanvas(cap), date: Date.now(),
+    u: trackObjectURL(outBlob), t: thumbFromCanvas(cap), date: Date.now(),
     cam: state.cam ? `${state.cam.brand} ${state.cam.model}` : 'unknown body',
     film: state.film ? `${state.film.brand} ${state.film.name}` : 'unknown stock',
     iso: state.film ? (state.film.iso || state.film.filter_params?.iso || null) : null };
+  Object.defineProperty(scan, 'blob', { value: outBlob, enumerable: false });
   state.scans.unshift(scan);
   saveScan(scan);
   renderArchive();
@@ -964,7 +973,9 @@ function renderStrip(){
       el.onclick = () => download(f.url, i + 1);
     } else if (f){
       el.title = 'latent image · develop the roll to reveal';
-      el.onclick = () => previewFrame(el, f.url);
+      // a frame whose original is still encoding previews through its thumbnail — the
+      // exposure happened; the loupe shows what exists this instant
+      el.onclick = () => previewFrame(el, f.url || f.t);
     } else if (foggedHere){
       el.title = `frame ${i + 1} · fogged — the back door was opened before this roll was developed`;
     } else {
@@ -1142,7 +1153,12 @@ async function renderStorage(){
   const est = await storageEstimate(); // null when the browser cannot answer; we do not guess
   if (est) {
     const mb = v => Math.round((v || 0) / 1048576);
-    txt = `${counts} · ~${mb(est.usage)} MB used of ~${mb(est.quota)} MB available · survives refresh and offline`;
+    const left = Math.max(0, (est.quota || 0) - (est.usage || 0));
+    txt = `${counts} · ~${mb(est.usage)} MB used · ~${mb(left)} MB free of ~${mb(est.quota)} MB · survives refresh and offline`;
+    /* Warned before the device runs out, not after: a roll that cannot be written says so
+       in its own words at the shutter, and the shelf says it here first. Originals are never
+       deleted to make room — that decision belongs to the user, with a backup file in hand. */
+    if (est.quota && est.usage / est.quota > 0.85) txt += ' · device storage is getting full — export a backup from GALLERY, then prune rolls you no longer need';
   }
   if (navigator.storage && navigator.storage.persist && state.persisted) txt += ' · storage marked persistent';
   if (!db) txt += ' · device storage unavailable — export a backup to keep anything';
@@ -1801,7 +1817,7 @@ const MANUAL_EDITION = '04';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v60';
+const BUILD = 'pocketroll-v61';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -1911,6 +1927,11 @@ async function boot(){
   renderArchive();
   // ask the browser to keep our data; best effort, and the result is stated in the storage note
   if (navigator.storage && navigator.storage.persist) { try { state.persisted = await navigator.storage.persist(); } catch {} }
+  /* The last exposure must not die with the page: when the document is going away — refresh,
+     close, tab switch — the persist queue is given a bounded moment to drain. Frames stay in
+     memory meanwhile, so a write that cannot finish is never silently lost either. */
+  addEventListener('pagehide', () => { flushRollQueue(1200); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushRollQueue(800); });
   checkNewVersion();
   /* Licence: a code verified once keeps this browser unlocked across visits and offline —
      the cached grant is applied before anything asks the network. When the network answers

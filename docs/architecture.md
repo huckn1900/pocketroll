@@ -446,17 +446,35 @@ read as a washed grey print (verified on the six-grid real-scene render, not by 
 
 ## Photo persistence & backup layer (Round⑨, tightened in Round⑮)
 
-- **Storage**: IndexedDB `pocketroll-db` (version 2) holds two stores — `rolls` and `scans`.
-  A roll in the camera is a **record with an identity**, not a scratch array:
-  `{id, camId, cam, filmId, film, iso, loadedAt, developedAt, status:'shooting'|'developed', notes, frames:[{u,t,fav,brand,iso}]}`.
-  Every shutter press writes it (`saveCurrentRoll()`), so closing the app loses nothing; reopening
-  restores the same roll, same counter, same latent frames (`restoreCurrentRoll()`).
+- **Storage**: IndexedDB `pocketroll-db` (version 3) holds three stores — `rolls`, `scans` and
+  `journals`. Images rest in the store as **Blob objects**, never base64 strings (v61): a frame's
+  stored shape is `{u: Blob, t: Blob, fav, meta?}` — the original at export quality (0.95) and a
+  separate small thumbnail (0.75). In memory a frame carries both display strings (tracked
+  `blob:` object URLs) and hidden Blob handles (`Object.defineProperty`, non-enumerable — no
+  serialization of a record ever sees a Blob), so the display path and the store path never
+  conflict; legacy records and restored files (data-URL strings) pass through every reader
+  unchanged. `hydrateFrames()` turns stored Blobs into object URLs on load; `dehydrateFrames()`
+  puts the Blobs back on every write. Object URLs are tracked in `liveBlobURLs` and revoked when
+  a record leaves memory for good (fog, delete, restore-replace) — `releaseFrameImages()`.
+  Every shutter press asks the **persist queue** (`queueSaveRoll()`) for a write: one write runs
+  at a time, always of the latest state — a request that arrives mid-write coalesces into a re-run,
+  so rapid exposures can never interleave into a half-old record — and each write waits for frames
+  whose image is still encoding (`frameReady()`), so a record never lands half-written. The queue
+  reports honestly: while a write is pending the roll page says "saving to device…", a failed write
+  says "NOT SAVED" in the same line and toasts the rescue (export a backup), frames stay in memory
+  either way, and the next press retries. `flushRollQueue()` drains the queue on `pagehide` and
+  tab-hide, so a refresh taken immediately after the last exposure keeps it (verified by
+  `test/storage-blob-check.mjs`). Reopening restores the same roll, same counter, same latent
+  frames (`restoreCurrentRoll()`). A roll in the camera is a **record with an identity**, not a
+  scratch array: `{id, camId, cam, filmId, film, iso, loadedAt, developedAt, status, notes,
+  format, capacity, shotsLeft, frames}`.
   localStorage holds settings only (options incl. sensor choice). Without IndexedDB the app says
   plainly that nothing persists and points at EXPORT BACKUP instead of pretending to keep things.
 - **Two kinds of images, never mixed**: `roll.frames` = real shutter exposures (36 max, counted);
   `scans` = photos run through the loaded film by SCAN IN PHOTO — lab prints, stored in the `scans`
-  store and shown on their own shelf. An import never changes the roll count and never turns a
-  36-frame roll into 46.
+  store and shown on their own shelf — a scan rests as a Blob like a frame (`scanRecord()`), and
+  an encode that fails is stated, never filed as a blank card. An import never changes the roll
+  count and never turns a 36-frame roll into 46.
 - **Roll lifecycle gate**: an empty camera may take any stock; an exposed, undeveloped roll must be
   resolved first — DEVELOP it or open the back door (frames fog); a developed roll is archived
   before anything new is threaded. The film preview offers those choices instead of a generic
@@ -469,7 +487,9 @@ read as a washed grey print (verified on the six-grid real-scene render, not by 
   which keeps the physical-choice language instead of adding a generic confirm dialog.
 - **One developer tank**: `developRoll()` is guarded by `isDeveloping` — a second tap is refused,
   related actions go disabled while the tank runs, and a thrown step leaves the roll latent rather
-  than half-developed, so a retry is safe. One develop → one archive record → one contact sheet.
+  than half-developed, so a retry is safe. The tank waits for every exposure's image to settle
+  before the first phase (`frameReady()`), so the archive and the contact sheet never file a blank
+  where light hit. One develop → one archive record → one contact sheet.
 - **Roll record schema** (`status` distinguishes a live roll from an archived one) — this is the
   same record the Pro APK's RollManager/gallery will ship, so the archive format doubles as the
   interchange format.
@@ -499,20 +519,28 @@ read as a washed grey print (verified on the six-grid real-scene render, not by 
   the marker when the store agrees. An import into an occupied camera never overwrites the chamber
   roll; an import whose roll is the chamber's own id is skipped.
 - **The restore is atomic**: the merged shelf is computed in memory, then committed as **one**
-  IndexedDB readwrite transaction across both stores (`idbApply()`) — including the waiting records,
-  and the delete that clears the chamber's old record when an empty camera takes the imported roll.
-  The transaction completes or aborts as a unit, so no partial restore is possible; the app applies
-  the restored state (rolls, scans, camera, frames, counter, film) only after the store agrees, and
-  a failed write leaves both the database and the current camera state exactly as they were.
+  IndexedDB readwrite transaction across all three stores (`idbApply()`) — the waiting records, the
+  **journals** (merged purely: `mergeJournalsPure()` never touches the live `state.journals` while
+  planning, and a journal is committed only inside the same transaction that writes its roll), and
+  the delete that clears the chamber's old record when an empty camera takes the imported roll.
+  Memory is updated only after the store agrees, so a failed write leaves the database, the camera
+  and every notebook exactly as they were — tested explicitly: `test/backup-check.mjs` fails a
+  write mid-restore and asserts journals, shelf and camera are untouched, then asserts a successful
+  restore commits the journal together with the records.
 - **On a degraded device nothing is claimed that did not land**: with no IndexedDB the app never
   reports scans or undeveloped rolls as restored. Developed rolls go into the small localStorage
   shelf (up to six, survives a refresh); scans and undeveloped rolls stay in the file; the toast
   says exactly what stayed in the file instead of reporting success.
 - **Backup data is untrusted**: image URLs are validated against the formats the app writes
-  (`safeImageURL()` — canvas data URLs, blob URLs) and placed through real elements
+  (`safeImageURL()`) and placed through real elements
   (`document.createElement('img')` + `img.src`) or an escaped CSS `url()` (`cssUrl()`), never
   interpolated into HTML. A crafted backup file therefore cannot inject markup, CSS, or a link.
-  A per-roll `.zip` export (frames + roll.json) stays the sharing escape hatch.
+  A **file** is held to self-contained data URLs only — `externalImageURL()` refuses `blob:` from
+  outside, because an object URL inside a backup file points at blobs of a page that is gone (or
+  never was). The export is async (`backupPayload()`): every image leaves as a data URL via
+  `imageToDataURL()`, whether it rests as a Blob or displays through an object URL, so a
+  device-local URL never ships — the storage test asserts the whole payload leaks no `blob:`
+  string anywhere. A per-roll `.zip` export (frames + roll.json) stays the sharing escape hatch.
 - **Camera**: `playsInline` + `muted` and an awaited `play()`; rear/front sensor choice persists in
   settings. There is **no stand-in scene** — the finder shows the sensor or it shows nothing, so a
   drawn picture never claims a camera that is not working. An interrupted stream retries; the state
@@ -524,9 +552,12 @@ read as a washed grey print (verified on the six-grid real-scene render, not by 
   waiting for — "starting camera…" — instead of showing a placeholder image. It ends the moment the
   sensor answers either way (feed in hand, green LED; blocked, red LED and the retry path), so the
   page opens directly into a camera you can press.
-- **Storage management**: the archive page shows rolls/frames/scans plus approximate bytes used and
-  quota (`navigator.storage.estimate()`), asks for `navigator.storage.persist()`, and states what
-  survives refresh and offline.
+- **Storage management**: the archive page shows rolls/frames/scans plus approximate bytes used,
+  **free space** and quota (`navigator.storage.estimate()`), warns when usage passes 85% ("export a
+  backup from GALLERY, then prune rolls you no longer need" — originals are never auto-deleted to
+  make room; that decision belongs to the user with a backup file in hand), asks for
+  `navigator.storage.persist()`, and states what survives refresh and offline. Deleting a roll
+  removes its image data from the store and revokes its display URLs.
 - **Brand mark**: `icon.svg`, `icon.png` (512, maskable-safe) and `icon-192.png` are rendered by
 -   `node scripts/make-icon.mjs` at the proportions of the original mark: a lid bar above a wide
    top rim and bottom rim, only the LEFT edge of the body, and a short film strip coming out on

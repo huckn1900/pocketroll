@@ -37,8 +37,11 @@ async function loadArchives(){
       for (const r of state.waiting) { r.pending = true; try { await idbPut(r); } catch {} }
       toast(`${state.waiting.length} undeveloped roll${state.waiting.length === 1 ? '' : 's'} found · the camera keeps its own roll · the others wait on the ROLL page`);
     }
-    state.rolls = developed.sort((a, b) => (b.developedAt || 0) - (a.developedAt || 0));
-    try { state.scans = (await idbGetAll(SCAN_STORE)).sort((a, b) => (b.date || 0) - (a.date || 0)); } catch { state.scans = []; }
+    state.rolls = developed.map(r => ({ ...r, frames: hydrateFrames(r.frames) }))
+      .sort((a, b) => (b.developedAt || 0) - (a.developedAt || 0));
+    /* Scans rest as Blobs like frames: hydrate them back into object URLs for display, and
+       the hidden Blob handle rides along so the next write stores the image again. */
+    try { state.scans = hydrateFrames(await idbGetAll(SCAN_STORE)).sort((a, b) => (b.date || 0) - (a.date || 0)); } catch { state.scans = []; }
     try { await loadJournals(); } catch {}
   } catch (e) {
     db = null; storageBroken = true; // degraded environment: small local shelf, stated plainly
@@ -52,16 +55,23 @@ async function persistRoll(rec){
   state.rolls.unshift(rec);
   state.rolls.sort((a, b) => (b.developedAt || 0) - (a.developedAt || 0));
   if (db) {
-    try { await idbPut(rec); }
-    catch { toast('could not write to the archive · EXPORT BACKUP in GALLERY to keep this roll'); }
+    try { await idbPut(dehydrateRecord(rec)); }
+    catch (e) { toast(isQuotaError(e) ? 'device storage is full · this roll could not be written — export a backup from GALLERY, then free space' : 'could not write to the archive · EXPORT BACKUP in GALLERY to keep this roll'); }
   } else {
-    try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(state.rolls.slice(0, 6))); } catch {}
+    try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(await jsonRecords(state.rolls.slice(0, 6)))); } catch {}
     if (state.rolls.length > 6) toast('small local shelf holds only 6 rolls · export a backup from GALLERY');
   }
 }
 async function updateRoll(rec){
-  if (db) { try { await idbPut(rec); } catch { toast('could not save that change · export a backup from GALLERY'); } }
-  else { try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(state.rolls.slice(0, 6))); } catch {} }
+  if (db) { try { await idbPut(dehydrateRecord(rec)); } catch (e) { toast(isQuotaError(e) ? 'device storage is full · that change could not be written — export a backup from GALLERY' : 'could not save that change · export a backup from GALLERY'); } }
+  else { try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(await jsonRecords(state.rolls.slice(0, 6)))); } catch {} }
+}
+/* In-memory record → IndexedDB shape: the Blobs go back in, the display object URLs stay out. */
+function dehydrateRecord(rec){ return { ...rec, frames: dehydrateFrames(rec.frames) }; }
+/* In-memory records → JSON-safe shape for the small degraded shelf: every image leaves as a
+   data URL, the interchange format every version of this app has written. */
+async function jsonRecords(list){
+  return Promise.all((list || []).map(async r => ({ ...r, frames: await jsonFrames(r.frames) })));
 }
 /* A roll the user no longer wants. The record and its prints leave the store together — a
    half-deleted shelf would be a shelf of missing photos. A failed delete puts the roll back
@@ -75,8 +85,11 @@ async function deleteArchivedRoll(rec){
     try { await idbDelete(rec.id); }
     catch { state.rolls.splice(at, 0, rec); toast('could not remove that roll · export a backup from GALLERY to keep anything else'); return false; }
   } else {
-    try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(state.rolls.slice(0, 6))); } catch {}
+    try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(await jsonRecords(state.rolls.slice(0, 6)))); } catch {}
   }
+  // the record left the store for good: the object URLs its prints displayed through are
+  // no longer needed and are revoked — the Blob data left with the record itself
+  releaseFrameImages(rec.frames);
   // the journal belongs to the roll: it leaves with the roll it described
   await saveJournal({ rollId: rec.id });
   return true;
@@ -96,8 +109,19 @@ function thumbOf(url){
 }
 async function archiveRoll(){
   // the developed record replaces the shooting record under the SAME id — one roll, one record
+  /* Frames keep their encoded Blobs and display sources: the record stores the Blob, the
+     shelf displays through the object URL — and a frame whose image never settled is asked
+     for one last time here, so the archive never files a blank where an exposure happened. */
+  await Promise.all(state.frames.map(frameReady));
   const frames = [];
-  for (const f of state.frames) frames.push({ u: f.url, t: f.t || await thumbOf(f.url), fav: false, ...(f.meta ? { meta: f.meta } : {}) });
+  for (const f of state.frames){
+    const rf = { u: f.url, t: f.t || await thumbOf(f.url), fav: false, ...(f.meta ? { meta: f.meta } : {}) };
+    /* The encoded Blobs ride along as hidden handles — not record data: the next write stores
+       the image again from them, and no serialization of a record ever sees a Blob or a URL. */
+    if (f.blob instanceof Blob) Object.defineProperty(rf, 'blob', { value: f.blob, enumerable: false });
+    if (f.tblob instanceof Blob) Object.defineProperty(rf, 'tblob', { value: f.tblob, enumerable: false });
+    frames.push(rf);
+  }
   const rec = {
     id: state.rollId || ('roll-' + Date.now().toString(36)), status: 'developed', developed: true,
     camId: state.cam ? state.cam.id : '', cam: state.cam ? `${state.cam.brand} ${state.cam.model}` : 'scanned prints',
@@ -153,7 +177,10 @@ function zipStore(entries){
   total.set(end, p);
   return total;
 }
-async function blobOf(dataUrl){ const r = await fetch(dataUrl); return new Uint8Array(await r.arrayBuffer()); }
+async function blobOf(dataUrl){
+  if (dataUrl instanceof Blob) return new Uint8Array(await dataUrl.arrayBuffer()); // a record straight from the store
+  const r = await fetch(dataUrl); return new Uint8Array(await r.arrayBuffer());
+}
 async function rollZip(r){
   const entries = [];
   for (let i = 0; i < r.frames.length; i++) entries.push({ name: `frame_${String(i + 1).padStart(2, '0')}.jpg`, data: await blobOf(r.frames[i].u) });

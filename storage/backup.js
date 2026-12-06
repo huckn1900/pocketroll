@@ -16,32 +16,46 @@ let pendingBackup = null; // the validated plan, shown before the user confirms
 
 /* The payload is built separately from the download so a caller can test what a file would
    contain. A roll still in the camera is part of what the user owns: exporting only the
-   developed shelf would lose the exposures that have not been developed yet. */
-function backupPayload(){
-  const inCamera = rollInCamera() ? rollRecord() : null;
+   developed shelf would lose the exposures that have not been developed yet.
+   Images leave as data URLs — the interchange format every version reads — whether they rest
+   in the store as Blobs or display through object URLs; a device-local URL never ships. */
+async function backupPayload(){
+  const inCameraRec = rollInCamera() ? rollRecord() : null;
   const waiting = (state.waiting || []).slice();
   const journals = journalList();
-  if (!state.rolls.length && !state.scans.length && !inCamera && !waiting.length && !journals.length) return null;
+  if (!state.rolls.length && !state.scans.length && !inCameraRec && !waiting.length && !journals.length) return null;
   const frames = state.rolls.reduce((n, r) => n + (r.frames?.length || 0), 0);
-  const latentFrames = (inCamera ? inCamera.frames.length : 0) + waiting.reduce((n, r) => n + (r.frames?.length || 0), 0);
+  const latentFrames = (inCameraRec ? inCameraRec.frames.length : 0) + waiting.reduce((n, r) => n + (r.frames?.length || 0), 0);
+  const inCamera = inCameraRec ? { ...inCameraRec, frames: await jsonFrames(inCameraRec.frames) } : null;
+  const waitingOut = [];
+  for (const w of waiting) waitingOut.push({ ...w, frames: await jsonFrames(w.frames) });
+  /* Scans leave as data URLs too — a scan that rests as a Blob ships its image, never its
+     device-local display URL. */
+  const scansOut = [];
+  for (const s of state.scans) scansOut.push({ ...s, u: await imageToDataURL(s.blob instanceof Blob ? s.blob : s.u), t: await imageToDataURL(s.t) });
   return { app: 'pocketroll', schemaVersion: BACKUP_SCHEMA, version: 1, exported: new Date().toISOString(),
     counts: { rolls: state.rolls.length, frames, scans: state.scans.length, latent: latentFrames, journals: journals.length },
-    rolls: state.rolls, scans: state.scans, inCamera, waiting, journals };
+    rolls: await Promise.all(state.rolls.map(async r => ({ ...r, frames: await jsonFrames(r.frames) }))),
+    scans: scansOut, inCamera, waiting: waitingOut, journals };
 }
-function backupAll(){
-  const payload = backupPayload();
+async function backupAll(){
+  const payload = await backupPayload();
   if (!payload) { toast('nothing to back up yet — expose a frame, or run a photo through the film'); return; }
   const json = JSON.stringify(payload);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
   a.download = 'pocketroll-archive-' + new Date().toISOString().slice(0, 10) + '.json';
   a.click();
+  URL.revokeObjectURL(a.href);
   const latent = payload.counts.latent ? ` · ${payload.counts.latent} latent frames in the camera` : '';
   toast(`exported ${payload.counts.rolls} rolls · ${payload.counts.frames} frames · ${payload.counts.scans} scans${latent} · restore the file on any device`);
 }
 /* Frames carry the image source the app can render (a canvas data URL, already format-checked
    by safeImageURL); an oversized source is not a frame this app ever wrote, so the record is
-   stated as incomplete in the plan rather than written. */
+   stated as incomplete in the plan rather than written. A backup file comes from OUTSIDE this
+   document: an object URL inside one points at blobs of a page that is gone (or never was),
+   so a file is held to self-contained formats only — data URLs, never blob:. */
+function externalImageURL(v){ const u = safeImageURL(v); return u && !/^blob:/i.test(u) ? u : null; }
 /* Per-frame shooting metadata captured at the shutter. Files written before it existed carry
    no meta key — those frames stay perfectly valid, they just have no metadata to carry.
    Values are sanitized on the way in: strings capped, numbers bounded, and the EV dial can
@@ -65,9 +79,9 @@ function frameList(list){
   if (!Array.isArray(list)) return null;
   const out = [];
   for (const f of list){
-    const u = f && safeImageURL(f.u || f.url);
+    const u = f && externalImageURL(f.u || f.url);
     if (!u || u.length > MAX_FRAME_BYTES) return null;
-    const t = safeImageURL(f.t);
+    const t = externalImageURL(f.t);
     if (t && t.length > MAX_FRAME_BYTES) return null;
     const meta = frameMeta(f && f.meta);
     out.push({ u, t: t || u, fav: !!(f && f.fav), ...(meta ? { meta } : {}) });
@@ -148,8 +162,8 @@ function validateBackup(j){
     if (!rec) { bad.push(String((r && r.id) || 'unnamed roll')); continue; }
     goodRolls.push(rec);
   }
-  const goodScans = scans.filter(s => s && typeof s.u === 'string' && safeImageURL(s.u)).map(s => ({
-    id: s.id || ('scan-' + Date.now().toString(36)), u: safeImageURL(s.u), t: safeImageURL(s.t) || safeImageURL(s.u),
+  const goodScans = scans.filter(s => s && externalImageURL(s.u)).map(s => ({
+    id: s.id || ('scan-' + Date.now().toString(36)), u: externalImageURL(s.u), t: externalImageURL(s.t) || externalImageURL(s.u),
     date: s.date || Date.now(), cam: s.cam || 'unknown body', film: s.film || 'unknown stock', iso: s.iso || null }));
   let inCamera = null;
   if (j.inCamera) {
@@ -248,13 +262,14 @@ async function applyBackup(v){
   const notes = [];
   /* Journals are plain text belonging to rolls: they merge on ANY device, degraded ones
      included — a notebook is the one record a small device can always keep, and a journal
-     whose roll is not in this file stays waiting for it. Newest entry wins per roll. */
-  let journalsMerged = 0;
+     whose roll is not in this file stays waiting for it. Newest entry wins per roll.
+     The merge is PURE: the live notebooks are untouched until the store has agreed, and a
+     failed restore leaves every journal exactly as the user wrote it. */
+  let journalsMerged = 0, nextJournals = null;
   if (v.journals && v.journals.length) {
-    journalsMerged = mergeJournals(v.journals);
+    const merged = mergeJournalsPure(state.journals, v.journals);
+    journalsMerged = merged.count; nextJournals = merged.map;
     if (journalsMerged) notes.push(`${journalsMerged} journal entr${journalsMerged === 1 ? 'y' : 'ies'} merged into their rolls`);
-    if (db) { for (const j of journalList()) puts.push([j, JOURNAL_STORE]); }
-    else { try { localStorage.setItem(JOURNAL_LS_KEY, JSON.stringify(journalList())); } catch {} }
   }
   if (inCamera && rollInCamera() && inCamera.id === state.rollId) {
     notes.push('a roll in the file has the same id as the roll in the camera · skipped, your roll stays as it is');
@@ -275,6 +290,11 @@ async function applyBackup(v){
   }
   if (db) {
     if (inCamera) puts.push([inCamera, DB_STORE]);
+    // only the notebooks the file actually changed travel in the transaction — and they
+    // commit with the rolls and scans, one unit, or none of them land
+    if (nextJournals) for (const [rollId, j] of Object.entries(nextJournals)) {
+      if (state.journals[rollId] !== j) puts.push([j, JOURNAL_STORE]);
+    }
     try { await idbApply({ puts, deletes }); }
     catch {
       pendingBackup = null;
@@ -282,7 +302,8 @@ async function applyBackup(v){
       toast('could not write the restored records · your archive and the roll in the camera are unchanged');
       return;
     }
-    // the store agreed: only now does the app take the restored state
+    // the store agreed: only now does the app take the restored state — notebooks included
+    if (nextJournals) state.journals = nextJournals;
     state.rolls = mergedRolls;
     state.scans = mergedScans;
     if (waitingRecs.length) {
@@ -300,18 +321,23 @@ async function applyBackup(v){
     if (v.scans.length) notes.push(`${v.scans.length} scan${v.scans.length === 1 ? '' : 's'} cannot be stored on this device · they stay in your file`);
     if (v.inCamera) notes.push('the undeveloped roll in the file cannot be restored here · this device has no storage for a roll in the camera · your file keeps it');
     if (waitingRecs.length) notes.push(`${waitingRecs.length} undeveloped roll${waitingRecs.length === 1 ? '' : 's'} in the file cannot be kept on this device · they stay in your file`);
-    try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(fits)); }
+    try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(await jsonRecords(fits))); }
     catch {
       pendingBackup = null;
       const plan = $('restorePlan'); if (plan) plan.style.display = 'none';
       toast('could not write even the small shelf · your archive is unchanged · your backup file stays as it is');
       return;
     }
+    // the shelf agreed: notebooks land only now — a failed shelf write takes no journal with it
+    if (nextJournals) { try { localStorage.setItem(JOURNAL_LS_KEY, JSON.stringify(Object.values(nextJournals))); } catch {} }
     state.rolls = fits;
   }
   let camNote = '';
   if (db && inCamera) {
     if (takesCamera) {
+      /* the transaction above deleted the chamber's old record — the object URLs its frames
+         displayed through are no longer needed and are revoked before the chamber empties */
+      releaseFrameImages(state.frames);
       state.rollId = null; state.frames = []; state.developed = false; state.sheet = null;
       if (restoreCurrentRoll(inCamera)) camNote = ` · ${inCamera.frames.length} latent frames went back into the camera`;
       else {

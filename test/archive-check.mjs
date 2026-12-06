@@ -47,7 +47,7 @@ const rec = JSON.parse(await evalIn(`(async () => { try {
   await updateRoll(r);
   r.frames[0].fav = true;
   await updateRoll(r);
-  const backup = JSON.stringify({ app: 'pocketroll', version: 1, exported: new Date().toISOString(), rolls: state.rolls });
+  const backup = JSON.stringify(await backupPayload());
   return JSON.stringify({
     id: r.id, cam: r.cam, film: r.film, iso: r.iso, status: r.status,
     loadedAt: r.loadedAt, developedAt: r.developedAt,
@@ -68,12 +68,14 @@ const after = JSON.parse(await evalIn(`(async () => { try {
   if (!state.rolls.length) return JSON.stringify({ error: 'LOST AFTER RELOAD' });
   const r = state.rolls.find(x => x.id === ${JSON.stringify(rec.id)});
   if (!r) return JSON.stringify({ error: 'ROLL id missing after reload' });
-  // restore round-trip through the real restoreFile path
-  const backup = JSON.stringify({ app: 'pocketroll', version: 1, exported: new Date().toISOString(), rolls: [r] });
+  // restore round-trip through the real export path: backupPayload writes data URLs, never
+  // device-local object URLs — a restored record must come back with its images intact
+  const backup = JSON.stringify(await backupPayload());
   await restoreFile(new File([backup], 'bk.json', { type: 'application/json' }));
   const r2 = state.rolls.find(x => x.id === r.id);
   return JSON.stringify({ notes: r.notes, fav: r.frames[0].fav, frames: r.frames.length,
     restoredCount: state.rolls.length, restoredNotes: r2.notes,
+    restoredFrames: r2.frames.length, restoredImage: typeof r2.frames[0].u === 'string' && r2.frames[0].u.indexOf('data:image/') === 0,
     restoredMetaKeys: Object.keys(r2.frames[0].meta || {}).sort().join(',') });
 } catch (e) { return JSON.stringify({ error: String(e) }); } })()`));
 console.log('after reload:', JSON.stringify(after));
@@ -90,6 +92,7 @@ else {
   ok.push(rec.notesSaved === 'Weekend in Toronto — Autumn 2026' && after.notes === rec.notesSaved ? 'PASS roll notes persist across reload' : `FAIL notes (${rec.notesSaved} / ${after.notes})`);
   ok.push(rec.favSaved === true && after.fav === true ? 'PASS favorite persists across reload' : `FAIL fav (${rec.favSaved} / ${after.fav})`);
   ok.push(after.restoredCount === 1 && after.restoredNotes === rec.notesSaved ? `PASS backup restore round-trip (${after.restoredCount} roll)` : `FAIL restore (${after.restoredCount})`);
+  ok.push(after.restoredFrames === rec.frames && after.restoredImage ? `PASS the restored record carries its images back as data URLs (${after.restoredFrames} frames)` : `FAIL restored images (${after.restoredFrames}, ${after.restoredImage})`);
 }
 console.log(ok.join('\n'));
 ws.close(); proc.kill();

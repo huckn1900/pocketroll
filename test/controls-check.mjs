@@ -234,7 +234,7 @@ const JW = `(async () => {
   ${WAIT_FRAMES}
   if (state.frames.length < 3) return { frames: state.frames.length };
   await saveJournal({ rollId: state.rollId, title: 'Weekend in the rain', location: 'Osaka', weather: 'rain', notes: 'twelve frames, none of them sharp' });
-  const payload = backupPayload();
+  const payload = await backupPayload();
   return { rollId: state.rollId, frames: state.frames.length, inPayload: !!(payload && payload.journals || []).some(j => j.rollId === state.rollId && j.notes.length > 0) }; })()`;
 const jw = await J(`${base}/index.html?cam=t4&film=hp5plus&autoshot=1&shots=3`, JW, 3400);
 check(jw && jw.inPayload && jw.frames >= 3, 'a latent roll with a notebook carries it in the backup payload', JSON.stringify(jw));

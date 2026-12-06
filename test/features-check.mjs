@@ -64,9 +64,9 @@ const probe = await send('Runtime.evaluate', {
     // Address the frames this probe captured by taking them as they are made, not by index:
     // the autoshot count in the URL shifts every index, so a fixed index compared an
     // autoshot of the moving scene against a gray frame.
-    state.opts.flash = true; capture({ noLeak: true }); await new Promise(r => setTimeout(r, 350));
+    state.opts.flash = true; await capture({ noLeak: true }); await new Promise(r => setTimeout(r, 120));
     const onUrl = state.frames[state.frames.length - 1].url;
-    state.opts.flash = false; capture({ noLeak: true }); await new Promise(r => setTimeout(r, 350));
+    state.opts.flash = false; await capture({ noLeak: true }); await new Promise(r => setTimeout(r, 120));
     const offUrl = state.frames[state.frames.length - 1].url;
     const g = new Image(); g.src = onUrl; await g.decode();
     const GW = g.naturalWidth, GH = g.naturalHeight;   // the gray frames' own geometry
@@ -76,8 +76,8 @@ const probe = await send('Runtime.evaluate', {
     // noLeak on every comparison frame: a light leak is a random orange wash, and a frame
     // that happened to get one out-measures a stamped frame that did not — the leak is not
     // what this assertion is about.
-    state.opts.date = false; capture({ noLeak: true }); // same gray scene, no stamp — control frame
-    await new Promise(r => setTimeout(r, 350));
+    state.opts.date = false; await capture({ noLeak: true }); // same gray scene, no stamp — control frame
+    await new Promise(r => setTimeout(r, 120));
     const controlUrl = state.frames[state.frames.length - 1].url;
     const cornerNo = await patch(controlUrl, GW - 140, GH - 55, 30);
     const orangeCount = (u) => new Promise(res => {
@@ -117,7 +117,11 @@ const probe = await send('Runtime.evaluate', {
 });
 const val = (probe.result && probe.result.result && probe.result.result.value) ?? probe.result?.value;
 console.log(val ?? JSON.stringify(probe));
-if (val && !val.startsWith('NO')) {
+/* A probe that does not answer with a string is a broken run, not a pass: the old guard let
+   a non-string result crash cryptically and let 'NO SHOTS' skip silently — both hide failure. */
+if (typeof val !== 'string') console.log('FAIL probe did not return a string: ' + String(val));
+else if (val.startsWith('NO')) console.log('FAIL ' + val);
+else {
   const j = JSON.parse(val);
   const ok = [];
   ok.push(j.center_flash_on > j.center_flash_off ? 'PASS flash brightens centre' : `FAIL flash (${j.center_flash_on} vs ${j.center_flash_off})`);

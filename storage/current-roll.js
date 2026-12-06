@@ -48,22 +48,70 @@ function rollRecord(){
     // so restoring a 6×7 roll never comes back as a 36-frame 135 roll.
     capacity: rollCapacity(), format: state.cam?.format || '35mm (135)',
     // frames carry the metadata captured at their shutter (body/film/ISO/time/EV/flash/focus);
-    // older records simply have no meta key — the shape stays valid without it
-    frames: state.frames.map(f => ({ u: f.url, t: f.t || f.url, fav: false, ...(f.meta ? { meta: f.meta } : {}) })) };
+    // older records simply have no meta key — the shape stays valid without it.
+    // Images travel as the Blobs the store holds (dehydrateFrames); a frame still encoding is
+    // never written — the queue waits for it before the record lands.
+    frames: dehydrateFrames(state.frames) };
 }
-async function saveCurrentRoll(){
-  if (!db || !state.rollId) return;
-  try { await idbPut(rollRecord()); }
-  catch { toast('could not save this roll · export a backup from GALLERY to keep it'); }
+
+/* ---------- the persist queue ----------
+   A shutter press is not "saved" because the frame is in memory. Every exposure asks the
+   queue for a write; the queue runs ONE write at a time, always of the latest state (a
+   request that arrives mid-write coalesces into a re-run, so rapid exposures can never
+   interleave into a half-old record), waits for frames whose image is still encoding, and
+   reports honestly when a write fails — the frames stay in the camera either way. */
+let rollSaving = false, rollDirty = false, rollLastSaved = 0, rollLastErr = null;
+function rollPersistState(){ return { saving: rollSaving || rollDirty, error: rollLastErr, lastSaved: rollLastSaved }; }
+async function rollSaveOnce(){
+  if (!db || !state.rollId) { rollDirty = false; return; }
+  await Promise.all(state.frames.map(frameReady)); // the record never lands half-written
+  await idbPut(rollRecord());
+  rollLastSaved = Date.now(); rollLastErr = null;
 }
+function queueSaveRoll(){
+  rollDirty = true;
+  if (rollSaving) return; // the running loop sees the mark and re-runs with the latest state
+  rollSaving = true;
+  (async () => {
+    try {
+      while (rollDirty){ rollDirty = false; await rollSaveOnce(); }
+    } catch (e) {
+      rollLastErr = e;
+      toast(isQuotaError(e)
+        ? 'device storage is full · this roll could not be written — export a backup from GALLERY, then free space'
+        : 'could not save this roll · export a backup from GALLERY to keep it');
+    } finally {
+      rollSaving = false;
+      renderRollPage(); // the roll page answers whether the last exposure reached the device
+      if (rollDirty) queueSaveRoll();
+    }
+  })();
+}
+/* The last exposure must not die with the page: refresh, close, tab switch — the queue is
+   given a bounded moment to drain before the document goes away. Best effort the platform
+   allows, and the frames stay in memory meanwhile so nothing is silently lost. */
+async function flushRollQueue(timeoutMs){
+  const deadline = Date.now() + (timeoutMs || 1500);
+  while ((rollSaving || rollDirty) && Date.now() < deadline) await sleep(25);
+  if (rollDirty && !rollSaving && db && state.rollId) {
+    try { rollDirty = false; await rollSaveOnce(); } catch {}
+  }
+}
+async function saveCurrentRoll(){ queueSaveRoll(); }
 async function dropCurrentRoll(){
   const id = state.rollId; state.rollId = null;
   if (db && id){ try { await idbDelete(id); } catch {} }
 }
+/* A scan rests in the store as a Blob too — the same discipline as a frame: the display URL
+   is device-local, the image itself is the Blob. */
+function scanRecord(s){
+  return { id: s.id, u: s.blob instanceof Blob ? s.blob : (s.u || null), t: s.t || null,
+    date: s.date, cam: s.cam, film: s.film, iso: s.iso };
+}
 async function saveScan(s){
   if (!db) return;
-  try { await idbPut(s, SCAN_STORE); }
-  catch { toast('could not save the scan · export a backup from GALLERY'); }
+  try { await idbPut(scanRecord(s), SCAN_STORE); }
+  catch (e) { toast(isQuotaError(e) ? 'device storage is full · that scan could not be written — export a backup from GALLERY' : 'could not save the scan · export a backup from GALLERY'); }
 }
 function restoreCurrentRoll(rec){
   const f = state.films.find(x => x.id === rec.filmId);
@@ -85,7 +133,16 @@ function restoreCurrentRoll(rec){
   applyFilm(f);
   loadCamera(c, { quiet: true });
   state.rollId = rec.id; state.loadedAt = rec.loadedAt || Date.now();
-  state.frames = (rec.frames || []).map(fr => ({ url: fr.u, t: fr.t || fr.u, ...(fr.meta ? { meta: fr.meta } : {}) }));
+  /* A record's images arrive as Blobs (this device's store) or data-URL strings (an older
+     record, a backup file). Either way the frame displays through a string source and keeps
+     its Blob for the next write — the store never receives an object URL. */
+  state.frames = (rec.frames || []).map(fr => {
+    const ub = fr.u instanceof Blob, tb = fr.t instanceof Blob;
+    return { url: ub ? trackObjectURL(fr.u) : (fr.u ?? null),
+      t: tb ? trackObjectURL(fr.t) : (fr.t || fr.u || null),
+      blob: ub ? fr.u : undefined, tblob: tb ? fr.t : undefined,
+      ...(fr.meta ? { meta: fr.meta } : {}) };
+  });
   const cap = Number(rec.capacity) || rollCapacity();
   state.shotsLeft = Math.max(0, Math.min(cap, Number(rec.shotsLeft) || 0));
   state.developed = false; state.sheet = null;

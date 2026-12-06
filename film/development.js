@@ -12,11 +12,13 @@ function backDoor(){
   if (isDeveloping){ toast('the roll is in the developer · wait for it to come out'); return; }
   const fogged = state.frames.length && !state.developed;
   const foggedCount = fogged ? state.frames.length : 0;
+  const dead = state.frames; // the record is deleted below: these URLs stop being needed
   state.frames = []; state.developed = false; state.sheet = null; state.shotsLeft = 0;
   /* the frames the light destroyed stay on the strip as marks — the roll did not lose those
      frames, it lost what was on them. A fresh roll threaded clears the marks. */
   state.fogged = foggedCount;
   dropCurrentRoll();
+  releaseFrameImages(dead);
   renderCounter(); renderStrip(); renderRollPage(); renderArchive();
   $('rollStatus').textContent = foggedCount ? `door opened · ${foggedCount} undeveloped frames fogged` : 'empty spool out · load a fresh roll';
   $('developRoll').style.display = 'none'; $('sheetBtn').style.display = 'none';
@@ -34,6 +36,9 @@ async function developRoll(){
   const mask = $('devMask'), step = $('devStep'), bar = $('devBar');
   mask.classList.add('on');
   try {
+    /* Every exposure's image must have settled before the tank runs: the developer waits on
+       the encoder, so the archive and the contact sheet never file a blank where light hit. */
+    await Promise.all(state.frames.map(frameReady));
     const phases = [['in developer · 68°F', 30], ['stop bath', 55], ['fixer', 80], ['wash · drying', 100]];
     for (const [label, pct] of phases){ step.textContent = label; bar.style.width = pct + '%'; await sleep(950); }
     mask.classList.remove('on'); bar.style.width = '0';
