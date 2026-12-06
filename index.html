@@ -290,6 +290,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .vf-flash.on{color:#ffd9c2;text-shadow:0 0 6px rgba(255,217,194,.6)}
 .vf-corner{left:22px}
 .vf-flash{right:22px}
+/* the AE-lock mark: the housing's own statement that the meter is held, printed like the other
+   diagnostics (not in the field), only on a body whose profile declares an exposure lock */
+.vf-aelock{position:absolute;right:22px;top:6px;font-family:'PC Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.1em;color:rgba(233,223,205,.85);pointer-events:none;display:none}
 /* the moment after the shutter: what the camera just exposed, held on the glass for a beat,
    then the live finder returns. Held dim — an undeveloped negative is not a print yet. */
 .shotpeek{position:absolute;inset:0;background:#0d0b09 center/contain no-repeat;opacity:0;
@@ -299,7 +302,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
    is already taken has no focus aid, no meter, no readout — only its number. Vanish at once,
    not faded: a fading ISO caption ghosts over the frame's own number in the same corner. */
 .vf-stage.peeking .vf-overlay,.vf-stage.peeking .vf-corner,
-.vf-stage.peeking .vf-flash{opacity:0}
+.vf-stage.peeking .vf-flash,.vf-stage.peeking .vf-aelock{opacity:0}
 /* the held frame's number: it arrives with the frame and vanishes the moment the live
    finder returns — the image may fade out, the text must not linger as a ghost over the
    ISO caption that comes back in the same corner */
@@ -1131,6 +1134,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     <!-- the housing, not the field: the app's own diagnostics (film ISO, flash option) -->
     <div class="vf-corner" id="hudIso">ISO 200</div>
     <div class="vf-flash" id="hudFlash">⚡</div>
+    <!-- the exposure lock the body in hand really has: the housing states the meter is held -->
+    <div class="vf-aelock" id="hudAeLock">AE-L</div>
   </div>
 </div>
 
@@ -1296,6 +1301,13 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
             <button class="ctlbtn" id="evUp" title="one third stop up">+</button>
           </div>
           <div class="ctlnote">turns in one-third stops · the film is exposed this much off the meter · the dial belongs to the body and returns to 0 on a new body</div>
+        </div>
+        <div class="ctlblock" id="aeCtl" style="display:none">
+          <div class="ctlhead">AE LOCK</div>
+          <div class="ctlrow">
+            <button class="ctllever" id="aeLever">OFF</button>
+          </div>
+          <div class="ctlnote">the body's own exposure lock · holds the meter at the reading you locked so you can recompose and expose · releases after the frame · clears when you change the body</div>
         </div>
         <div class="ctlblock" id="timerCtl" style="display:none">
           <div class="ctlhead">DELAY LEVER</div>

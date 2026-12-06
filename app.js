@@ -432,6 +432,13 @@ const state = { cameras: [], films: [], cam: null, film: null, shotsLeft: 36, fr
      fresh boot returns it to 0 (a new body's dial rests at 0); loading, swapping or developing
      a roll never touches it. It is not persisted — like a real dial it rests when asked for. */
   ev: 0,
+  /* AE lock: only a body whose profile declares an exposure lock (cameras.json `ae_lock`,
+     researched from manuals — the Contax T2 and the Hexar AF both lock at a half-press) can
+     hold one. Engaging freezes the meter at the current reading (aeLockLuma) so the frame can
+     be recomposed; the lock releases after the exposure and clears with the body, like the EV
+     dial. Not persisted — a real lock rests when the camera does. */
+  aeLock: false,
+  aeLockLuma: null,
   /* Focus chosen with the body's own system (zone detents / distance scale / RF knob), an index
      into cam.focus_sys.marks; null rests at the far detent, as the scale does in a pocket.
      Reset with the body like the EV dial. With no device sensor these are user selections —
@@ -475,6 +482,9 @@ function renderHud(){
   fl.className = 'vf-flash' + (capable && state.opts.flash ? ' on' : '');
   fl.textContent = '⚡';
   $('hudIso').textContent = state.film ? 'ISO ' + state.film.iso : 'no film';
+  /* the exposure-lock mark: the housing states the meter is held, on a body that really has it */
+  const ae = $('hudAeLock');
+  if (ae) ae.style.display = (state.aeLock && cam?.ae_lock) ? 'block' : 'none';
   renderCamControls();
 }
 function renderOpts(){
@@ -509,10 +519,29 @@ function applyEV(thirds){
   if (engine) engine.setEV(state.ev / 3);
   renderCamControls();
 }
+/* AE lock is the body's own: engaging holds the meter at the reading it has (the finder's
+   instrument stops tracking the scene) so the frame can be recomposed, the housing states that
+   it is held, and it releases after the exposure or when the body changes. Only a profile that
+   declares `ae_lock` — researched from that body's manual — can hold one; a body without it
+   offers nothing and this does nothing. */
+function toggleAeLock(){
+  if (!state.cam?.ae_lock) return;
+  if (state.aeLock){ releaseAeLock(); return; }
+  state.aeLockLuma = vfSceneLuma();   // freeze the meter at the reading on the glass now
+  state.aeLock = true;
+  renderHud();
+}
+function releaseAeLock(){
+  if (!state.aeLock) return;
+  state.aeLock = false;
+  state.aeLockLuma = null;
+  renderHud();
+}
 /* The dial belongs to the body: changing bodies returns EV, focus and the delay lever to
    their rest positions. Rolls are untouched by this — a roll never moves a camera's dial. */
 function resetBodyControls(){
   state.focusSel = null; state.timerMode = 0;
+  state.aeLock = false; state.aeLockLuma = null;   // the lock belongs to the body too
   cancelSelfTimer();
   applyEV(0);
 }
@@ -564,6 +593,15 @@ function renderCamControls(){
       $('evVal').textContent = fmtEV(state.ev);
       $('evDown').disabled = state.ev <= -lim;
       $('evUp').disabled = state.ev >= lim;
+    }
+  }
+  const aeCtl = $('aeCtl');
+  if (aeCtl){
+    const has = !!cam?.ae_lock;
+    aeCtl.style.display = has ? '' : 'none';
+    if (has){
+      $('aeLever').textContent = state.aeLock ? 'LOCK' : 'OFF';
+      $('aeLever').classList.toggle('set', state.aeLock);
     }
   }
   const tCtl = $('timerCtl');
@@ -1818,7 +1856,7 @@ const MANUAL_EDITION = '04';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v62';
+const BUILD = 'pocketroll-v63';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -1990,6 +2028,8 @@ async function boot(){
   const evDown = $('evDown'), evUp = $('evUp');
   if (evDown) evDown.onclick = () => applyEV(state.ev - evGrad());
   if (evUp) evUp.onclick = () => applyEV(state.ev + evGrad());
+  const aeLever = $('aeLever');
+  if (aeLever) aeLever.onclick = toggleAeLock;   // only a body whose profile declares ae_lock answers
   const lever = $('timerLever');
   if (lever) lever.onclick = leverCycle;
   const focusPrev = $('focusPrev'), focusNext = $('focusNext');

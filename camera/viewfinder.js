@@ -204,6 +204,10 @@ function placeViewfinder(stage, feedAspect){
    live field gives the exposure value, which is what a real meter does. */
 let vfLuma = 0.35, vfLumaAt = 0;
 function vfSceneLuma(){
+  /* AE lock holds the meter: while the body's exposure lock is engaged the instrument reads the
+     frozen value it was locked at, so recomposing does not move the reading — the Contax T2 and
+     the Hexar AF both freeze the exposure at a half-press, and this is that same freeze. */
+  if (state.aeLock && state.aeLockLuma != null) return state.aeLockLuma;
   const now = performance.now();
   if (now - vfLumaAt < 420) return vfLuma;
   vfLumaAt = now;

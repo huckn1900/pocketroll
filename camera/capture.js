@@ -62,6 +62,14 @@ function exposureMeta(flashShot){
   };
   if (fi.dist) m.focusDist = fi.dist;
   if (fi.sim) m.sim = true;   // a simulated rangefinder distance is marked, never a measurement
+  /* the exposure lock the body really has: when AE lock held the meter, the frame records that
+     it was locked and the reading it was held at — the meter's own scene EV at that instant,
+     computed the same way the finder computes it, never a guess */
+  if (state.aeLock){
+    m.aeLock = true;
+    const iso = state.film?.iso || 100;
+    if (state.aeLockLuma != null) m.meterEv = Math.round((Math.log2(Math.max(0.01, state.aeLockLuma) * iso / 100) + 3.6) * 10) / 10;
+  }
   return m;
 }
 function capture(opts){
@@ -151,6 +159,7 @@ function capture(opts){
   renderRollPage();
   queueSaveRoll(); // the exposure is written down as it happens — refresh loses nothing
   renderArchive();   // the shelf answers "what do I have" at any moment, not on reopen
+  if (state.aeLock) releaseAeLock();   // the lock served this frame: the meter tracks the scene again
   if (state.shotsLeft === 0) toast(`roll finished · ${state.frames.length} frames exposed · ready to DEVELOP`);
   /* The caller gets the moment this frame's image is settled — tests and the developer wait
      on it; the shutter UI never does, because the exposure itself already answered above. */

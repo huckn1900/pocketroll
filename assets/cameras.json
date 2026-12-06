@@ -499,6 +499,10 @@
     "reset": "camera change",
     "note": "a rotating dial on the top plate; a window displays the range in half-EV steps from −2 to +2",
     "source": "https://camera-wiki.org/wiki/Contax_T2 — 'Exposure compensation can be controlled with a rotating dial on top of the camera. A window displays the range in 0.5 EV steps from -2 to +2 EV'; https://www.iconpublications.com/photon/contax/compacts.html — 'a range of two stops over or under exposure compensation'"
+   },
+   "ae_lock": {
+    "source": "https://www.easymanua.ls/contax/t2/manual?p=27 — 'AE Lock — Freezes exposure via half-press'; https://www.kitamura.jp/shasha/article/contax-t2-20220928/ — a review confirming that half-pressing the shutter freezes the exposure (AE lock) for off-centre subjects",
+    "note": "half-press the shutter to freeze the exposure and recompose; the app's AE-L control holds the meter at that reading, marks the housing, and releases the lock after the frame"
    }
   },
   {
@@ -1625,6 +1629,10 @@
     "reset": "camera change",
     "note": "compensation is real (±2 EV in third-stops) but set with +/- buttons on the grip, not a dial",
     "source": "https://cameraquest.com/konhex.htm — 'Exposure Compensation, plus/minus 2 stops in 1/3 stops'; https://en.wikipedia.org/wiki/Konica_Hexar — 'with AE lock and +/-2 EV exposure compensation'"
+   },
+   "ae_lock": {
+    "source": "https://cameraquest.com/konhex.htm — 'AE Lock combined with AF lock by slightly depressing shutter release'; https://en.wikipedia.org/wiki/Konica_Hexar — 'with AE lock and +/-2 EV exposure compensation'",
+    "note": "the body locks exposure together with focus at a slight press of the release; the app holds the meter at that reading, states the lock on the housing rather than inventing a finder mark, and releases after the frame"
    },
    "self_timer": {
     "modes": [
