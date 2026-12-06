@@ -919,24 +919,18 @@ function loop(){
   requestAnimationFrame(loop);
 }
 
-/* shutter ritual: mechanical click (WebAudio noise bursts through bandpass =
-   mirror slap + snap) plus haptics where the device supports them. */
+/* shutter ritual: the body in hand answers with its own documented voice — every
+   profile carries a sourced shutter_character, and camera/shutter-voice.js derives
+   the synthesis from those words (loudness from the adjectives, timbre from the
+   nouns, mechanism from the construction). A body with no sourced character falls
+   back to the old generic click. The haptic is the app's, not the body's: universal. */
 function shutterSound(){
   if (navigator.vibrate) navigator.vibrate([12, 40, 18]);
   try{
     const ac = new (window.AudioContext || window.webkitAudioContext)();
     const t = ac.currentTime;
-    for (const [off, gain, freq] of [[0, 0.3, 1400], [0.07, 0.14, 700]]){
-      const buf = ac.createBuffer(1, Math.round(ac.sampleRate * 0.06), ac.sampleRate);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = (Math.random()*2 - 1) * Math.exp(-i / (d.length * 0.22));
-      const src = ac.createBufferSource(); src.buffer = buf;
-      const bi = ac.createBiquadFilter(); bi.type = 'bandpass'; bi.frequency.value = freq;
-      const g = ac.createGain(); g.gain.value = gain;
-      src.connect(bi); bi.connect(g); g.connect(ac.destination);
-      src.start(t + off);
-    }
-    setTimeout(() => ac.close(), 400);
+    const end = renderShutter(ac, t + 0.01, state.cam ? state.cam.shutter_character : '');
+    setTimeout(() => ac.close(), Math.max(400, Math.ceil((end - t + 0.35) * 1000)));
   } catch(e){ /* silent on browsers without WebAudio */ }
 }
 
@@ -1193,7 +1187,63 @@ function openScan(s){
   grid.appendChild(img);
   $('rollViewer').classList.add('open');
 }
+/* Usage statistics — counted from the records this device already keeps: the
+   developed rolls in the archive plus the roll still in the camera (its live
+   frames), and the lab scans. Nothing is tracked and nothing leaves the device;
+   these are the numbers the archive itself holds. A frame whose record never
+   settled still counts as an exposure — the count stays honest about what it
+   knows, and the body/film tallies only name what was actually recorded. */
+function usageStats(){
+  const byBody = {}, byFilm = {};
+  let exposures = 0, favorites = 0, recorded = 0;
+  const rollList = state.rolls || [];
+  const count = (frames) => {
+    for (const f of frames || []){
+      exposures++;
+      if (f.fav) favorites++;
+      const m = f.meta;
+      if (m && m.camId){ byBody[m.camId] = (byBody[m.camId] || 0) + 1; recorded++; }
+      if (m && m.filmId) byFilm[m.filmId] = (byFilm[m.filmId] || 0) + 1;
+    }
+  };
+  for (const r of rollList) count(r.frames);
+  /* The roll still in the camera counts from the live array — and only while it is
+     undeveloped: once it meets the developer its frames live in the archive record,
+     and the strip keeps showing them. Counting both would double the shelf. */
+  if (!state.developed) count(state.frames);
+  const top = (map) => {
+    let best = null;
+    for (const id in map) if (best === null || map[id] > map[best]) best = id;
+    return best ? { id: best, count: map[best] } : null;
+  };
+  return {
+    rolls: rollList.length, exposures, favorites, recorded,
+    scans: (state.scans || []).length,
+    topBody: top(byBody), topFilm: top(byFilm),
+  };
+}
+
+/* The gallery says what the device has actually shot, in the archive's own words.
+   Hidden entirely when there is nothing to count — an empty shelf says nothing. */
+function renderUsage(){
+  const el = $('usageNote'); if (!el) return;
+  const u = usageStats();
+  if (!u.exposures){ el.style.display = 'none'; el.textContent = ''; return; }
+  const bodyName = (id) => { const c = (state.cameras || []).find(x => x.id === id); return c ? `${c.brand} ${c.model}` : id; };
+  const filmName = (id) => { const f = (state.films || []).find(x => x.id === id); return f ? f.name : id; };
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  let txt = `ON THIS DEVICE — ${plural(u.exposures, 'exposure')} · ${plural(u.rolls, 'roll')} developed`;
+  if (u.topBody) txt += ` · most-shot body: ${bodyName(u.topBody.id)} (${u.topBody.count})`;
+  if (u.topFilm) txt += ` · most-used film: ${filmName(u.topFilm.id)} (${u.topFilm.count})`;
+  if (u.favorites) txt += ` · ${plural(u.favorites, 'favorite')}`;
+  if (u.scans) txt += ` · ${plural(u.scans, 'lab scan')}`;
+  txt += ' — counted from the archive this device keeps; nothing is tracked, nothing leaves here';
+  el.style.display = '';
+  el.textContent = txt;
+}
+
 async function renderStorage(){
+  renderUsage();
   const el = $('storageNote'); if (!el) return;
   const frames = state.rolls.reduce((n, r) => n + (r.frames?.length || 0), 0);
   const counts = `${state.rolls.length} rolls · ${frames} frames · ${state.scans.length} scans`;
@@ -1885,7 +1935,7 @@ const MANUAL_EDITION = '04';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v63';
+const BUILD = 'pocketroll-v64';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW

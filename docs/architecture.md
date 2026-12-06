@@ -1094,3 +1094,45 @@ deploy-surface green.
 **Not yet:** a PDF *toggle* (the book is an export action today), PDF
 visual-render verification (structure is machine-checked; a human should open
 one), and the `Originals/` decision above.
+## Stage 5 (merged) & Stage 8 — per-body shutter voice in the app, usage statistics (2026-12-06, v64)
+
+**The shutter voice merged.** The user picked the measured defaults, so the
+per-body voice left the lab: `shutterVoice()` + `renderShutter()` moved
+verbatim out of sounds.js into `camera/shutter-voice.js` — a SHELL module both
+surfaces load. The app's `shutterSound()` now renders the body in hand's own
+voice from its sourced `shutter_character` (a body with no character falls back
+to the old generic click — the defaults are the defaults); the haptic stays
+universal because it is the app's, not the body's. sounds.html keeps its
+audition wrappers (`bodyShutter`/`genericShutter`) around the same module, so
+per-body tuning stays one edit away and the A/B page never diverges from what
+the app plays.
+
+**Stage 8 — camera usage statistics, local only.** `usageStats()` counts what
+the records already hold: developed rolls plus, while it is undeveloped, the
+roll still in the camera (its live frames — once a roll meets the developer its
+frames live in the archive record and the strip keeps showing them, so counting
+both would double the shelf). Per-frame `meta` names the body and the film at
+the moment of exposure, so the tallies are per-body honest; a frame whose
+record never settled still counts as an exposure, and the body/film tallies
+only name what was actually recorded. The gallery grows one note under the
+shelf — `ON THIS DEVICE — N exposures · N rolls developed · most-shot body: X
+(n) · most-used film: Y (n) · … nothing is tracked, nothing leaves here` — and
+hides itself entirely on an empty archive. Camera display names are
+`brand + model` (the profiles have no `name` field; the same construction the
+roll records use).
+
+**Tests.** `test/shutter-merge-check.mjs` (module loaded in the app context,
+mapping deterministic, shutterSound runs, app source wires the character into
+renderShutter, old generic click gone, SHELL + index carry the module, a real
+capture still works end to end) and `test/usage-check.mjs` (counts on a real
+developed roll, the double-count guard, the undeveloped-roll path, favorites,
+the note renders in catalog words and hides when empty). Harness lessons kept
+in the files: autoshot tests need `--use-fake-device-for-media-stream` (the app
+has no stand-in scene — "the finder shows the sensor or it shows nothing"), a
+live frame's `url` settles only once its jpeg has encoded, and live frame
+fields are `url`/`t` while archive-record frames are `u`/`t`.
+
+Regressions all green: zip-pdf, metadata, archive, controls 70/70,
+portrait-sheet, deploy-surface (24 shell entries), features, export
+(1920×1080 native), pwa, roll, sound-smoke, shutter-voice-check. v64 ships to
+both surfaces together.

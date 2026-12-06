@@ -45,11 +45,11 @@ const probe = await send('Runtime.evaluate', {
       ok(cams.length === 18, 'expected 18 bodies, got ' + cams.length);
       /* 1. distinct sourced characters must map to distinct voices */
       const byString = new Map();
-      for (const c of cams) byString.set(c.shutter_character, JSON.stringify(Sounds.shutterVoice(c.shutter_character)));
+      for (const c of cams) byString.set(c.shutter_character, JSON.stringify(shutterVoice(c.shutter_character)));
       ok(new Set(byString.values()).size === byString.size,
         byString.size + ' distinct shutter_character strings must produce ' + byString.size + ' distinct voices, got ' + new Set(byString.values()).size);
       /* 2. golden mechanism flags — the mapping docs/architecture.md records */
-      const voice = id => Sounds.shutterVoice(cams.find(c => c.id === id).shutter_character);
+      const voice = id => shutterVoice(cams.find(c => c.id === id).shutter_character);
       const p67 = voice('p67');
       ok(p67.slap === 1 && p67.thud === 1 && p67.curtain === 1, 'Pentax 6x7 must have mirror slap + thud + curtain, got ' + JSON.stringify(p67));
       const hx = voice('hexaraf');
@@ -63,7 +63,7 @@ const probe = await send('Runtime.evaluate', {
       const rms = {}, end = {};
       for (const c of cams) {
         const oc = new OfflineAudioContext(1, len, sr);
-        end[c.id] = Sounds.renderShutter(oc, 0, c.shutter_character);
+        end[c.id] = renderShutter(oc, 0, c.shutter_character);
         const buf = await oc.startRendering();
         const d = buf.getChannelData(0);
         let sum = 0;

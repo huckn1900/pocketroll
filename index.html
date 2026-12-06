@@ -1375,6 +1375,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       <button class="chip" id="favChip">★ FAVORITES</button>
     </div>
     <div id="archive"></div>
+    <div class="note usage" id="usageNote" style="display:none"></div>
     <div class="note storage" id="storageNote"></div>
     <div class="divide"></div>
     <div class="rowbtns">
@@ -1719,6 +1720,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 <script src="camera/viewfinder.js"></script>
 <script src="camera/camera-manager.js"></script>
 <script src="camera/capture.js"></script>
+<!-- the shutter voice belongs to the body in hand: derived from its sourced shutter_character -->
+<script src="camera/shutter-voice.js"></script>
 <!-- the self timer belongs to the body in hand: started by the shutter, cancelled by the door -->
 <script src="camera/self-timer.js"></script>
 <script src="licensing/license.js"></script>
