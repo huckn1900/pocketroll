@@ -1041,6 +1041,13 @@ function scrollStripToLast(){
   const el = $('stripFrames').children[state.frames.length - 1];
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
 }
+/* Archive exports name their files exactly: a print from one roll must never come
+   down wearing the film id currently loaded in the camera. */
+function downloadFile(url, name){
+  const href = safeImageURL(url);
+  if (!href) { toast('this print cannot be downloaded · the record stays on the shelf'); return; }
+  const a = document.createElement('a'); a.href = href; a.download = name; a.click();
+}
 function download(url, n){
   const href = safeImageURL(url);
   if (!href) { toast('this print cannot be downloaded · the record stays on the shelf'); return; }
@@ -1108,7 +1115,7 @@ function renderArchive(){
         + `<div class="fmeta">SCAN · ${esc(s.film)}${s.iso ? ' · ISO ' + s.iso : ''} · ${fmtDate(s.date)}</div>`;
       const im = imgEl(s.t || s.u, '');
       if (im) { im.onclick = () => openScan(s); el.insertBefore(im, el.firstChild); }
-      el.querySelector('.dlbtn').onclick = (e) => { e.stopPropagation(); download(s.u, `scan_${s.id}`); };
+      el.querySelector('.dlbtn').onclick = (e) => { e.stopPropagation(); downloadFile(s.u, `scan_${s.id}.jpg`); };
       a.appendChild(el);
     });
     renderStorage(); return;
@@ -1157,7 +1164,7 @@ function renderArchive(){
       const im = imgEl(x.f.t || x.f.u, '');
       if (im) { im.onclick = () => openFrame(x.r, x.i); el.insertBefore(im, el.firstChild); }
       el.querySelector('.favbtn').onclick = async (e) => { e.stopPropagation(); x.f.fav = !x.f.fav; await updateRoll(x.r); renderArchive(); };
-      el.querySelector('.dlbtn').onclick = (e) => { e.stopPropagation(); download(x.f.u, `roll_${x.r.id}_frame_${x.i + 1}`); };
+      el.querySelector('.dlbtn').onclick = (e) => { e.stopPropagation(); downloadFile(x.f.u, `roll_${x.r.id}_frame_${x.i + 1}.jpg`); };
       a.appendChild(el);
     });
   }
@@ -1175,12 +1182,13 @@ function openScan(s){
      roll last read must not linger on a scan page */
   viewerRoll = null;
   const jb = $('journalRollCtl'); if (jb) jb.style.display = 'none';
+  const mb = $('metaBtn'); if (mb) mb.style.display = 'none';
   const z = $('zipBtn'); if (z) z.style.display = 'none';
   const grid = $('rollGrid'); grid.innerHTML = '';
   const img = imgEl(s.u, '');
   if (!img) { $('rollViewer').classList.remove('open'); toast('this scan has no image the app can show · the record stays on the shelf'); return; }
   img.title = 'tap to download full-res scan';
-  img.onclick = () => download(s.u, `scan_${s.id}`);
+  img.onclick = () => downloadFile(s.u, `scan_${s.id}.jpg`);
   grid.appendChild(img);
   $('rollViewer').classList.add('open');
 }
@@ -1241,12 +1249,14 @@ function openRoll(r){
   }
   const z = $('zipBtn');
   if (z) { z.style.display = ''; z.onclick = async () => { downloadBytes(await rollZip(r), `roll_${r.id}.zip`); toast('roll exported as zip'); }; }
+  const mb = $('metaBtn');
+  if (mb){ mb.style.display = ''; mb.onclick = () => { downloadBytes(metadataBytes(rollMetadata(r)), `roll_${r.id}_metadata.json`); toast('roll metadata exported · every frame\'s record as JSON'); }; }
   const grid = $('rollGrid'); grid.innerHTML = '';
   r.frames.forEach((f, i) => {
     const img = imgEl(f.t || f.u, '');
     if (!img) return;
     img.title = `frame ${i + 1} · tap to download full-res print`;
-    img.onclick = () => download(f.u, `roll_${r.id}_${i + 1}`);
+    img.onclick = () => downloadFile(f.u, `roll_${r.id}_${i + 1}.jpg`);
     grid.appendChild(img);
   });
   $('rollViewer').classList.add('open');
@@ -1260,12 +1270,14 @@ function openFrame(r, i){
   const jb = $('journalRollCtl');
   if (jb){ jb.style.display = ''; fillJournalFields(JFIELDS_VIEW, journalFor(r.id)); }
   const n = $('rollNotes'); if (n) { n.value = r.notes || ''; n.onchange = async () => { r.notes = n.value.trim(); await updateRoll(r); renderArchive(); }; }
+  const mb = $('metaBtn');
+  if (mb){ mb.style.display = ''; mb.onclick = () => { downloadBytes(metadataBytes(frameSidecar(r, i)), `roll_${r.id}_frame_${i + 1}_metadata.json`); toast('frame metadata exported · the sidecar for this print'); }; }
   const z = $('zipBtn'); if (z) z.style.display = 'none';
   const grid = $('rollGrid'); grid.innerHTML = '';
   const img = imgEl(r.frames[i].u, '');
   if (!img) { $('rollViewer').classList.remove('open'); toast('this frame has no image the app can show · the record stays on the shelf'); return; }
   img.title = 'tap to download full-res print';
-  img.onclick = () => download(r.frames[i].u, `roll_${r.id}_${i + 1}`);
+  img.onclick = () => downloadFile(r.frames[i].u, `roll_${r.id}_${i + 1}.jpg`);
   grid.appendChild(img);
   $('rollViewer').classList.add('open');
 }

@@ -994,3 +994,47 @@ click as an A/B baseline) until the user has heard them and picked. On merge,
 and keeps the universal haptics (press feedback is the app's, not the body's
 voice). The advance / focus / timer variants on the same page remain pending the
 same audition.
+## Stage 6 — metadata export: JSON sidecars (2026-12-06)
+
+The archive already recorded everything worth keeping (per-frame `exposureMeta`:
+body, film, ISO, EV dial, flash, focus, AE lock + meter reading, timestamp) but
+could only export pixels. Stage 6 makes the record itself exportable — as JSON
+sidecars that pair with each image.
+
+**What ships.** `storage/archive.js` gains `frameSidecar(r, i)` (one frame's
+record: the file name its image downloads as, numbering, UTC exposure time,
+camera identity from the catalog — id/name/year/format/lens, film identity —
+id/name/ISO/process, and the exposure block — ISO in use, EV comp, flash, focus
+mode/distance, `focus_simulated`, `ae_lock`, `meter_ev`) and `rollMetadata(r)`
+(roll block + every sidecar + the journal). `metadataBytes()` encodes either.
+The roll viewer grows a METADATA (.json) button beside DOWNLOAD ROLL (.zip):
+roll-level export from the roll view, the single frame's sidecar from the frame
+view; scans hide it.
+
+**The honesty clause.** Every sidecar and every roll export carries the same
+note: these are simulation images, the metadata describes the simulated
+exposure and the real camera/stock it references, it is not sensor data from a
+physical camera. The key set is fixed — `test/metadata-check.mjs` pins the
+exact schema, walks the whole export for any sensor-ish key (gps/serial/sensor/
+imei/owner/mac/lens_code), and traces every value back to the frame's `meta`
+and the catalogs. Nothing is invented: focus distances are settings (marked
+`focus_simulated` when the body's distance was a simulation), exposures are
+computations, and no GPS, serials, or measured values ever appear.
+
+**Naming fix that came with it.** Archive downloads used to go through
+`download(url, n)`, which prefixes the CURRENTLY LOADED film's id — a Portra
+frame downloaded while Gold 200 sat in the camera came down wearing the wrong
+film's name. `downloadFile(url, name)` now names archive exports exactly
+(`roll_<id>_<n>.jpg`, `scan_<id>.jpg`), matching the sidecar's `file` field;
+the current-camera escape-hatch download keeps the film-id naming, where it is
+correct. Contact-sheet naming is Stage 7 territory.
+
+**Tests.** `test/metadata-check.mjs` (headless Chrome, real shot+developed
+roll): schema pinned, values traced to `meta` and the catalogs, honesty note
+present, file names match, JSON round-trips, METADATA button wired in both
+viewers. archive-check (10/10) and controls-check (70/70) still green.
+
+**Not yet:** the whole-roll ZIP still carries the flat `frame_NN.jpg` +
+roll.json shape. Stage 7 folds these sidecars into the
+`POCKETROLL_ROLL_001/{Originals,Developed,ContactSheet,Metadata,Journal.json}`
+archive with the contact sheet inside and the optional PDF.

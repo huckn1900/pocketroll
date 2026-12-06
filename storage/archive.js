@@ -193,3 +193,59 @@ function downloadBytes(bytes, name){
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([bytes])); a.download = name; a.click();
 }
+
+/* ---------- metadata export (Stage 6): JSON sidecars ----------
+   What the app actually knows about each frame, written down and nothing more:
+   the simulated exposure recorded at the instant of the shutter, the real camera
+   and stock it references (catalog facts), and an honest note that these are
+   simulation images. Never sensor data from a physical camera — no invented GPS,
+   serial numbers, or measured distances; the key set is fixed and pinned by
+   test/metadata-check.mjs. Stage 7 folds these sidecars into the whole-roll zip. */
+const SIDECAR_NOTE = 'POCKETROLL 35 renders these images with a film-simulation engine. '
+  + 'This record describes the simulated exposure and the real camera and stock it '
+  + 'references (catalog facts). It is not sensor data from a physical camera; '
+  + 'distances are settings the app was dialled into, exposures are computed values.';
+function frameSidecar(r, i){
+  const f = r.frames[i]; if (!f) return null;
+  const m = f.meta || {};
+  const cam = (state.cameras || []).find(c => c.id === m.camId) || null;
+  const film = (state.films || []).find(x => x.id === m.filmId) || null;
+  return {
+    file: `roll_${r.id}_${i + 1}.jpg`,
+    frame: i + 1,
+    of_frames: r.frames.length,
+    roll_id: r.id,
+    exposed_utc: Number.isFinite(m.ts) ? new Date(m.ts).toISOString() : null,
+    camera: cam ? { id: cam.id, name: `${cam.brand} ${cam.model}`, year: cam.year ?? null,
+                    format: cam.format || null,
+                    lens: cam.lens ? `${cam.lens.focal_mm}mm ${cam.lens.aperture}` : null } : null,
+    film: film ? { id: film.id, name: `${film.brand} ${film.name}`, iso: film.iso ?? null,
+                   process: film.process ?? null } : null,
+    exposure: {
+      iso_in_use: m.iso ?? null,
+      ev_comp_stops: Number.isFinite(m.ev) ? m.ev : 0,
+      flash: m.flash || 'off',
+      focus: m.focus || null,
+      focus_dist: m.focusDist || null,
+      focus_simulated: !!m.sim,
+      ae_lock: !!m.aeLock,
+      meter_ev: Number.isFinite(m.meterEv) ? m.meterEv : null,
+    },
+    simulation: SIDECAR_NOTE,
+  };
+}
+function rollMetadata(r){
+  const j = typeof journalFor === 'function' ? journalFor(r.id) : null;
+  return {
+    simulation: SIDECAR_NOTE,
+    roll: {
+      id: r.id, film: r.film, camera: r.cam, iso: r.iso ?? null, format: r.format || '',
+      status: r.status || '', notes: r.notes || '',
+      loaded_utc: Number.isFinite(r.loadedAt) ? new Date(r.loadedAt).toISOString() : null,
+      developed_utc: Number.isFinite(r.developedAt) ? new Date(r.developedAt).toISOString() : null,
+    },
+    frames: r.frames.map((f, i) => frameSidecar(r, i)).filter(Boolean),
+    journal: j || null,
+  };
+}
+function metadataBytes(obj){ return new TextEncoder().encode(JSON.stringify(obj, null, 2)); }
