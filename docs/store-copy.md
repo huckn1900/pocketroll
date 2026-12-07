@@ -9,9 +9,9 @@ App name **POCKETROLL** is invented (no third-party trademark collision found in
 - **Short description (≤80):** `A real film camera on your phone: 36 frames per roll, develop later, keep the sheet.`
 - **Full description (≤4000):**
   > POCKETROLL is not a filter app. It is the experience of shooting film — the look comes from the experience, not the other way around.
-  > Pick a body from 18 cameras (Olympus Trip 35, Canon AF35M, Yashica T4, Contax T2, Ricoh GR1v, Minolta TC-01, Lomo LC-A…) and load one of 28 films (Ilford HP5+ & FP4, Kodak Gold, Portra, Ektar, Fujifilm Velvia, Cinestill 800T…). Each stock has its own color science — tone curves, split-toning, halation, ISO-appropriate grain — and your roll keeps it from loading to archive.
+  > Pick a body from 18 camera bodies (5 free; 13 more with Pro — Olympus Trip 35, Canon AF35M, Yashica T4, Contax T2, Ricoh GR1v, Minolta TC-01, Lomo LC-A…) and load one of 50 finished film stocks (5 free; 45 more with Pro — Ilford HP5+ & FP4, Kodak Gold, Portra, Ektar, Fujifilm Velvia, Cinestill 800T…). Each stock has its own color science — tone curves, split-toning, halation, ISO-appropriate grain — and your roll keeps it from loading to archive.
   > The ritual is the product: only 36 exposures per roll; shutter and film-advance feedback with every shot; frames stay LATENT until you develop the whole roll in the darkroom; every developed roll prints an automatic contact sheet and lands in a dated film archive. Opening the back door before developing fogs your frames — like a real camera. The interface is the back of a compact camera: LCD viewfinder readout, frame counter, DX canister label, film door. Your roll follows the film, not the camera — swapping bodies never resets it. Works offline. No account, no data leaves your device.
-  > Full roll: the Pro unlock gives you every finished film stock — the classic library and the Cinema Collection, our own original stocks inspired by cinema's visual language (no film frames, stills or studio branding used) — and every camera body; US$4.99 one-time; your code unlocks the app, permanently.
+  > Full roll: the free set is 5 films + 5 bodies so you can feel the whole ritual first; the Pro unlock (US$4.99 one-time) adds every other finished film stock — the classic library and the Cinema Collection, our own original stocks inspired by cinema's visual language (no film frames, stills or studio branding used) — and the other 13 camera bodies; your code unlocks the app, permanently, on one device.
   > *Kodak, Fujifilm, Ilford, Olympus, Canon, Nikon, Yashica, Contax, Ricoh, Minolta and Lomo are trademarks of their respective owners. POCKETROLL is independent and not affiliated with or endorsed by any brand; names are used descriptively only.*
 - **Category:** Apps for Entertainment → Photography. **Pricing:** deferred — today the web demo sells off-store (Payhip license code); if listed later: free app (classic 5+5) + one-time Pro unlock IAP.
 - **Privacy:** no data collected; all processing on-device (declare "No data collected" in the data-safety form).
@@ -23,6 +23,36 @@ App name **POCKETROLL** is invented (no third-party trademark collision found in
 - **Keywords:** film, analog, 35mm, grain, retro, camera, vintage, roll, develop, halation, kodak
 - **Description:** same body as Play full description, trimmed to ~3 paragraphs + the trademark disclaimer line. Category: Photo & Video. Pricing: free + one-time "full film shelf" IAP.
 - Screenshots: use `test/calibration.html` grid crops + app UI shots (cream body, viewfinder, counter).
+
+## Payhip product page (live: https://payhip.com/b/ajTMF)
+
+The live page is the store. Its copy must stay in step with the app and with the delivery
+file (`payhip/PocketRoll35-Pro-Activation-Guide.txt`) — one story, three places.
+
+**Unified numbers (v65):** 50 finished film stocks (5 free + 45 with Pro) · 18 camera bodies
+(5 free + 13 with Pro) · US$4.99 one-time · one device per license · Expansion Packs sold
+separately and never folded into the Pro promise.
+
+**Activation steps (identical in page, guide and app):** buy → unique license key in the
+receipt → open https://pocketroll35.pages.dev → SETTINGS → ENTER YOUR PRO CODE → CHECK CODE.
+One device per key; changing phone or clearing site data = email the receipt to
+pocketroll35@gmail.com and the operator releases the binding (`license-admin.mjs reset`).
+Refund = key deactivated at the next online check; offline never revokes.
+
+**Audit findings (2026-12-06, read-only — store changes need the owner's confirmation):**
+1. Live page still says **15 FILM STOCKS / 10 CAMERA BODIES** (v42-era numbers). Replace with
+   the unified numbers above.
+2. Delivery file on the page is still the old **1 KB TXT** (pre-v65 README). Replace with
+   `payhip/PocketRoll35-Pro-Activation-Guide.txt` (3.2 KB: activation, one-device rule,
+   refund + transfer policy, trademarks).
+3. The page shows an **"On Sale" badge at $4.99 / $4.99** — no discount exists. Remove the
+   sale pricing so the one-time price reads clean.
+4. Keep: "Generate unique license keys" checked (the whole license chain depends on it),
+   trademark disclaimer, contact route pocketroll35@gmail.com.
+5. Product imagery: nine real v65 screenshots in `payhip/page-shots/` (finder, shelf with
+   Locked · Pro chips, locked-stock preview with UNLOCK PRO, camera bag, body preview,
+   settings PRO facts, manual PRO ACCESS, archive, contact sheet) + the 15 s demo
+   `reels/demo-15s.mp4` are ready to upload.
 
 ## If store review pushes back on brand names
 Fallback plan (invented shelf names, same params in films.json): `Tri-X → TRINITY 400`, `HP5+ → SILVERLINE 400`, `Portra 160 → PORCELAIN 160`, `Gold 200 → MARIGOLD 200`, `Velvia → VERDE 50`, `Cinestill 800T → CINEBURG 800T`, etc. — keep `story`/`status` metadata internal only. The engine reads ids, so renaming display names is a JSON-only change.

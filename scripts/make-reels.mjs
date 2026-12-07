@@ -266,6 +266,25 @@ Object.assign(REELS, {
   },
 });
 
+/* Batch 4 (v65): the 15-second store demo — the whole ritual in one breath: real scene in
+   the finder, shutter, latent frames, the darkroom, the developed roll on the deck page, and
+   finally a locked Pro stock with its UNLOCK PRO button (what the US$4.99 actually buys). */
+Object.assign(REELS, {
+  'demo-15s': {
+    params: '?cam=trip35&film=gold200&fresh=1',
+    steps: [
+      { wait: 1600 }, { eval: SCENE_DAY }, { wait: 1500 }, { frames: 14 },   // the real street lives in the finder
+      { eval: 'capture()' }, { frames: 8 },                                   // shutter → latent frame
+      { eval: 'capture()' }, { frames: 5 },                                   // second exposure, strip fills
+      { eval: 'developRoll()' }, { frames: 40 },                              // the full darkroom ritual
+      { eval: "openDeck('roll')" }, { wait: 800 }, { frames: 16 },            // developed strip + CONTACT SHEET
+      { eval: "openFilmPreview(state.films.find(x => x.id === 'doublex'))" }, { wait: 600 }, { frames: 20 },
+      { eval: "(() => { const s = document.querySelector('#filmPreview .sheet'); if (s) s.scrollTo({ top: s.scrollHeight }); })()" }, { wait: 500 },
+      { frames: 6, ms: 200 },                                                 // hold on UNLOCK PRO — US$4.99
+    ],
+  },
+});
+
 const wanted = argv.only ? [argv.only] : Object.keys(REELS);
 for (const name of wanted) {
   if (!REELS[name]) { console.error('unknown reel: ' + name); process.exit(1); }
