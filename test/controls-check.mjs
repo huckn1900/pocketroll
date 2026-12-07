@@ -18,6 +18,7 @@
    Usage: node test/controls-check.mjs <base-url> */
 import { spawn } from 'node:child_process';
 import { chromeBin, tmpProfile } from './browser.mjs';
+import { entitleInit } from './test-credential.mjs';
 
 const base = process.argv[2];
 const chrome = chromeBin(); // DSH_CHROME overrides the browser executable — see test/browser.mjs
@@ -51,9 +52,20 @@ const evalIn = async (expr, timeout = 40000) => {
 };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 await send('Page.enable');
+/* v65: every load path is entitlement-gated, so this suite runs entitled — a locally signed
+   test credential (operator key) seeded before the app's scripts run, with the license
+   service's /status answer stubbed so boot's background re-check keeps the grant. The gating
+   itself is asserted by license-check.mjs in free mode; this suite tests the engine. */
+const entitleSrc = await entitleInit('controls-check');
+if (entitleSrc) await send('Page.addScriptToEvaluateOnNewDocument', { source: entitleSrc });
+else console.log('WARNING: scratch/license-key.json not found — running free; Pro-body checks will fail');
 const ok = [];
 const check = (cond, pass, fail) => { const line = cond ? `PASS ${pass}` : `FAIL ${fail}`; ok.push(line); console.log(line); };
-const J = async (url, expr, ms = 2600, timeout = 40000) => { await send('Page.navigate', { url }); await sleep(ms); return await evalIn(expr, timeout); };
+/* v65: the load path is entitlement-gated (that is the point of the security upgrade), so a
+   suite that tests every body's controls must run entitled — the same state the owner-key
+   hook produces (WEB_LICENSE = 'all'). The gating itself is tested by license-check.mjs,
+   which asserts the free-mode refusals; this suite tests the engine with the gate open. */
+const J = async (url, expr, ms = 2600, timeout = 40000) => { await send('Page.navigate', { url }); await sleep(ms); return await evalIn("WEB_LICENSE = 'all'; " + expr, timeout); };
 
 /* ── 1. capability gate: controls only appear on bodies that really had them ── */
 const GATE = `(async () => {
@@ -314,42 +326,12 @@ const sh = await J(`${base}/index.html?cam=trip35&film=gold200&autoshot=1&shots=
 check(sh && sh.bottom > 40, 'a notebook prints its line on the sheet edge', JSON.stringify(sh));
 check(sh && sh.top === 0, 'the top band stays untouched — the edge print only carries the notebook', JSON.stringify(sh));
 
-/* ── 8. Pro unlock at boot: offline keeps a cached license; a refund re-locks honestly ── */
-/* The network answer boot re-verifies against is replaced BEFORE app scripts run, through an
-   init script the browser injects into every new document — the same path a real dead
-   network or a real refund takes, just controlled. */
-const addInit = await send('Page.addScriptToEvaluateOnNewDocument', { source: `
-  const mode = localStorage.getItem('pocketroll-test-fetch');
-  if (mode) {
-    const f0 = window.fetch;
-    window.fetch = (u, o) => String(u).includes('payhip.com/api/v2/license')
-      ? (mode === 'fail'
-        ? Promise.reject(new TypeError('network down'))
-        : Promise.resolve(new Response(
-            JSON.stringify({ data: { enabled: false, email: 'buyer@example.com' } }),
-            { status: 200, headers: { 'content-type': 'application/json' } })))
-      : f0(u, o);   // everything else — version check, assets — stays real
-  }
-` });
-const initId = addInit.result.identifier;
-const LIC = `(async () => {
-  await new Promise(r => setTimeout(r, 1800));   // boot's honest re-verify happens here
-  const chips = [...document.querySelectorAll('#filmList .stchip')].map(e => e.textContent);
-  return { unlocked: chips.some(t => t.includes('● Unlocked')), locked: chips.some(t => /🔒/.test(t)),
-    kept: !!localStorage.getItem('pocketroll-license'), lic: licenseOk };
-})()`;
-await J(`${base}/index.html`, `(async () => {
-  localStorage.setItem('pocketroll-license', JSON.stringify({ key: 'BOOT-TEST-KEY', at: Date.now() }));
-  localStorage.setItem('pocketroll-test-fetch', 'fail');
-  return 'seeded';
-})()`, 2200);
-const off = await J(`${base}/index.html`, LIC, 3600);
-check(off.unlocked && off.kept && off.lic === true, 'a dead network never revokes a cached license — the app stays unlocked offline', JSON.stringify(off));
-await J(`${base}/index.html`, `(async () => { localStorage.setItem('pocketroll-test-fetch', 'refund'); return 'refund mode'; })()`, 2200);
-const refunded = await J(`${base}/index.html`, LIC, 3600);
-check(refunded.locked && !refunded.kept && refunded.lic === false, 'a refunded key re-locks at boot and clears the cache', JSON.stringify(refunded));
-await J(`${base}/index.html`, `(async () => { localStorage.removeItem('pocketroll-test-fetch'); localStorage.removeItem('pocketroll-license'); return 'cleared'; })()`, 2000);
-await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: initId });
+/* ── 8. Pro unlock lifecycle — moved to test/license-check.mjs (v65) ──
+   The v64 phase here seeded a bare localStorage key and stubbed payhip.com; v65 grants Pro
+   only from a server-signed credential verified locally, and the browser never talks to
+   Payhip. The whole lifecycle — fabricated records refused, signed credential grants,
+   offline grace, refund re-lock, tamper/expiry/wrong-product refusal, legacy-key migration
+   — is tested far more thoroughly by test/license-check.mjs against the live service. */
 
 /* ── 8b. typography hierarchy (Round 49): labels that are READ are Sentence case; labels that
    are PRINTED stay print; the sizes sit on the ladder. Same rules for classic, Cinema
@@ -365,7 +347,7 @@ const TYPE = `(async () => {
     text: j.textContent.trim(), px: px(j), ls: cs(j).letterSpacing }));
   const caps = [...document.querySelectorAll('.brandcap')].map(c => c.textContent.trim());
   const chips = [...document.querySelectorAll('#filmList .stchip')].map(e => e.textContent.trim());
-  const badChips = chips.filter(t => !/^(?:●|🔒 )?(Selected|Available|Unlocked|Locked · Pro|Coming Soon)$/.test(t));
+  const badChips = chips.filter(t => !/^(?:(?:●|🔒) )?(Selected|Available|Unlocked|Locked · Pro|Coming Soon)$/.test(t));
   return {
     tabs, deckTabs, heads, jheads, caps, badChips,
     namePx: px(document.querySelector('.item.filmitem .t')),

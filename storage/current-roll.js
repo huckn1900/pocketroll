@@ -130,6 +130,14 @@ function restoreCurrentRoll(rec){
     toast(`this roll pairs a ${filmFormats(f).join('/')} stock with a ${camFilmFormat(c)} body · it stays on record, not loaded`);
     return false;
   }
+  /* The entitlement gate follows the record: a roll shot with Pro gear stays on record —
+     its photos are never touched — until a verified code opens that gear again. Every
+     caller keeps the record safe when this returns false (the waiting shelf, the boot
+     fallback): nothing is deleted, nothing is reinterpreted. */
+  if (!entitled(f) || !entitled(c)) {
+    toast('this roll was shot with Pro gear · it stays on your record — every photo is untouched · unlock Pro to load it again');
+    return false;
+  }
   applyFilm(f);
   loadCamera(c, { quiet: true });
   state.rollId = rec.id; state.loadedAt = rec.loadedAt || Date.now();

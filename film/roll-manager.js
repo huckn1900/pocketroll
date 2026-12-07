@@ -39,6 +39,16 @@ function unloadFilm(){
   renderHud();
 }
 function loadFilm(f, { force = false } = {}){
+  /* The entitlement gate is the gate everywhere: a Pro stock cannot be threaded into the
+     camera by ANY route — shelf button, boot parameter, restored record, backup. The
+     refusal changes nothing: the roll in the camera and its exposed frames stay exactly as
+     they are, and the shelf keeps saying LOCKED until a verified code opens it. Note what
+     `force` is and is not: it governs the roll lifecycle (an empty chamber versus a roll
+     that must be resolved first) — it never governs the entitlement. */
+  if (!entitled(f)){
+    toast(`${f.name} is a Pro stock · unlocks with a one-time Pro code — GET PRO in ⚙ Settings`);
+    return false;
+  }
   /* A stock made for another roll size cannot be threaded into this body — and this refusal
      changes nothing: the roll in the camera and its exposed frames stay exactly as they are. */
   if (!filmFits(f, state.cam)){

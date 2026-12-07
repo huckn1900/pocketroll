@@ -643,6 +643,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .brandcap:first-child{border-top:none;padding-top:0;margin-top:4px}
 /* film preview page: samples come from the POCKETROLL engine on a neutral body */
 .pvsamples{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+/* the camera preview's plate: the body's own glyph, enlarged on the same 44×44 drawing —
+   the bag's silhouette language, one size up, centred like a specimen card */
+.cpdraw{display:flex;justify-content:center;align-items:center;padding:10px 0 4px}
+.cpdraw svg{width:110px;height:110px}
 .pvcell{background:var(--dark);border-radius:8px;overflow:hidden}
 .pvimg{width:100%;display:block}
 .pvcap{font-family:'PC Mono',ui-monospace,monospace;font-size:8px;letter-spacing:.12em;color:var(--dim);padding:5px 8px}
@@ -1362,6 +1366,23 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
   </div>
 </div>
 
+<!-- ── CAMERA PREVIEW page: the bag's answer for a body you cannot carry yet — the same
+     logic the film shelf uses: the body's own drawing, its spec sheet, what it is, and when
+     it is Pro, the price and the store, plainly. Opening it loads nothing. ── -->
+<div class="modal" id="camPreview">
+  <div class="sheet">
+    <button class="closebtn" data-close>✕</button>
+    <h2 id="cpTitle">camera</h2>
+    <div class="cpdraw" id="cpDraw"></div>
+    <div class="note" id="cpMeta"></div>
+    <div class="pvstory" id="cpVibe"></div>
+    <div class="spec on" id="cpSpec"></div>
+    <button class="getpro" id="cpBuy" style="display:none">UNLOCK PRO — US$4.99</button>
+    <button class="darkbtn" id="cpClose">CLOSE</button>
+    <div class="prohint" id="cpHint"></div>
+  </div>
+</div>
+
 <!-- ── ARCHIVE page: darkroom records; ALL FRAMES for quick browsing ── -->
 <div class="modal" id="galleryModal">
   <div class="sheet">
@@ -1419,11 +1440,14 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     <button class="darkbtn small" id="openManual">USER MANUAL — the full booklet: load, shoot, develop, keep</button>
     <div class="divide"></div>
     <!-- business: free web demo → Pro unlock US$4.99 one-time (a Payhip license key) →
-         expansion packs later. Buying happens on Payhip; the code unlocks THIS app. -->
+         expansion packs later. Buying happens on Payhip; the code unlocks THIS app. v65: the
+         code is verified by our license service (the store secret never ships), and the unlock
+         it returns is a signed credential with a limited offline window — see the manual. -->
     <button class="getpro" id="getPro">GET PRO · US$4.99 ONE-TIME</button>
     <div class="coderow"><input id="proCode" placeholder="ENTER YOUR PRO CODE" autocomplete="off"><button class="darkbtn small" id="verifyCode">CHECK CODE</button></div>
     <div class="prohint" id="proStatus">buy once · your code arrives with the receipt · enter it here to unlock every finished film and camera</div>
-    <div class="prohint">a code unlocks this browser · it stays working offline · a refunded code locks again</div>
+    <div class="prohint" id="proFacts"></div>
+    <div class="prohint">your code is verified by the store · the unlock keeps working offline for a while · a refunded code locks again at the next online check</div>
     <!-- legal: the short version of the manual's TRADEMARKS notice, placed next to the
         purchase action where brand names were just listed above -->
     <div class="prohint">POCKETROLL is an independent emulation · not affiliated with or endorsed by Kodak, Fujifilm, Ilford or any film or camera maker · the film and camera names here identify the products our engine models after and are trademarks of their owners · full notice in the USER MANUAL</div>
@@ -1616,6 +1640,39 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
         app is configured. POCKETROLL 35 is a web application, not a native App Store or Google
         Play application. Installing it does not guarantee that photographs already held in your
         browser carry over to the installed version — export a backup from the Archive first.</div></div>
+
+    <div class="divide"></div>
+    <!-- PRO ACCESS — the store section of the booklet. The counts below are filled from the
+         profiles themselves at runtime (app.js fillCatalogFacts), so this page can never
+         drift from the shelves. Darkroom / Contact Sheet / 36-frame rolls are camera ritual,
+         not content: they are never described as Pro. -->
+    <h2>PRO ACCESS</h2>
+    <div class="note">the one paid unlock · no subscription · your code never expires while your purchase stands</div>
+
+    <div class="mkdef"><div class="k">WHAT PRO UNLOCKS</div>
+      <div class="v">The free set is <span id="mkFreeSet">the classic five films and five bodies</span>.
+        Pro adds <span id="mkProFilms">45</span> finished film profiles and <span id="mkProCams">13</span>
+        camera bodies — every locked shelf item, unlocked in this app. The Darkroom, the Contact
+        Sheet and the 36-frame rolls are part of the camera itself: they stay free for everyone,
+        always. Expansion Packs are separate products and are not included in the Pro price.</div></div>
+
+    <div class="mkdef"><div class="k">BUYING AND ACTIVATION</div>
+      <div class="v">1 Buy POCKETROLL 35 · PRO on Payhip (US$4.99, one-time).<br>
+        2 Your licence code arrives with the receipt email.<br>
+        3 Open SETTINGS → enter the code → CHECK CODE.<br>
+        4 The code is verified online, then the unlock is kept on this device and keeps
+        working offline for a while.</div></div>
+
+    <div class="mkdef"><div class="k">ONE DEVICE PER CODE</div>
+      <div class="v">A code is activated on one device at a time. Changed your phone, or cleared
+        your browser data? Email your receipt to pocketroll35@gmail.com and the code will be
+        released for re-activation on your new device. No accounts, no fingerprints — the rule
+        is simply one active device per code.</div></div>
+
+    <div class="mkdef"><div class="k">REFUNDS</div>
+      <div class="v">A refunded code stops working the next time the app checks in online.
+        Your photographs are never touched — the camera simply returns to the free films, and
+        every roll you already developed stays in your Archive.</div></div>
 
     <div class="divide"></div>
     <h2>DISCLAIMER</h2>

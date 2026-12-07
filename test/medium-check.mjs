@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 import { spawn } from 'node:child_process';
 import { chromeBin, tmpProfile } from './browser.mjs';
+import { entitleInit } from './test-credential.mjs';
 
 const base = process.argv[2];
 const ok = [];
@@ -81,6 +82,12 @@ const evalIn = async (expr, timeout = 30000) => {
 };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 await send('Page.enable');
+/* v65: the medium-format bodies and 120 stocks are Pro — this suite runs entitled via a
+   locally signed test credential (see test-credential.mjs); the gating itself is asserted
+   by license-check.mjs. */
+const entitleSrc = await entitleInit('medium-check');
+if (entitleSrc) await send('Page.addScriptToEvaluateOnNewDocument', { source: entitleSrc });
+else console.log('WARNING: scratch/license-key.json not found — running free; medium-format checks will fail');
 
 /* ── A. Pentax 6×7 + Portra 400 120 ───────────────────────────────────── */
 await send('Page.navigate', { url: `${base}/index.html?cam=p67&film=portra400-120&autoshot=1&shots=3` });

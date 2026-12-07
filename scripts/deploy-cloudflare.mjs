@@ -63,7 +63,27 @@ if (!proj.success) {
 
 const files = [];
 for (const rel of FILES) {
-  const bytes = await readFile(`${root}/${rel}`);
+  let bytes = await readFile(`${root}/${rel}`);
+  /* Production build separation: the production surface ships with test mode OFF. The
+     working tree stays in test mode (the local suites and the GitHub line run against
+     it) — only the uploaded bytes are switched here; the source tree is never rewritten.
+     A missing test-mode marker means the app changed shape: refuse rather than ship an
+     unknown build mode. */
+  if (rel === 'app.js') {
+    const src = bytes.toString('utf8');
+    if (!src.includes("const BUILD_MODE = 'test'")) {
+      throw new Error('app.js: the test-mode marker "const BUILD_MODE = \'test\'" is missing — refusing to ship an unknown build mode');
+    }
+    bytes = Buffer.from(src.replace("const BUILD_MODE = 'test'", "const BUILD_MODE = 'production'"));
+  }
+  /* Secret scan: no store secret or API token may ever ship, in any text asset. The
+     license Worker holds the Payhip secret now — the browser surface must stay clean. */
+  if (/\.(js|json|html|webmanifest|svg)$/.test(rel)) {
+    const text = bytes.toString('utf8');
+    for (const leak of ['prod_sk_', 'cfat_', 'ghp_']) {
+      if (text.includes(leak)) throw new Error(`${rel}: refused to ship — file contains a secret marker (${leak}…)`);
+    }
+  }
   files.push({ path: rel, bytes });
 }
 
@@ -208,6 +228,13 @@ console.log(home);
 // verify the live app carries THIS build (marker read from the local file, never hardcoded)
 const localBuild = (String(await readFile(root + '/app.js')).match(/BUILD = '([^']+)'/) || [])[1] || 'none';
 console.log('/app.js contains live build marker:', localBuild, '/', appjs.includes(localBuild));
+if (!appjs.includes(localBuild)) throw new Error('production app.js does not carry the live build marker — the release did not land');
+// the production surface must be the production build: test hooks inert, no owner override
+if (!appjs.includes("BUILD_MODE = 'production'")) throw new Error('production app.js is not in production mode — refusing to call this release shipped');
+// the browser surface must stay free of store secrets
+const licJs = await (await fetch(prodBase + '/licensing/license.js', { headers: { 'Cache-Control': 'no-cache' } })).text();
+if (licJs.includes('prod_sk_')) throw new Error('served licensing/license.js contains a store secret — STOP, rotate the Payhip secret');
+console.log('production mode + secret-free license.js verified');
 await verifyShell(prodBase);
 
 const deps = await (await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/pages/projects/${project}/deployments`, {

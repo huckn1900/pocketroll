@@ -83,6 +83,13 @@ function rollCapacity(){ return (state.cam && state.cam.frames) || 36; }
 function camFilmFormat(c){ return (c && c.gate && c.gate.film) || '135'; }
 function gateKey(c){ return c?.gate ? `${c.gate.film}:${Math.round(c.gate.aspect * 1000) / 1000}` : '135'; }
 function loadCamera(c, { quiet = false } = {}){
+  /* The entitlement gate is the gate everywhere: a Pro body cannot be picked up by ANY
+     route — bag tap, boot parameter, restored record. The refusal changes nothing: the
+     body in hand and the roll it holds stay exactly as they are. */
+  if (!entitled(c)){
+    toast(`${c.brand} ${c.model} is a Pro body · unlocks with a one-time Pro code — GET PRO in ⚙ Settings`);
+    return false;
+  }
   const otherGate = state.cam ? gateKey(c) !== gateKey(state.cam) : false;
   let unloaded = false, hadRoll = false, rethreaded = false;
   if (state.rollId && otherGate){

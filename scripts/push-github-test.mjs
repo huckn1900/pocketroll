@@ -29,6 +29,10 @@ let app = await readFile(appPath, 'utf8');
 let sw = await readFile(swPath, 'utf8');
 const build = (app.match(/BUILD = 'pocketroll-v(\d+)'/) || [])[1];
 if (!build) throw new Error('no BUILD version in app.js');
+/* The test line IS a test build: URL hooks live and the owner key answers there. The
+   production mode switch happens only in the Cloudflare upload bytes — the committed
+   source (and therefore this branch) must carry test mode. Refuse anything else. */
+if (!app.includes("const BUILD_MODE = 'test'")) throw new Error('the GitHub line must ship test mode — refusing to push a production-mode source');
 app = app.replace(/BUILD = 'pocketroll-v(\d+)'/, `BUILD = 'pocketroll-test-${build}'`);
 sw = sw.replace(/CACHE = 'pocketroll-v(\d+)'/, `CACHE = 'pocketroll-test-${build}'`);
 if (!app.includes(`BUILD = 'pocketroll-test-${build}'`)) throw new Error('BUILD constant not found');
@@ -47,8 +51,8 @@ let served = '';
 for (let i = 0; i < 12; i++) {
   const res = await fetch(`${site}/app.js?cb=${Date.now()}`);
   const text = await res.text();
-  if (text.includes(`BUILD = 'pocketroll-test-${build}'`)) {
-    served = `served app.js carries test marker pocketroll-test-${build}`;
+  if (text.includes(`BUILD = 'pocketroll-test-${build}'`) && text.includes("BUILD_MODE = 'test'")) {
+    served = `served app.js carries test marker pocketroll-test-${build} + test mode`;
     break;
   }
   await new Promise(r => setTimeout(r, 10000));

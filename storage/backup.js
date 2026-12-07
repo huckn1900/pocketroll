@@ -341,11 +341,13 @@ async function applyBackup(v){
       state.rollId = null; state.frames = []; state.developed = false; state.sheet = null;
       if (restoreCurrentRoll(inCamera)) camNote = ` · ${inCamera.frames.length} latent frames went back into the camera`;
       else {
-        /* the gear could not be loaded: the record stays on the shelf as waiting, never in the camera */
+        /* the gear could not be loaded — it is missing from the library, or it is Pro gear
+           this browser has no verified code for: the record stays on the shelf as waiting,
+           never in the camera, and every photo in the file is untouched either way */
         inCamera.pending = true;
         try { await idbPut(inCamera); } catch {}
         state.waiting = [...(state.waiting || []), inCamera];
-        camNote = ' · the roll names gear this app no longer has · it stays on record on the ROLL page';
+        camNote = ' · that roll stays on record on the ROLL page — its gear is not loadable here (missing, or Pro without a verified code) · every photo in your file is untouched';
       }
     } else {
       state.waiting = [...(state.waiting || []).filter(w => w.id !== inCamera.id), inCamera];

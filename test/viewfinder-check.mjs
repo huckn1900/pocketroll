@@ -18,6 +18,7 @@
 import { spawn } from 'node:child_process';
 import { chromeBin, tmpProfile } from './browser.mjs';
 import { writeFileSync } from 'node:fs';
+import { entitleInit } from './test-credential.mjs';
 
 const url = process.argv[2];
 const out = process.argv[3] || 'test/out-viewfinder.png';
@@ -261,6 +262,12 @@ const probe = `(async () => {
 })()`;
 
 await send('Page.enable');
+/* v65: every body's viewfinder is asserted, Pro bodies included — the suite runs entitled via
+   a locally signed test credential (see test-credential.mjs); the gating itself is asserted
+   by license-check.mjs. */
+const entitleSrc = await entitleInit('viewfinder-check');
+if (entitleSrc) await send('Page.addScriptToEvaluateOnNewDocument', { source: entitleSrc });
+else console.log('WARNING: scratch/license-key.json not found — running free; Pro-body viewfinders will fail');
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 await send('Page.navigate', { url });
 await new Promise(r => setTimeout(r, 3500)); // boot + assets fetch

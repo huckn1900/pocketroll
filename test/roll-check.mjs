@@ -176,6 +176,7 @@ const lic = JSON.parse(await evalIn(`(async () => { try {
   const camCard = [...document.querySelectorAll('.camitem.locked')][0];
   if (camCard) camCard.click();
   const afterCamTry = { cam: state.cam?.id };
+  const cp = document.getElementById('camPreview'); if (cp) cp.classList.remove('open'); // v65: a locked body answers with its preview page
   document.querySelector('#deckModal [data-close]').click();
   return JSON.stringify({ proFilms: proFilms.length, proFits: proFits.length, hiddenOther, soonFilms: soonFilms.length, freeFilms: freeFilms.length,
     proCams: proCams.length, lockChips, soonChips, availChips, selChips, camLockChips, gateNote, bagNote,
@@ -190,7 +191,7 @@ check(lic.availChips + lic.selChips === lic.freeFilms && lic.soonChips === lic.s
   `shelf states do not match the tiers (${JSON.stringify(lic)})`);
 check(/this body takes 135 rollfilm/.test(lic.gateNote || '') && !lic.bagNote,
   `the shelf states the roll size the body in hand takes: "${(lic.gateNote || '').slice(0, 60)}…"`, `shelf does not state the roll size (${JSON.stringify([lic.gateNote, lic.bagNote])})`);
-check(lic.pvBtn === 'UNLOCK WITH PRO' && /Pro code/.test(lic.pvHint || ''), `a PRO stock offers purchase, not loading: "${lic.pvBtn}"`, `preview button wrong (${lic.pvBtn})`);
+check(lic.pvBtn === 'UNLOCK PRO — US$4.99' && /Pro code/.test(lic.pvHint || ''), `a PRO stock offers the store directly, not loading: "${lic.pvBtn}"`, `preview button wrong (${lic.pvBtn})`);
 check(lic.afterUnlock?.film === lic.before?.film && lic.afterUnlock?.rollId === lic.before?.rollId, 'trying a PRO stock leaves the roll in the camera alone', `the roll changed (${JSON.stringify(lic)})`);
 check(lic.afterCamTry?.cam === lic.before?.cam, 'trying a PRO body leaves the camera alone', `the body changed (${JSON.stringify(lic.afterCamTry)})`);
 

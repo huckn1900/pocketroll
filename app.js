@@ -2,6 +2,21 @@
    Data source of truth: assets/cameras.json + assets/films.json (material library). */
 'use strict';
 
+/* Build mode — the one switch that separates the released web from the test line.
+   'test'  = development + the personal GitHub line: URL test hooks live, the owner key works.
+   'production' = the released web: every test hook is inert, the owner override cannot answer,
+   and Pro comes only from a server-verified license credential (licensing/license.js).
+   The Cloudflare deploy rewrites this constant for the production upload and refuses to ship
+   anything else (scripts/deploy-cloudflare.mjs); the committed source is the test mode the
+   local suites run against. */
+const BUILD_MODE = 'test';
+const TEST_BUILD = BUILD_MODE === 'test';
+/* Every test hook reads the URL through this one object. In production it is EMPTY, so
+   ?cam= ?film= ?preview= ?gate= ?key= ?autoshot= ?shots= ?dev= ?date= ?hud= ?ev= ?timer=
+   ?focus= ?code= ?scans= ?plan= ?page= ?feed= are inert no matter what a visitor types —
+   the gate is checked where the parameter is read, never only in the UI. */
+const Q = TEST_BUILD ? new URLSearchParams(location.search) : new URLSearchParams('');
+
 const $ = (id) => document.getElementById(id);
 const clamp01 = (x) => x < 0 ? 0 : x > 1 ? 1 : x;
 const hexToRgb = (h) => ({ r: parseInt(h.slice(1,3),16)/255, g: parseInt(h.slice(3,5),16)/255, b: parseInt(h.slice(5,7),16)/255 });
@@ -787,7 +802,7 @@ function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
 
 /* test hook: ?feed=0.56 pretends the sensor feed is a phone held portrait, so the window's
    tall path can be measured without a real camera. Nothing in the app ever passes a number. */
-const FEED_OVERRIDE = parseFloat(new URLSearchParams(location.search).get('feed')) || 0;
+const FEED_OVERRIDE = parseFloat(Q.get('feed')) || 0; // test hook only — Q is empty in production
 
 let vfAspect = 0;
 /* The vertical room a screen leaves unused below the film strip belongs to the finder: the
@@ -1368,20 +1383,103 @@ function cameraState(c){ return entitled(c) ? 'avail' : 'lock'; }
 function proHint(){
   toast('PRO · one-time US$4.99 — buy once on Payhip, then enter your code in ⚙ Settings');
 }
+/* Licence UI helpers. The status line is the only place the credential state is narrated:
+   expiry date when unlocked, the honest reason when it is not. */
+function setProStatus(msg){ const el = $('proStatus'); if (el) el.textContent = msg; }
+function credDate(ms){ try { return new Date(ms).toISOString().slice(0, 10); } catch { return '—'; } }
+/* The online re-check behind an offline grant: refunds and device transfers surface here.
+   A network blip is never a revocation — only the server's own verdict locks the shelves.
+   The server re-verifies with Payhip at most once a day per key, so this stays cheap. */
+async function licenseRecheck(key){
+  const r = await licenseStatus(key);
+  if (r.ok) {
+    storeCredential(r); // sliding renewal: the credential in hand never goes stale while online
+    setProStatus('unlocked · valid until ' + credDate(r.expUntil) + ' · re-checked when online');
+    return;
+  }
+  if (r.reason === 'offline' || r.reason === 'server-offline' || r.reason === 'rate-limited') return;
+  licenseOk = false; clearCredential(); buildLists();
+  setProStatus(r.reason === 'refunded' ? 'this code was refunded · the camera is back to the free films'
+    : r.reason === 'device-limit' ? 'this code is activated on another device · email your receipt to pocketroll35@gmail.com to transfer it'
+    : 'that code is no longer recognised · enter the one on your receipt');
+}
+/* The local half of the licence decision, awaited BEFORE the first shelf is drawn and before
+   any gear decision (boot stock, in-camera roll restore). Only the signature check runs here —
+   milliseconds, no network — so a verified buyer's shelves and rolls all see the grant from
+   the first frame; without the await, boot would demote their Pro roll to "waiting" on every
+   reload because licenseOk resolved one microtask too late. The online re-check and the
+   legacy-key migration stay in the background: offline is never a revocation. */
+async function verifyStoredLicense(){
+  const cred = storedCredential();
+  if (cred) {
+    const v = await verifyCredential(cred.cred);
+    if (v.ok) {
+      licenseOk = true;
+      setProStatus('unlocked · valid until ' + credDate(v.payload.exp) + ' · re-checked when online');
+      if (cred.key) licenseRecheck(cred.key); // background: a refund surfaces at the next online check
+    } else {
+      clearCredential();
+      setProStatus(v.reason === 'expired'
+        ? 'your Pro pass expired · connect once and CHECK CODE to renew it'
+        : 'the saved license could not be verified · enter the code from your receipt');
+    }
+  } else {
+    migrateLegacyLicense().then(r => {
+      if (r.migrated) {
+        licenseOk = true; buildLists();
+        setProStatus('unlocked · valid until ' + credDate(r.expUntil) + ' · re-checked when online');
+      } else if (r.cleared) {
+        setProStatus('that saved code is no longer recognised · enter the one on your receipt');
+      }
+      // pending (offline) or skipped: nothing granted, nothing deleted — the hint survives
+    });
+  }
+}
+/* The shelves are the catalogue: every number the store copy prints is counted from the
+   profiles themselves, so adding a stock or a body can never leave a stale figure behind.
+   Coming-soon profiles are not promised — Pro unlocks what is finished today. */
+function catalogCounts(){
+  const fin = (state.films || []).filter(f => f.status !== 'coming');
+  const cams = (state.cameras || []).filter(c => c.status !== 'coming');
+  return {
+    films: fin.length,
+    filmsFree: fin.filter(f => f.tier === 'free').length,
+    filmsPro: fin.filter(f => f.tier === 'pro').length,
+    filmsExpansion: fin.filter(f => f.tier === 'expansion').length,
+    cams: cams.length,
+    camsFree: cams.filter(c => c.tier === 'free').length,
+    camsPro: cams.filter(c => c.tier === 'pro').length,
+  };
+}
+/* Every count this app prints about its own library comes from the profiles themselves —
+   the settings fact line and the manual's PRO section share one source, so shelves, store
+   copy and booklet can never disagree about what is in the box. */
+function fillCatalogFacts(){
+  const n = catalogCounts();
+  const pf = $('proFacts');
+  if (pf) pf.textContent = `the free set: ${n.filmsFree} films + ${n.camsFree} bodies · Pro adds ${n.filmsPro} finished film profiles and ${n.camsPro} camera bodies · one-time US$4.99 · no subscription · Expansion Packs sold separately`;
+  const mf = $('mkFreeSet'); if (mf) mf.textContent = `${n.filmsFree} free film profiles and ${n.camsFree} free camera bodies`;
+  const mp = $('mkProFilms'); if (mp) mp.textContent = String(n.filmsPro);
+  const mc = $('mkProCams'); if (mc) mc.textContent = String(n.camsPro);
+}
 /* The owner key: a personal unlock for the owner's own test instances (the GitHub line is
    one). The URL param `key` is checked against a SHA-256 hash, so the secret itself never
    ships in served code — a visitor without it keeps the released free tier. A match opens
    every finished profile in THIS browser and is remembered across visits; it is the owner's
-   working unlock, not a store path — the product still unlocks with a Payhip licence code. */
+   working unlock, not a store path — the product still unlocks with a Payhip licence code.
+   THE PRODUCTION WEB HAS NO OWNER OVERRIDE: TEST_BUILD is false there, so this returns
+   false for every input — URL param, cached key, anything. The released app answers only
+   to a server-verified license credential. */
 const OWNER_KEY_HASH = '0b1a73e81b373b4606fdefef1568a80fc3ef7ef4aa2632ca0799cb34002d8184';
-async function ownerKeyOk(q){
-  const cand = q.get('key') || localStorage.getItem('pocketroll-owner-key');
+async function ownerKeyOk(){
+  if (!TEST_BUILD) return false; // the released web: nothing in the URL or storage opens this
+  const cand = Q.get('key') || localStorage.getItem('pocketroll-owner-key');
   if (!cand) return false;
   try {
     const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(cand));
     const hex = [...new Uint8Array(d)].map(v => v.toString(16).padStart(2, '0')).join('');
     if (hex !== OWNER_KEY_HASH) return false;
-    if (q.get('key')) localStorage.setItem('pocketroll-owner-key', cand);
+    if (Q.get('key')) localStorage.setItem('pocketroll-owner-key', cand);
     return true;
   } catch { return false; } // no crypto.subtle (insecure context) → stay gated, never guess
 }
@@ -1665,7 +1763,9 @@ function buildLists(){
       row.onclick = e => { e.stopPropagation(); toggle(); };
       row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); toggle(); } };
       el.onclick = () => {
-        if (st === 'lock'){ proHint(); return; }
+        // a locked body answers with its own preview page — the same logic the film shelf
+        // uses: see what it is, see the price, decide. It never loads by accident.
+        if (st === 'lock'){ openCamPreview(c); return; }
         // a body that holds a different roll refuses the swap until the roll is resolved
         if (!loadCamera(c)) return;
         // the deck stays open on its camera page: the shelf itself says Selected now,
@@ -1818,6 +1918,14 @@ function hideSwapGate(){
   const gate = $('pvSwap'); if (gate) gate.style.display = 'none';
 }
 function tryLoadFilm(f){
+  /* The entitlement gate answers before any lifecycle question: a Pro stock this browser
+     has no verified code for is not "waiting on the roll" — it is locked, and the refusal
+     leaves the camera untouched. Without this the swap gate would offer to develop or fog
+     a roll for a stock that could never be loaded anyway. */
+  if (!entitled(f)){
+    toast(`${f.name} is a Pro stock · unlocks with a one-time Pro code — GET PRO in ⚙ Settings`);
+    return;
+  }
   /* A stock made for another roll size offers no physical choice here — developing or
      fogging the current roll would not make it loadable. The refusal says the format
      fact and leaves the roll untouched. */
@@ -1908,14 +2016,17 @@ async function openFilmPreview(f){
       ? 'test build: open here so the science can be checked · in the released web this stock unlocks with a Pro code'
       : `loads a fresh roll in this body · ${rollCapacity()} frames · swapping bodies never resets it`;
   } else if (st === 'lock'){
-    btn.textContent = 'UNLOCK WITH PRO'; btn.disabled = false;
-    btn.onclick = proHint;
+    /* The locked preview is the purchase decision point, not a dead end: the samples above
+       are what the engine renders with this stock, and the button states the price and opens
+       the store directly. The code line stays for buyers who already hold a code. */
+    btn.textContent = 'UNLOCK PRO — US$4.99'; btn.disabled = false;
+    btn.onclick = () => { window.open(PAYHIP_STORE_URL, '_blank', 'noopener'); };
     /* a discontinued stock must say what the rendering IS, on both states of the page: the
        original lab process no longer exists, so what the engine draws is an approximation —
        the same statement the historical-stock convention asks for in docs/architecture.md. */
     $('pvHint').textContent = disc
-      ? 'discontinued stock · its original lab process no longer exists, so the rendering here is an approximation · unlocks with your Pro code · buy once in ⚙ Settings'
-      : 'finished stock · unlocks with your Pro code · buy once in ⚙ Settings';
+      ? 'discontinued stock · its original lab process no longer exists, so the rendering here is an approximation · unlocks with a one-time Pro code · already bought? enter your code in ⚙ Settings'
+      : 'finished stock · unlocks with a one-time Pro code · already bought? enter your code in ⚙ Settings';
   } else {
     btn.textContent = 'COMING SOON'; btn.disabled = true; btn.onclick = null;
     $('pvHint').textContent = 'preview of the current tuned version · not loadable yet';
@@ -1924,18 +2035,44 @@ async function openFilmPreview(f){
   await renderSamples(f);
 }
 
+/* The body preview — the bag's answer to "what is this body, and what does it take to
+   carry it." The same logic the film shelf uses: the body's own drawing, its spec sheet,
+   its character line, and when it is Pro, the price and the store, plainly. Opening it
+   loads nothing; the camera in hand does not move. */
+function openCamPreview(c){
+  const st = shelfState('cam', c);
+  $('cpTitle').textContent = `${c.brand} ${c.model}`;
+  $('cpDraw').innerHTML = camSvg(c);
+  $('cpMeta').textContent = `${c.year} · ${lensLine(c)} · ${gateLine(c)} · ${c.focus_system}${c.focus_mode ? ` · ${c.focus_mode}` : ''} · ${st === 'lock' ? 'LOCKED · PRO BODY' : 'IN THE FREE SET'}`;
+  $('cpVibe').textContent = c.vibe || '';
+  $('cpSpec').innerHTML = specLines(c);
+  const buy = $('cpBuy'), close = $('cpClose');
+  if (st === 'lock'){
+    buy.style.display = ''; close.style.display = 'none';
+    buy.onclick = () => { window.open(PAYHIP_STORE_URL, '_blank', 'noopener'); };
+    $('cpHint').textContent = 'this body unlocks with a one-time Pro code · US$4.99, no subscription · already bought? enter your code in ⚙ Settings';
+  } else {
+    buy.style.display = 'none'; close.style.display = '';
+    close.onclick = () => $('camPreview').classList.remove('open');
+    $('cpHint').textContent = st === 'unlock'
+      ? 'test build: open here so the body can be tried · in the released web this body unlocks with a Pro code'
+      : 'this body is in the free set · close this page and pick it from the bag';
+  }
+  $('camPreview').classList.add('open');
+}
+
 /* ---------- the user manual ----------
    The booklet itself is print in index.html, not code; only its edition number is written
    here, in one place. Bump it when the camera bag, the film shelf, or the workflows the
    booklet describes change materially — updating a number needs no redesign. */
-const MANUAL_EDITION = '04';
+const MANUAL_EDITION = '05';
 
 /* ---------- build notice ----------
    CACHE in sw.js is bumped on every deploy. The page compares it with the build it was
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v64';
+const BUILD = 'pocketroll-v65';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -1992,28 +2129,33 @@ async function boot(){
     toast('assets load failed: ' + (e && e.message ? e.message : String(e)));
     return;
   }
-  /* The owner key opens this browser before the first shelf is drawn; visitors without
-     it keep seeing the released free tier, and a cached key is re-checked by hash. */
-  const q = new URLSearchParams(location.search);
-  if (await ownerKeyOk(q)) WEB_LICENSE = 'all';
+  /* The owner key (test builds only — production returns false for every input) opens this
+     browser before the first shelf is drawn; visitors without it keep seeing the released
+     free tier, and a cached key is re-checked by hash. */
+  if (await ownerKeyOk()) WEB_LICENSE = 'all';
+  await verifyStoredLicense(); // local signature check first — shelves, boot stock and the restored roll all see the grant
   buildLists();
+  fillCatalogFacts();
   /* Nothing stands in for the sensor. The finder waits for the feed, and the leader screen
      says what it is waiting for while profiles, the pending roll and storage are being read. */
-  const cam = state.cameras.find(c => c.id === q.get('cam')) || state.cameras.find(c => c.id === 'trip35');
+  const cam = state.cameras.find(c => c.id === Q.get('cam')) || state.cameras.find(c => c.id === 'trip35');
   /* The stock chosen at boot must fit the body it will be threaded into: the camera states
      its roll size, so a medium-format ?cam= starts on a 120 stock, and an explicit ?film=
      that cannot fit this body is refused with the reason stated, never silently swapped
      into different gear. The free default stays Gold 200 for every 35mm body. */
-  const reqFilm = state.films.find(f => f.id === q.get('film'));
+  const reqFilm = state.films.find(f => f.id === Q.get('film'));
   if (reqFilm && !filmFits(reqFilm, cam))
     toast(`${reqFilm.name} is ${filmFormats(reqFilm).join('/')} film · ${cam.model} takes ${camFilmFormat(cam)} rollfilm · a stock made for this body was loaded instead`);
+  /* The boot stock is chosen from what this browser may actually thread: a requested or
+     default stock that is Pro without a verified code is never picked, so boot never
+     trips the load gate and leaves the chamber empty. */
   const pref = state.films.find(f => f.id === 'gold200');
-  const fil = (reqFilm && filmFits(reqFilm, cam)) ? reqFilm
-    : (pref && filmFits(pref, cam)) ? pref
-    : (state.films.find(f => filmFits(f, cam)) || state.films[0]);
-  if (q.get('date') === '1') state.opts.date = true; // test hook: force date stamp for this run
+  const fil = (reqFilm && filmFits(reqFilm, cam) && entitled(reqFilm)) ? reqFilm
+    : (pref && filmFits(pref, cam) && entitled(pref)) ? pref
+    : (state.films.find(f => filmFits(f, cam) && entitled(f)) || state.films[0]);
+  if (Q.get('date') === '1') state.opts.date = true; // test hook: force date stamp for this run
   loadCamera(cam, { quiet: true });
-  if (q.get('hud') === 'full') $('vfStage').classList.add('full');
+  if (Q.get('hud') === 'full') $('vfStage').classList.add('full');
   // tapping the finder asks the camera to show its readouts; a body whose finder has none
   // reveals nothing, because that is what its finder has
   $('vfStage').addEventListener('click', () => $('vfStage').classList.toggle('full'));
@@ -2026,7 +2168,7 @@ async function boot(){
      restore must not leave a second empty roll on record behind it. Waiting rolls (pending)
      stay on the shelf until the chamber resolves; if a record's gear is gone from the library
      it is demoted to waiting with the reason stated, never loaded into the wrong camera. */
-  const freshIntent = q.has('cam') || q.has('film') || q.has('autoshot') || q.has('dev') || q.has('fresh');
+  const freshIntent = Q.has('cam') || Q.has('film') || Q.has('autoshot') || Q.has('dev') || Q.has('fresh');
   if (!freshIntent && state.chamber) {
     const rec = state.chamber; state.chamber = null;
     if (restoreCurrentRoll(rec)) {
@@ -2051,23 +2193,10 @@ async function boot(){
   addEventListener('pagehide', () => { flushRollQueue(1200); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushRollQueue(800); });
   checkNewVersion();
-  /* Licence: a code verified once keeps this browser unlocked across visits and offline —
-     the cached grant is applied before anything asks the network. When the network answers
-     it is re-checked honestly: a refunded or unknown code locks the shelves again. */
-  const lic = storedLicense();
-  if (lic) {
-    licenseOk = true; buildLists();
-    const ps = $('proStatus'); if (ps) ps.textContent = 'unlocked · code ' + lic.key;
-    payhipVerify(lic.key).then(r => {
-      if (r.status === 'unknown' || r.status === 'disabled') {
-        licenseOk = false; clearStoredLicense(); buildLists();
-        const ps2 = $('proStatus');
-        if (ps2) ps2.textContent = r.status === 'disabled'
-          ? 'this code was refunded · the camera is back to the free films'
-          : 'that code is no longer recognised · enter the one on your receipt';
-      }
-    });
-  }
+  /* The licence decision already ran at the top of boot (verifyStoredLicense, awaited before
+     the first shelf and every gear choice) — a verified buyer's shelves and in-camera roll see
+     the grant from the first frame. What is left here is only the pagehide/visibility plumbing
+     and the control hooks below. */
   // the finder sleeps when the page goes to the background and wakes on foreground:
   // sensor lifecycle is owned by camera/camera-manager.js
   wireCameraLifecycle();
@@ -2075,18 +2204,18 @@ async function boot(){
   /* Test hooks for the body's own controls (?ev=<stops>, ?timer=2|10, ?focus=<detent>):
      they pass through the same capability gate a tap does — a body without a dial, a lever
      or a focus knob ignores them, exactly as it has no such control. */
-  const qev = Number(q.get('ev')); if (Number.isFinite(qev)) applyEV(qev * 3);
-  const qtm = Number(q.get('timer')); if (qtm === 2 || qtm === 10) selectTimer(qtm);
-  const qfc = Number(q.get('focus')); if (Number.isInteger(qfc)) selectFocus(qfc);
+  const qev = Number(Q.get('ev')); if (Number.isFinite(qev)) applyEV(qev * 3);
+  const qtm = Number(Q.get('timer')); if (qtm === 2 || qtm === 10) selectTimer(qtm);
+  const qfc = Number(Q.get('focus')); if (Number.isInteger(qfc)) selectFocus(qfc);
   /* The leader screen waits for the sensor; the shutter only answers when there is a feed.
      Test hooks fire after that same settlement, exactly as a real first press would. */
   openCamera().then(live => {
     if (!live) return;
-    if (q.get('autoshot') === '1') {
-      const shots = Math.max(1, Number(q.get('shots')) || 3); // ?shots=36 to expose a whole roll
+    if (Q.get('autoshot') === '1') {
+      const shots = Math.max(1, Number(Q.get('shots')) || 3); // ?shots=36 to expose a whole roll
       setTimeout(() => { for (let i = 0; i < shots; i++) capture(); }, 900);
     }
-    if (q.get('dev') === '1') setTimeout(developRoll, 2600); // test hook: develop the roll after autoshots
+    if (Q.get('dev') === '1') setTimeout(developRoll, 2600); // test hook: develop the roll after autoshots
   });
 
   /* The shutter is the release, not a button with a feature menu behind it. Pressing it with
@@ -2160,18 +2289,25 @@ async function boot(){
     const ps = $('proStatus');
     if (!code) { ps.textContent = 'type the code from your receipt'; return; }
     ps.textContent = 'checking…';
-    const r = await payhipVerify(code);
-    if (r.status === 'ok') {
-      licenseOk = true; storeLicense(code.toUpperCase()); buildLists();
-      ps.textContent = 'unlocked · every finished film and body is yours';
+    /* The code is verified by our own license service, which checks it with Payhip and,
+       if it is good, signs a dated credential for this device. The browser never talks to
+       Payhip and never sees a store secret. */
+    const r = await licenseActivate(code);
+    if (r.ok) {
+      licenseOk = true; storeCredential(r); buildLists();
+      ps.textContent = 'unlocked · every finished film and body is yours · valid until ' + credDate(r.expUntil);
       toast('pro unlocked');
-    } else if (r.status === 'unknown') {
+    } else if (r.reason === 'unknown') {
       ps.textContent = 'no such code · check it against your receipt';
-    } else if (r.status === 'disabled') {
-      licenseOk = false; clearStoredLicense(); buildLists();
+    } else if (r.reason === 'refunded') {
+      licenseOk = false; clearCredential(); buildLists();
       ps.textContent = 'this code was refunded · the camera is back to the free films';
-    } else if (r.status === 'offline') {
-      ps.textContent = 'no network right now · a code already unlocked keeps working offline';
+    } else if (r.reason === 'device-limit') {
+      ps.textContent = 'this code is activated on another device · email your receipt to pocketroll35@gmail.com to transfer it';
+    } else if (r.reason === 'offline' || r.reason === 'server-offline') {
+      ps.textContent = 'no network right now · codes are checked online — try again when connected';
+    } else if (r.reason === 'rate-limited') {
+      ps.textContent = 'too many checks from this device today · try again tomorrow';
     } else {
       ps.textContent = 'the store could not check codes right now · try again later';
     }
@@ -2225,27 +2361,27 @@ async function boot(){
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { hideSwapGate(); b.closest('.modal').classList.remove('open'); });
   // test hook: ?page=roll|gallery|settings|bag|manual opens that page directly
   // (roll and bag are the two pages of the camera deck — bag lands on the right page)
-  const page = q.get('page');
+  const page = Q.get('page');
   if (page === 'roll') openDeck('roll');
   if (page === 'gallery') $('galleryModal').classList.add('open');
   if (page === 'settings') $('settingsModal').classList.add('open');
   if (page === 'bag') openDeck('camera');
   if (page === 'manual') $('manualModal').classList.add('open');
   // test hook: ?code=<key> fills the code box in Settings and runs the check like a tap would
-  if (q.get('code')) { $('proCode').value = q.get('code'); $('verifyCode').click(); }
+  if (Q.get('code')) { $('proCode').value = Q.get('code'); $('verifyCode').click(); }
   // test hook: ?preview=<film id> opens that stock's preview page (engine samples)
-  const pvId = q.get('preview');
+  const pvId = Q.get('preview');
   if (pvId){
     const pf = state.films.find(x => x.id === pvId);
     if (pf){
-      const open = () => { openFilmPreview(pf); if (q.get('gate') === '1') tryLoadFilm(pf); };
+      const open = () => { openFilmPreview(pf); if (Q.get('gate') === '1') tryLoadFilm(pf); };
       // ?gate=1 needs a roll with latent frames, so it waits for the autoshots to land
-      if (q.get('gate') === '1' && q.get('autoshot') === '1') setTimeout(open, 2400); else open();
+      if (Q.get('gate') === '1' && Q.get('autoshot') === '1') setTimeout(open, 2400); else open();
     }
   }
   // test hooks: ?scans=1 shows the lab-scan shelf; ?plan=1 shows a restore plan for a sample file
-  if (q.get('scans') === '1'){ $('galleryModal').classList.add('open'); $('tabScans').click(); }
-  if (q.get('plan') === '1'){
+  if (Q.get('scans') === '1'){ $('galleryModal').classList.add('open'); $('tabScans').click(); }
+  if (Q.get('plan') === '1'){
     const px = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2/BEDRwAAA';
     const demo = { app: 'pocketroll', schemaVersion: BACKUP_SCHEMA, exported: new Date().toISOString(),
       counts: { rolls: 1, frames: 2, scans: 1 },

@@ -21,6 +21,7 @@
 import { spawn } from 'node:child_process';
 import { chromeBin, tmpProfile } from './browser.mjs';
 import { writeFileSync } from 'node:fs';
+import { entitleInit } from './test-credential.mjs';
 
 const url = process.argv[2];
 const out = process.argv[3] || 'test/out-ae-lock.png';
@@ -126,6 +127,12 @@ const probe = `(async () => {
 })()`;
 
 await send('Page.enable');
+/* v65: the AE-lock bodies (Contax T2, Hexar AF) are Pro — this suite runs entitled via a
+   locally signed test credential (see test-credential.mjs); the gating itself is asserted
+   by license-check.mjs. */
+const entitleSrc = await entitleInit('ae-lock-check');
+if (entitleSrc) await send('Page.addScriptToEvaluateOnNewDocument', { source: entitleSrc });
+else console.log('WARNING: scratch/license-key.json not found — running free; AE-lock checks will fail');
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 await send('Page.navigate', { url });
 await new Promise(r => setTimeout(r, 4200)); // boot + sensor settlement + film threading
