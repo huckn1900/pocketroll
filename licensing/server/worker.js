@@ -94,10 +94,14 @@ async function nonce(){
 
 /* ---------- signing (the private key never leaves env) ---------- */
 async function signingKeys(env){
+  /* The private key stays NON-extractable and nothing else is derived here: the client verifies
+     with the PUBLIC half embedded in licensing/license.js, so the server never needs the public
+     key at all. (v65.1: an earlier version exported SPKI from this non-extractable key to rebuild
+     a verify-only copy — exportKey on a non-extractable key throws InvalidAccessException, which
+     turned every real activation into a 500. Found by independent review, fixed here. Never make
+     the private key extractable to work around this; the public half is not needed.) */
   const priv = await crypto.subtle.importKey('jwk', JSON.parse(env.LICENSE_SIGNING_KEY), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
-  const spki = await crypto.subtle.exportKey('spki', priv);
-  const pub = await crypto.subtle.importKey('spki', spki, { name: 'ECDSA', namedCurve: 'P-256' }, true, ['verify']);
-  return { priv, pub };
+  return { priv };
 }
 /* credential = B64URL(payloadJSON) + "." + B64URL(ECDSA signature over those exact bytes).
    The client verifies with the public half — same format, defined once here.
@@ -116,9 +120,15 @@ async function payhipVerifyCode(env, code){
     headers: { 'product-secret-key': env.PAYHIP_PRODUCT_SECRET },
   });
   const text = await res.text();
-  if (!text) return { status: 'unknown' }; // Payhip answers an empty body for a key that does not exist
-  let body;
-  try { body = JSON.parse(text); } catch { return { status: 'unknown' }; }
+  /* Body first, status second. The LIVE service answers an unknown key with HTTP 400 and
+     {"data":[],"error":true} — a verdict, not a blip — so a non-2xx carrying a verdict-shaped
+     body is judged by its body; a non-2xx without one (429, 5xx, gateway garbage) is the store
+     speaking badly and maps to the transient server-offline reason no client may revoke over.
+     An empty body on 2xx is the documented "no such key" shape. */
+  let body = null;
+  if (text) { try { body = JSON.parse(text); } catch { body = null; } }
+  if (!body) return { status: res.ok ? (text ? 'server-offline' : 'unknown') : 'server-offline' };
+  if (!res.ok && body.data === undefined && body.error === undefined) return { status: 'server-offline' };
   const data = body.data;
   /* Live behaviour (verified 2026-12): a missing key answers {"data":[],"error":true} — [] is
      truthy, so the not-found test must look at error/array. {"code":...} is an authentication
@@ -136,6 +146,28 @@ async function kvGetJSON(kv, key){
   } catch { return null; }
 }
 
+/* One active device per key. KV is eventually consistent, so read-then-write is NOT atomic:
+   two devices activating in the same instant can both see "no record" and both write. The
+   read-back after our write catches the common interleaving (the other device's record landed
+   before we wrote) and withholds the credential. It narrows the race; it does not close it —
+   closing it needs a strongly consistent store (Durable Object). Evaluated for v65.1 and
+   deliberately NOT migrated: the exposure is a same-instant double activation on one key, the
+   consequence is one extra device holding a credential until its 30-day expiry, and a DO
+   migration is a larger change than this release should carry. Stated as a limitation, not
+   claimed as absolute DRM. */
+async function bindDevice(kv, recKey, deviceId, now){
+  const existing = await kvGetJSON(kv, recKey);
+  if (existing && existing.dev && existing.dev !== deviceId) return false;
+  await kv.put(recKey, JSON.stringify({
+    dev: deviceId,
+    since: existing && existing.since ? existing.since : now,
+    lastSeen: now,
+    resets: existing && typeof existing.resets === 'number' ? existing.resets : 0,
+  }));
+  const back = await kvGetJSON(kv, recKey);
+  return !back || back.dev === deviceId;
+}
+
 /* ---------- endpoints ---------- */
 async function handleActivate(request, env, cors){
   let body;
@@ -150,27 +182,28 @@ async function handleActivate(request, env, cors){
   const rl = await kvGetJSON(env.LICENSE_KV, rlKey);
   const rlN = rl && typeof rl.n === 'number' ? rl.n : 0;
   if (rlN >= RATE_CAP_ACTIVATE) return json({ ok: false, reason: 'rate-limited' }, cors, 429);
-  await env.LICENSE_KV.put(rlKey, JSON.stringify({ n: rlN + 1 }), { expirationTtl: 172800 });
+  // fail open on a KV blip: the cap is abuse prevention, not a security boundary; a store outage
+  // must not block the first paying customer from activating
+  try { await env.LICENSE_KV.put(rlKey, JSON.stringify({ n: rlN + 1 }), { expirationTtl: 172800 }); } catch {}
 
   // 1. the purchase must be real, enabled, and for THIS product
   let v;
   try { v = await payhipVerifyCode(env, code); }
   catch { return json({ ok: false, reason: 'server-offline' }, cors, 502); } // Payhip unreachable — never blame the buyer's key
+  if (v.status === 'server-offline') return json({ ok: false, reason: 'server-offline' }, cors, 502); // 429/5xx/garbage: the store spoke badly, not the buyer
   if (v.status === 'unknown') return json({ ok: false, reason: 'unknown' }, cors);
   if (v.status === 'server-config') return json({ ok: false, reason: 'server-config' }, cors, 502);
   if (v.status === 'disabled') return json({ ok: false, reason: 'refunded' }, cors);
   if (v.productLink !== PRODUCT_KEY) return json({ ok: false, reason: 'wrong-product' }, cors);
 
-  // 2. one active device per key (KV is the record; a support reset deletes it)
-  const recKey = 'act:' + await sha256Hex(code);
-  const rec = await kvGetJSON(env.LICENSE_KV, recKey);
-  if (rec && rec.dev && rec.dev !== deviceId) return json({ ok: false, reason: 'device-limit' }, cors);
+  // 2. the grant is signed FIRST: a signing failure must not leave a device binding behind
   const now = Date.now();
-  await env.LICENSE_KV.put(recKey, JSON.stringify({ dev: deviceId, since: rec && rec.since ? rec.since : now, lastSeen: now, resets: rec && typeof rec.resets === 'number' ? rec.resets : 0 }));
-
-  // 3. the grant: a signed credential the client can verify offline until it expires
   const payload = { p: 'pocketroll35-pro', t: 'pro', d: deviceId, iat: now, exp: now + CRED_TTL_MS, n: await nonce() };
-  const credential = await signCredential(env, payload);
+  const credential = await signCredential(env, payload); // throws → outer catch → 500, nothing bound
+
+  // 3. then the one-active-device record (read-back narrows the KV race; see bindDevice)
+  const recKey = 'act:' + await sha256Hex(code);
+  if (!await bindDevice(env.LICENSE_KV, recKey, deviceId, now)) return json({ ok: false, reason: 'device-limit' }, cors);
   return json({ ok: true, credential, expUntil: payload.exp }, cors);
 }
 
@@ -186,7 +219,7 @@ async function handleStatus(request, env, cors){
   const rl = await kvGetJSON(env.LICENSE_KV, rlKey);
   const rlN = rl && typeof rl.n === 'number' ? rl.n : 0;
   if (rlN >= RATE_CAP_STATUS) return json({ ok: false, valid: false, reason: 'rate-limited' }, cors, 429);
-  await env.LICENSE_KV.put(rlKey, JSON.stringify({ n: rlN + 1 }), { expirationTtl: 172800 });
+  try { await env.LICENSE_KV.put(rlKey, JSON.stringify({ n: rlN + 1 }), { expirationTtl: 172800 }); } catch {}
 
   const now = Date.now();
   const keyHash = await sha256Hex(code);
@@ -220,14 +253,12 @@ async function handleStatus(request, env, cors){
   if (v.productLink !== PRODUCT_KEY) return json({ ok: false, valid: false, reason: 'wrong-product' }, cors);
 
   // device record: same device refreshes; a missing record re-binds (that is the support-reset
-  // recovery path); a record naming another device is the one-device rule doing its job.
-  const recKey = 'act:' + keyHash;
-  const rec = await kvGetJSON(env.LICENSE_KV, recKey);
-  if (rec && rec.dev && rec.dev !== deviceId) return json({ ok: false, valid: false, reason: 'device-limit' }, cors);
-  await env.LICENSE_KV.put(recKey, JSON.stringify({ dev: deviceId, since: rec && rec.since ? rec.since : now, lastSeen: now, resets: rec && typeof rec.resets === 'number' ? rec.resets : 0 }));
-
+  // recovery path); a record naming another device is the one-device rule doing its job. The
+  // credential is signed before the binding is written, so a signing failure binds nothing.
   const payload = { p: 'pocketroll35-pro', t: 'pro', d: deviceId, iat: now, exp: now + CRED_TTL_MS, n: await nonce() };
   const credential = await signCredential(env, payload);
+  const recKey = 'act:' + keyHash;
+  if (!await bindDevice(env.LICENSE_KV, recKey, deviceId, now)) return json({ ok: false, valid: false, reason: 'device-limit' }, cors);
   return json({ ok: true, valid: true, credential, expUntil: payload.exp }, cors);
 }
 

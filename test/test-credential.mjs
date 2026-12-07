@@ -40,6 +40,10 @@ export async function entitleInit(note = 'test-suite'){
   const rec = JSON.stringify({ key: 'SUITE-TEST-KEY', cred, dev: 'suite-device', got: now, expUntil: now + 30 * DAY });
   const statusAnswer = JSON.stringify({ ok: true, credential: cred, expUntil: now + 30 * DAY });
   return `
+    /* Pin the installation id to the one this credential names: the client verifies
+       payload.d against the page's device id before granting (v65.1), so the seeded grant
+       must meet a page whose id IS 'suite-device'. */
+    localStorage.setItem('pocketroll-device-id', 'suite-device');
     localStorage.setItem('pocketroll-license-v2', ${JSON.stringify(rec)});
     const f0 = window.fetch;
     window.fetch = (u, o) => String(u).includes('/status')

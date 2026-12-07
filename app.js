@@ -1204,8 +1204,9 @@ function openScan(s){
 }
 /* Usage statistics — counted from the records this device already keeps: the
    developed rolls in the archive plus the roll still in the camera (its live
-   frames), and the lab scans. Nothing is tracked and nothing leaves the device;
-   these are the numbers the archive itself holds. A frame whose record never
+   frames), and the lab scans. Nothing is tracked; the numbers are the archive's
+   own and stay on this device (license checks are the app's only network
+   calls — see the manual's WHAT LEAVES YOUR DEVICE). A frame whose record never
    settled still counts as an exposure — the count stays honest about what it
    knows, and the body/film tallies only name what was actually recorded. */
 function usageStats(){
@@ -1252,7 +1253,7 @@ function renderUsage(){
   if (u.topFilm) txt += ` · most-used film: ${filmName(u.topFilm.id)} (${u.topFilm.count})`;
   if (u.favorites) txt += ` · ${plural(u.favorites, 'favorite')}`;
   if (u.scans) txt += ` · ${plural(u.scans, 'lab scan')}`;
-  txt += ' — counted from the archive this device keeps; nothing is tracked, nothing leaves here';
+  txt += ' — counted from the archive this device keeps; nothing is tracked, the archive stays here';
   el.style.display = '';
   el.textContent = txt;
 }
@@ -1378,7 +1379,12 @@ function openFrame(r, i){
    calibrated — set it back when that calibration work is done. */
 let WEB_LICENSE = 'free'; // 'free' = production gate · 'all' = every finished profile loadable
 let licenseOk = false; // a verified Payhip code unlocks this browser; cached across visits, re-checked online
-function entitled(item){ return WEB_LICENSE === 'all' || item.tier === 'free' || licenseOk; }
+/* Entitlement is four states, not two: a free profile is free to everyone; a Pro profile is
+   open only to a verified grant; an EXPANSION tier is a separate future purchase and is never
+   part of the Pro promise; a coming-soon profile is promised by nobody. (catalogCounts keeps
+   expansion out of the "finished" totals the store copy prints; this keeps entitlement in
+   agreement with it.) */
+function entitled(item){ return WEB_LICENSE === 'all' || item.tier === 'free' || (licenseOk && item.tier === 'pro'); }
 function cameraState(c){ return entitled(c) ? 'avail' : 'lock'; }
 function proHint(){
   toast('PRO · one-time US$4.99 — buy once on Payhip, then enter your code in ⚙ Settings');
@@ -1388,21 +1394,80 @@ function proHint(){
 function setProStatus(msg){ const el = $('proStatus'); if (el) el.textContent = msg; }
 function credDate(ms){ try { return new Date(ms).toISOString().slice(0, 10); } catch { return '—'; } }
 /* The online re-check behind an offline grant: refunds and device transfers surface here.
-   A network blip is never a revocation — only the server's own verdict locks the shelves.
-   The server re-verifies with Payhip at most once a day per key, so this stays cheap. */
+   Only the server's OWN verdict about the purchase may revoke a standing grant —
+   LICENSE_REVOKE below. Offline, rate-limited, server-error, server-config and unknown are
+   blips about our chain or about nothing; locking a legitimate buyer out because the store
+   hiccuped is the failure this function exists to prevent. */
+const LICENSE_REVOKE = new Set(['refunded', 'wrong-product', 'device-limit']);
+/* Every grant, renewal or revocation bumps this generation. A response computed under an older
+   generation is dropped on arrival: two rechecks in flight (boot + visibility) or a recheck
+   overlapping a fresh CHECK CODE must never let a stale verdict overwrite newer license state. */
+let licenseGen = 0;
+/* A credential the server hands back is not trusted on arrival: it passes the same local
+   signature + product + expiry check as a stored one, and names this installation. */
+async function acceptServerCredential(r){
+  const v = await verifyCredential(r.credential);
+  if (!v.ok) return false;
+  if (v.payload.d && v.payload.d !== licenseDeviceId()) return false;
+  return true;
+}
+function revokeMessage(reason){
+  return reason === 'refunded' ? 'this code was refunded · the camera is back to the free films'
+    : reason === 'device-limit' ? 'this code is activated on another device · email your receipt to pocketroll35@gmail.com to transfer it'
+    : 'that code is no longer recognised · enter the one on your receipt';
+}
 async function licenseRecheck(key){
+  const gen = licenseGen;
   const r = await licenseStatus(key);
+  if (gen !== licenseGen) return; // a newer grant or check happened while we were out — drop this verdict
   if (r.ok) {
+    if (!await acceptServerCredential(r)) return; // refuse a credential this browser cannot verify
+    licenseGen++;
     storeCredential(r); // sliding renewal: the credential in hand never goes stale while online
     setProStatus('unlocked · valid until ' + credDate(r.expUntil) + ' · re-checked when online');
     return;
   }
-  if (r.reason === 'offline' || r.reason === 'server-offline' || r.reason === 'rate-limited') return;
-  licenseOk = false; clearCredential(); buildLists();
-  setProStatus(r.reason === 'refunded' ? 'this code was refunded · the camera is back to the free films'
-    : r.reason === 'device-limit' ? 'this code is activated on another device · email your receipt to pocketroll35@gmail.com to transfer it'
-    : 'that code is no longer recognised · enter the one on your receipt');
+  if (!LICENSE_REVOKE.has(r.reason)) {
+    if (licenseOk) setProStatus('unlocked · we could not confirm with the store right now · your grant stands until it can');
+    return; // the grant stands; nothing about the purchase was decided
+  }
+  licenseGen++;
+  licenseOk = false; clearCredential(); buildLists(); // photos, rolls and archives are never touched by a licence loss
+  setProStatus(revokeMessage(r.reason));
 }
+/* An expired credential stops granting Pro, but the purchase CODE is kept and renews itself the
+   moment we are online — the buyer never has to hunt for the receipt email again. Only a
+   definitive server verdict clears the stored code; a blip leaves it pending. */
+async function renewStored(key){
+  const gen = licenseGen;
+  const r = await licenseStatus(key);
+  if (gen !== licenseGen) return;
+  if (r.ok) {
+    if (!await acceptServerCredential(r)) return;
+    licenseGen++;
+    licenseOk = true;
+    storeCredential(r);
+    buildLists();
+    setProStatus('unlocked · renewed automatically · valid until ' + credDate(r.expUntil) + ' · re-checked when online');
+    return;
+  }
+  if (LICENSE_REVOKE.has(r.reason)) { licenseGen++; clearCredential(); setProStatus(revokeMessage(r.reason)); }
+}
+/* Online, visible-on-screen and a six-hour timer feed one throttled entry point. The server
+   already caps Payhip calls at one per day per key; this caps client chatter on top. */
+let lastRecheckAt = 0;
+async function recheckNow(force){
+  const cred = storedCredential();
+  if (!cred || !cred.key) return;
+  const now = Date.now();
+  if (!force && now - lastRecheckAt < 5 * 60 * 1000) return;
+  lastRecheckAt = now;
+  const v = await verifyCredential(cred.cred);
+  if (v.ok) licenseRecheck(cred.key); else renewStored(cred.key);
+}
+window.addEventListener('online', () => { recheckNow(true); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') recheckNow(false); });
+setInterval(() => recheckNow(false), 6 * 3600 * 1000);
 /* The local half of the licence decision, awaited BEFORE the first shelf is drawn and before
    any gear decision (boot stock, in-camera roll restore). Only the signature check runs here —
    milliseconds, no network — so a verified buyer's shelves and rolls all see the grant from
@@ -1413,15 +1478,21 @@ async function verifyStoredLicense(){
   const cred = storedCredential();
   if (cred) {
     const v = await verifyCredential(cred.cred);
-    if (v.ok) {
+    if (v.ok && (!v.payload.d || v.payload.d === licenseDeviceId())) {
       licenseOk = true;
       setProStatus('unlocked · valid until ' + credDate(v.payload.exp) + ' · re-checked when online');
       if (cred.key) licenseRecheck(cred.key); // background: a refund surfaces at the next online check
+    } else if (v.ok) {
+      // signature good, but bound to a different installation id: not this browser's grant
+      setProStatus('this license is bound to another installation · email your receipt to pocketroll35@gmail.com to move it');
+      if (cred.key) licenseRecheck(cred.key); // the definitive device verdict, if real, arrives there
+    } else if (v.reason === 'expired') {
+      // the grace window closed: Pro stops, the CODE stays and renews itself online
+      setProStatus('your Pro pass expired · we renew it automatically once you are online');
+      if (cred.key) renewStored(cred.key);
     } else {
-      clearCredential();
-      setProStatus(v.reason === 'expired'
-        ? 'your Pro pass expired · connect once and CHECK CODE to renew it'
-        : 'the saved license could not be verified · enter the code from your receipt');
+      clearCredential(); // tampered or unreadable: not a legitimate purchase, forget it
+      setProStatus('the saved license could not be verified · enter the code from your receipt');
     }
   } else {
     migrateLegacyLicense().then(r => {
@@ -2072,7 +2143,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v65';
+const BUILD = 'pocketroll-v65.1';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -2294,12 +2365,18 @@ async function boot(){
        Payhip and never sees a store secret. */
     const r = await licenseActivate(code);
     if (r.ok) {
+      if (!await acceptServerCredential(r)) {
+        ps.textContent = 'the license service returned a credential this browser could not verify · try again later';
+        return;
+      }
+      licenseGen++;
       licenseOk = true; storeCredential(r); buildLists();
       ps.textContent = 'unlocked · every finished film and body is yours · valid until ' + credDate(r.expUntil);
       toast('pro unlocked');
     } else if (r.reason === 'unknown') {
       ps.textContent = 'no such code · check it against your receipt';
     } else if (r.reason === 'refunded') {
+      licenseGen++;
       licenseOk = false; clearCredential(); buildLists();
       ps.textContent = 'this code was refunded · the camera is back to the free films';
     } else if (r.reason === 'device-limit') {

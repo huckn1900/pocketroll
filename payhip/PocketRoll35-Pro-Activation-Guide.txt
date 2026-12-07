@@ -29,6 +29,20 @@ your browser data? Email your receipt to pocketroll35@gmail.com and the code
 will be released for re-activation on your new device. No accounts, no
 fingerprints — the rule is simply one active device per code.
 
+WHAT LEAVES YOUR DEVICE
+Your photographs, rolls, scans, journal and archive stay on your device — the
+app keeps them in its own browser storage and never uploads them. The only
+network calls are license checks: your code and a random per-installation
+device id (not a fingerprint) go to our license service, which verifies the
+code with the store. The service keeps no name, email or payment details.
+
+OFFLINE AND REFRESHES
+The unlock is kept on your device and keeps working offline for 30 days.
+Whenever you are back online the app re-checks your code and renews itself —
+you never need to find the receipt email again. A license that cannot be
+reconfirmed (a refund, or a code moved to another device) is the only thing
+that locks the Pro shelves; your photos are never touched by any of it.
+
 REFUNDS
 A refunded code stops working the next time the app checks in online. Your
 photographs are never touched — the camera returns to the free films, and

@@ -105,6 +105,11 @@ async function setScenario(seed, stub){
   const script = `(() => {
     try {
       localStorage.clear();
+      /* Pin the installation id to the one this suite signs credentials with (payload d above):
+         the client checks payload.d against the page's device id before granting, so the
+         fixture must meet a page whose device id IS 'test-device'. (license.js reads
+         localStorage under 'pocketroll-device-id'.) */
+      localStorage.setItem('pocketroll-device-id', 'test-device');
       const seed = ${JSON.stringify(seed || {})};
       if (seed.cred) localStorage.setItem('pocketroll-license-v2', JSON.stringify(seed.cred));
       if (seed.legacy) localStorage.setItem('pocketroll-license', JSON.stringify(seed.legacy));
