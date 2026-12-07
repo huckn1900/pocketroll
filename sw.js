@@ -37,7 +37,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
   if (u.pathname.includes('/test/') || u.search) return; // dev bypass
-  if (CODE.test(u.pathname)) { e.respondWith(respondNetworkFirst(e.request)); return; }
+  if (CODE.some(re => re.test(u.pathname))) { e.respondWith(respondNetworkFirst(e.request)); return; }
   e.respondWith(
     caches.match(e.request).then(hit => hit || respondNetworkFirst(e.request))
   );

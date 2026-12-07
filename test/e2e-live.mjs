@@ -47,8 +47,14 @@ if (!PHASE) { console.error('usage: node test/e2e-live.mjs <probe|activate|persi
 if (PHASE !== 'probe' && !KEY) { console.error('scratch/e2e-key.txt missing — put the test license key there (never on a command line)'); process.exit(2); }
 
 const PORT = 9551;
+/* Fresh-installation phases wipe their profile BEFORE chrome is spawned: a running chrome
+   holds locks on its user-data-dir, and deleting it underneath the browser is an EPERM. */
+const PROFILE_DIR = PHASE === 'second'
+  ? fileURLToPath(new URL('../scratch/e2e-profile-second', import.meta.url))
+  : PROFILE;
+if (PHASE === 'activate' || PHASE === 'second') rmSync(PROFILE_DIR, { recursive: true, force: true, maxRetries: 6, retryDelay: 700 });
 const proc = spawn(chromeBin(), ['--headless=new', '--disable-gpu', '--no-sandbox',
-  `--user-data-dir=${PHASE === 'second' ? fileURLToPath(new URL('../scratch/e2e-profile-second', import.meta.url)) : PROFILE}`,
+  `--user-data-dir=${PROFILE_DIR}`,
   `--remote-debugging-port=${PORT}`,
   '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'], { stdio: 'ignore', detached: true });
 
@@ -105,7 +111,6 @@ try {
   }
 
   if (PHASE === 'activate') {
-    rmSync(PROFILE, { recursive: true, force: true }); mkdirSync(PROFILE, { recursive: true });
     await boot();
     await openSettings();
     await enterCode(KEY);
@@ -148,8 +153,6 @@ try {
   }
 
   if (PHASE === 'second') {
-    const dir = fileURLToPath(new URL('../scratch/e2e-profile-second', import.meta.url));
-    rmSync(dir, { recursive: true, force: true });
     await boot();
     await openSettings();
     await enterCode(KEY);

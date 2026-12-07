@@ -201,6 +201,47 @@ try {
     const r = await call('/activate', { code: 'FLAKY-1', deviceId: 'dev-k' }, { env: makeEnv({ LICENSE_KV: flaky }) });
     ok(r.json.ok === true, 'rate-counter KV failure does not block activation'); }
 
+  /* ---- KV outage on the DEVICE BINDING store: never a credential, never a bypass ----
+     The rate counter and the daily verdict cache fail open (abuse prevention / optimization).
+     The one-device record must NOT: issuing a Pro credential without a reliable binding would
+     silently defeat the one-device limit, and reading a failure as "no record" would overwrite a
+     legitimate buyer's binding on a blip. Both directions are pinned here. */
+  { kv = mockKV(); payhipValid();
+    const down = { async get(){ throw new Error('kv down'); }, async put(){ throw new Error('kv down'); }, async delete(){ throw new Error('kv down'); } };
+    const r = await call('/activate', { code: 'KV-DOWN-1', deviceId: 'dev-d' }, { env: makeEnv({ LICENSE_KV: down }) });
+    ok(r.status === 503 && r.json.reason === 'server-offline', 'KV outage at activation withholds the credential (503, transient)');
+    ok(r.json.ok === false && !('credential' in r.json), 'no credential is issued without a device binding'); }
+
+  { kv = mockKV(); payhipValid();
+    const r0 = await call('/activate', { code: 'KV-DOWN-2', deviceId: 'dev-d' });
+    ok(r0.json.ok === true, 'baseline: a healthy KV binds the device');
+    const down = { async get(k){ if (k.startsWith('act:')) throw new Error('kv down'); return kv.get(k); }, async put(k, v){ if (k.startsWith('act:')) throw new Error('kv down'); return kv.put(k, v); }, async delete(k){ return kv.delete(k); } };
+    const r = await call('/status', { code: 'KV-DOWN-2', deviceId: 'dev-d' }, { env: makeEnv({ LICENSE_KV: down }) });
+    ok(r.status === 503 && r.json.reason === 'server-offline', 'KV outage at /status is transient, never a revocation'); }
+
+  { kv = mockKV(); payhipValid();
+    /* our own write cannot be verified (the read-back comes back empty): withhold, do not guess */
+    const blind = { async get(k){ return k.startsWith('act:') ? null : kv.get(k); }, async put(k, v){ return kv.put(k, v); }, async delete(k){ return kv.delete(k); } };
+    const r = await call('/activate', { code: 'BLIND-1', deviceId: 'dev-b1' }, { env: makeEnv({ LICENSE_KV: blind }) });
+    ok(r.status === 503 && r.json.reason === 'server-offline', 'unverifiable binding write withholds the credential');
+    ok(!('credential' in r.json), 'the withheld response carries no credential'); }
+
+  { kv = mockKV(); payhipValid();
+    await call('/activate', { code: 'KEEP-1', deviceId: 'dev-keep' });
+    const recKey = actKeys()[0];
+    const before = JSON.parse(kv.m.get(recKey)).dev;
+    /* a failed read of an EXISTING binding must not look like "no record" and overwrite it */
+    const flaky = { async get(k){ if (k.startsWith('act:')) throw new Error('kv down'); return kv.get(k); }, async put(k, v){ if (k.startsWith('act:')) throw new Error('kv down'); return kv.put(k, v); }, async delete(k){ return kv.delete(k); } };
+    const r = await call('/activate', { code: 'KEEP-1', deviceId: 'dev-invader' }, { env: makeEnv({ LICENSE_KV: flaky }) });
+    ok(r.status === 503 && r.json.reason === 'server-offline', 'an invading device is refused while the binding read is down');
+    ok(JSON.parse(kv.m.get(recKey)).dev === before, 'the existing binding is untouched by a KV blip'); }
+
+  { kv = mockKV(); payhipValid();
+    /* the daily verdict cache is an optimization: a blip writing it must not fail /status */
+    const vcFlaky = { async get(k){ return kv.get(k); }, async put(k, v){ if (k.startsWith('vc:')) throw new Error('kv down'); return kv.put(k, v); }, async delete(k){ return kv.delete(k); } };
+    const s = await call('/status', { code: 'VC-FLAKY-1', deviceId: 'dev-vc' }, { env: makeEnv({ LICENSE_KV: vcFlaky }) });
+    ok(s.json.ok === true, 'verdict-cache write failure does not fail /status'); }
+
   /* CORS: the browser gets headers only for known origins; preflight answers 204 */
   { const evil = await call('/health', null, { origin: 'https://evil.example', method: 'GET' });
     ok(evil.headers.get('Access-Control-Allow-Origin') === null, 'unknown origin gets no CORS header');

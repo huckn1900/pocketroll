@@ -146,6 +146,15 @@ async function kvGetJSON(kv, key){
   } catch { return null; }
 }
 
+/* A KV read that throws stays distinguishable from "no record": bindDevice reads with this so a
+   KV blip is never mistaken for an empty store. kvGetJSON (catch → null) remains for the places
+   where a miss and a failure mean the same thing: the rate counter (fail open, abuse prevention
+   only) and the daily Payhip verdict cache (a miss just costs one store call). */
+async function kvGetStrict(kv, key){
+  const raw = await kv.get(key);
+  return raw ? JSON.parse(raw) : null;
+}
+
 /* One active device per key. KV is eventually consistent, so read-then-write is NOT atomic:
    two devices activating in the same instant can both see "no record" and both write. The
    read-back after our write catches the common interleaving (the other device's record landed
@@ -154,18 +163,29 @@ async function kvGetJSON(kv, key){
    deliberately NOT migrated: the exposure is a same-instant double activation on one key, the
    consequence is one extra device holding a credential until its 30-day expiry, and a DO
    migration is a larger change than this release should carry. Stated as a limitation, not
-   claimed as absolute DRM. */
+   claimed as absolute DRM.
+
+   Three outcomes, deliberately: `true` bound · `false` another device holds the key ·
+   `'unavailable'` the record could not be read, written or verified. 'unavailable' WITHHOLDS the
+   credential: a Pro grant is never issued without a reliable device binding (a KV outage must
+   not become a one-device-limit bypass), and a failed read never overwrites an existing binding
+   (that would lock a legitimate buyer out on a blip and corrupt the support-reset record). */
 async function bindDevice(kv, recKey, deviceId, now){
-  const existing = await kvGetJSON(kv, recKey);
+  let existing;
+  try { existing = await kvGetStrict(kv, recKey); } catch { return 'unavailable'; }
   if (existing && existing.dev && existing.dev !== deviceId) return false;
-  await kv.put(recKey, JSON.stringify({
-    dev: deviceId,
-    since: existing && existing.since ? existing.since : now,
-    lastSeen: now,
-    resets: existing && typeof existing.resets === 'number' ? existing.resets : 0,
-  }));
-  const back = await kvGetJSON(kv, recKey);
-  return !back || back.dev === deviceId;
+  try {
+    await kv.put(recKey, JSON.stringify({
+      dev: deviceId,
+      since: existing && existing.since ? existing.since : now,
+      lastSeen: now,
+      resets: existing && typeof existing.resets === 'number' ? existing.resets : 0,
+    }));
+  } catch { return 'unavailable'; }
+  let back;
+  try { back = await kvGetStrict(kv, recKey); } catch { return 'unavailable'; }
+  if (!back) return 'unavailable'; // our own write cannot be verified: withhold, the buyer retries online
+  return back.dev === deviceId;
 }
 
 /* ---------- endpoints ---------- */
@@ -203,7 +223,9 @@ async function handleActivate(request, env, cors){
 
   // 3. then the one-active-device record (read-back narrows the KV race; see bindDevice)
   const recKey = 'act:' + await sha256Hex(code);
-  if (!await bindDevice(env.LICENSE_KV, recKey, deviceId, now)) return json({ ok: false, reason: 'device-limit' }, cors);
+  const bind = await bindDevice(env.LICENSE_KV, recKey, deviceId, now);
+  if (bind === 'unavailable') return json({ ok: false, reason: 'server-offline' }, cors, 503); // no reliable binding, no credential — transient, retry online
+  if (bind === false) return json({ ok: false, reason: 'device-limit' }, cors);
   return json({ ok: true, credential, expUntil: payload.exp }, cors);
 }
 
@@ -235,7 +257,8 @@ async function handleStatus(request, env, cors){
     catch { v = { status: 'server-offline' }; }
     // only positive/negative outcomes are cached — an unreachable store must not freeze a verdict
     if (v.status === 'ok' || v.status === 'disabled') {
-      await env.LICENSE_KV.put(cacheKey, JSON.stringify({ ok: v.status === 'ok', link: v.productLink || '', at: now }), { expirationTtl: Math.round(RECHECK_MS / 1000) + 3600 });
+      // the cache write is an optimization: a KV blip here must not fail the check itself
+      try { await env.LICENSE_KV.put(cacheKey, JSON.stringify({ ok: v.status === 'ok', link: v.productLink || '', at: now }), { expirationTtl: Math.round(RECHECK_MS / 1000) + 3600 }); } catch {}
     }
   } else {
     v = cached.ok ? { status: cached.link === PRODUCT_KEY ? 'ok' : 'wrong-product', productLink: cached.link } : { status: 'disabled' };
@@ -258,7 +281,9 @@ async function handleStatus(request, env, cors){
   const payload = { p: 'pocketroll35-pro', t: 'pro', d: deviceId, iat: now, exp: now + CRED_TTL_MS, n: await nonce() };
   const credential = await signCredential(env, payload);
   const recKey = 'act:' + keyHash;
-  if (!await bindDevice(env.LICENSE_KV, recKey, deviceId, now)) return json({ ok: false, valid: false, reason: 'device-limit' }, cors);
+  const bind = await bindDevice(env.LICENSE_KV, recKey, deviceId, now);
+  if (bind === 'unavailable') return json({ ok: false, valid: false, reason: 'server-offline' }, cors, 503); // transient: the client's cached grant keeps its grace
+  if (bind === false) return json({ ok: false, valid: false, reason: 'device-limit' }, cors);
   return json({ ok: true, valid: true, credential, expUntil: payload.exp }, cors);
 }
 

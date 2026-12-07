@@ -45,6 +45,34 @@ const probe = await send('Runtime.evaluate', {
   })()`,
   awaitPromise: true, returnByValue: true,
 });
-console.log(probe.result?.value ?? JSON.stringify(probe));
+const probeValue = probe.result?.result?.value;
+console.log(probeValue ?? JSON.stringify(probe));
+
+/* Offline navigation regression (added after the CODE-array bug): the fetch handler must
+   actually answer from the precache when the network is gone. A handler that throws (or never
+   responds) looks perfectly healthy online — the browser silently falls back to the network —
+   and only offline navigation exposes it. This is the check that would have caught it. */
+let offlineFail = 0;
+try {
+  const info = JSON.parse(probeValue || '{}');
+  if (info.sw_state === 'activated' || info.sw_state === 'redundant' || info.offline_controller) {
+    await send('Network.enable');
+    await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await send('Page.navigate', { url });
+    let booted = false;
+    for (let i = 0; i < 40; i++) {
+      const r = await send('Runtime.evaluate', { expression: 'typeof state', returnByValue: true }).catch(() => null);
+      if (r && r.result && r.result.result && r.result.result.value === 'object') { booted = true; break; }
+      await new Promise(r => setTimeout(r, 750));
+    }
+    console.log(booted ? 'OFFLINE_NAV: PASS (app boots from the service worker cache)' : 'OFFLINE_NAV: FAIL (offline navigation never reached the app)');
+    if (!booted) offlineFail = 1;
+  } else {
+    console.log('OFFLINE_NAV: SKIP (service worker not active in this run)');
+  }
+} catch (e) {
+  console.log('OFFLINE_NAV: FAIL (' + e.message + ')');
+  offlineFail = 1;
+}
 ws.close(); proc.kill();
-setTimeout(() => process.exit(0), 300);
+setTimeout(() => process.exit(offlineFail ? 1 : 0), 300);
