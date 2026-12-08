@@ -29,6 +29,28 @@ App name **POCKETROLL** is invented (no third-party trademark collision found in
 The live page is the store. Its copy must stay in step with the app and with the delivery
 file (`payhip/PocketRoll35-Pro-Activation-Guide.txt`) — one story, three places.
 
+**Update 2026-12-07:** the live page was re-captured read-only (`scratch/payhip-before.mjs`
+→ `scratch/payhip-before.json` + desktop/mobile screenshots): the v42-era numbers, the
+"On Sale" $4.99/$4.99 badge and the "You will get a TXT (1KB) file" line are all still
+there, exactly as the 12-06 audit found. The full replacement copy, image order, video
+options and dashboard walkthrough are prepared in `payhip/STORE-UPDATE-PACKET.md`; nothing
+on the live store has been changed yet — Payhip's API cannot edit products (coupons +
+license keys only, help.payhip.com/article/347) and the dashboard edit needs the owner's
+login. Note: payhip.com is Cloudflare-blocked for headless Chrome and datacenter fetchers,
+but a headed browser on this machine reaches it fine.
+
+**Update 2026-12-07 (images, owner-final):** the store's image set is **done and frozen**. The
+owner designed, uploaded and approved a 10-image set (`PocketRoll35_Portrait_Reference_Style_NoFooter.zip`:
+01 cover + 02–10 content) in a simple, real, photography-magazine style — real PocketRoll 35
+sample frames, full-bleed with sparse text, original proportions (no crop/stretch), grain kept.
+The cover keeps POCKETROLL 35 · "A camera, not a filter." · Shoot · Develop · Archive · 50 film
+profiles · 18 cameras; the nine content images carry independent theme titles and no repeated
+brand/tagline/footer furniture. The packet's §5 screenshot order is superseded. **These images
+are not to be redesigned, and any future product image must stay in this style.** The remaining
+packet edits (title/description/FAQ/delivery file/price display) are still pending owner action.
+With the visuals closed, the phase focus is traffic and the first real sale
+(`docs/commercialization-progress.md`).
+
 **Unified numbers (v65):** 50 finished film stocks (5 free + 45 with Pro) · 18 camera bodies
 (5 free + 13 with Pro) · US$4.99 one-time · one device per license · Expansion Packs sold
 separately and never folded into the Pro promise.
