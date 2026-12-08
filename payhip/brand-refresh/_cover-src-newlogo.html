@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- REVIEW-ONLY brand-refresh cover variant: identical layout/palette to _cover-src.html,
+    except the old film-can SVG is replaced by the owner-approved logo master
+    (assets/brand/pocketroll-logo.png, rendered at 430x430, cream ground kept intact).
+    NOT published: the live store uses the owner's final 10-image set (freeze 2026-12-07).
+    Render: node scripts/make-cover.mjs --src brand-refresh/_cover-src-newlogo.html --out payhip/brand-refresh/cover-newlogo.png -->
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 1000px; height: 1250px; background: #141311; overflow: hidden; }
+  .cond { font-family: "Roboto Condensed", sans-serif; }
+  .mono { font-family: "IBM Plex Mono", monospace; }
+  .holes { position: absolute; left: 58px; right: 58px; display: flex; justify-content: space-between; }
+  .holes.top { top: 34px; } .holes.bot { top: 1182px; }
+  .holes i { width: 30px; height: 34px; border-radius: 7px; background: #D8C9A9; }
+  .kicker { position: absolute; top: 132px; left: 0; right: 0; text-align: center; color: #cfc5b4; font-size: 19px; letter-spacing: .34em; }
+  .rule { position: absolute; top: 182px; left: 60px; right: 60px; border-top: 2px solid #cfc5b4; }
+  .title { position: absolute; top: 232px; left: 0; right: 0; text-align: center; color: #D8C9A9; font-size: 104px; font-weight: 700; letter-spacing: .015em; line-height: 1; }
+  .title .num { color: #D94B37; }
+  .mark { position: absolute; top: 392px; left: 0; right: 0; margin: 0 auto; display: block; width: 430px; height: 430px; }
+  .rule.thin { position: absolute; top: 842px; left: 60px; right: 60px; border-top: 1px solid #827763; }
+  .lede { position: absolute; top: 884px; left: 0; right: 0; text-align: center; color: #D8C9A9; font-size: 29px; letter-spacing: .08em; }
+  .sub { position: absolute; top: 948px; left: 0; right: 0; text-align: center; color: #a99a82; font-size: 22px; letter-spacing: .05em; }
+  .edition { position: absolute; top: 1072px; left: 180px; right: 180px; display: flex; align-items: center; gap: 24px; }
+  .edition .r { flex: 1; border-top: 1px solid #827763; }
+  .edition span { color: #827763; font-size: 15px; letter-spacing: .22em; }
+  .grain { position: absolute; inset: 0; pointer-events: none; }
+</style>
+<div class="holes top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="kicker mono">PRO LICENSE · 35 MM</div>
+<div class="rule"></div>
+<div class="title cond">POCKETROLL <span class="num">35</span></div>
+<img class="mark" src="../../assets/brand/pocketroll-logo.png" alt="PocketRoll 35">
+<div class="rule thin"></div>
+<div class="lede mono">A 35mm film camera. In your browser.</div>
+<div class="sub mono">Your license key unlocks every film and every camera.</div>
+<div class="edition mono"><span class="r"></span><span>POCKETROLL 35 · PRO LICENSE · US$4.99 ONE-TIME</span><span class="r"></span></div>
+<div class="holes bot"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<svg class="grain" width="1000" height="1250">
+  <filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" stitchTiles="stitch"/></filter>
+  <rect width="1000" height="1250" filter="url(#g)" opacity="0.14" style="mix-blend-mode:screen"/>
+</svg>

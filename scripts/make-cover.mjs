@@ -10,7 +10,7 @@ for (let i = 2; i < process.argv.length; i++) {
   if (process.argv[i].startsWith('--')) { argv[process.argv[i].slice(2)] = process.argv[i + 1]; i++; }
 }
 const out = argv.out || 'payhip/PocketRoll35-cover.png';
-const src = new URL('../payhip/_cover-src.html', import.meta.url).href;
+const src = new URL(argv.src ? '../payhip/' + argv.src : '../payhip/_cover-src.html', import.meta.url).href;
 
 const port = 9533 + Math.floor(Math.random() * 60);
 const proc = spawn(chromeBin(), ['--headless=new', '--disable-gpu', '--no-sandbox',

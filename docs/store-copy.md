@@ -82,5 +82,5 @@ Fallback plan (invented shelf names, same params in films.json): `Tri-X → TRIN
 ## Submission checklist
 1. Play Console account ($25 one-time) → fill data-safety form → closed testing 12 testers × 14 days → open testing → production.
 2. Apple Developer ($99/yr) — deferred; distribution today is web + Payhip license keys. A Capacitor wrap reusing the same engine and the same code is possible later, no store fees yet.
-3. Icon: `icon.png` (512×512, generated from test/icon.html). App screenshots from the running app.
+3. Icon: `assets/brand/pocketroll-icon-512.png` (512×512, downscaled from the approved master by `scripts/make-brand.mjs`). App screenshots from the running app.
 4. Re-verify "POCKETROLL" availability in both stores before paying fees.

@@ -47,8 +47,8 @@ pocketroll/
 │   └── capture.js      the moment of exposure: frame, leak, date stamp, thumbnail, roll record
 ├── assets/             cameras.json · films.json · samples · fonts
 ├── sw.js               shell pre-cache + network-first for code
-├── scripts/            idempotent profile patches + make-icon.mjs (renders the brand mark)
-├── icon.svg · icon.png · icon-192.png    the launcher mark, generated — never hand-edited
+├── scripts/            idempotent profile patches + make-brand.mjs (renders the brand mark)
+├── assets/brand/    the launcher master + generated derivatives — never hand-edited
 └── licensing/          license.js — Payhip license-key verification (data only; UI copy is app.js/index.html)
 ```
 
@@ -586,15 +586,17 @@ read as a washed grey print (verified on the six-grid real-scene render, not by 
   make room; that decision belongs to the user with a backup file in hand), asks for
   `navigator.storage.persist()`, and states what survives refresh and offline. Deleting a roll
   removes its image data from the store and revokes its display URLs.
-- **Brand mark**: `icon.svg`, `icon.png` (512, maskable-safe) and `icon-192.png` are rendered by
--   `node scripts/make-icon.mjs` at the proportions of the original mark: a lid bar above a wide
-   top rim and bottom rim, only the LEFT edge of the body, and a short film strip coming out on
-   the right — the sprocket holes and the carved corner are ground-colour cut-outs, so the mark
-   never uses a third colour — with the `35` in the bundled brand face filling the body. Drawn in
-   `#D94B37`, the exact colour the header prints its `35` in (`--red`), on the splash ground
-   `#141311`. The PNGs are generated, never hand-edited; the manifest points at both sizes and iOS
-   reads `apple-touch-icon`, so an installed shortcut on Android and iPhone gets the same mark.
-   Chrome caches the icon of an already-installed app, so a new mark needs a re-install.
+- **Brand mark**: the single source of truth is the owner-approved raster master
+  `assets/brand/pocketroll-logo-master.png` (1254×1254, cream ground #fef5eb, dark-brown P with
+  the integrated 35mm canister, orange label, six sprocket holes). Every derivative is a
+  **downscale of the master only** — `node scripts/make-brand.mjs` regenerates
+  `pocketroll-logo.png` (1024), `pocketroll-icon-512.png` (any maskable; artwork bbox measured
+  inside the inner-80% safe zone), `pocketroll-icon-192.png`, `pocketroll-favicon.png` (64) and
+  `pocketroll-apple-touch-icon.png` (180) in `assets/brand/`. Rasters are never hand-edited and
+  the mark is never redrawn as SVG. The manifest points at both sizes, iOS reads
+  `apple-touch-icon`, and the splash ground (`manifest.background_color`) is the logo cream so an
+  installed shortcut blends into the mark. Chrome caches the icon of an already-installed app, so
+  a new mark needs a re-install.
 - **Build notice**: `sw.js` only caches `res.ok` responses and never fails a request over a cache
   write; `CACHE` in sw.js and `BUILD` in app.js are bumped together on deploy, and a mismatch shows
   "NEW VERSION AVAILABLE · RELOAD" instead of quietly running an older build.

@@ -63,5 +63,6 @@ any store/dashboard change remain owner-side actions.
 
 | date | change |
 |---|---|
+| 2026-12-07 | brand refresh: every launcher/PWA icon now downscaled from the owner-approved logo master (`assets/brand/`, `scripts/make-brand.mjs`); review-only cover variant in `payhip/brand-refresh/` (store image set untouched); BUILD v65.2 prepared locally, both-surface release pending owner approval |
 | 2026-12-07 | this doc created; image set marked done+frozen; pivot to first sale recorded |
 | 2026-12-07 | v65.1 E2E seven-phase acceptance recorded in v65.1 report |
