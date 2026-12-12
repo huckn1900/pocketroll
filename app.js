@@ -489,13 +489,9 @@ function renderHud(){
   const cam = state.cam;
   const spec = buildViewfinder(cam, $('vfStage'));   // same design id → no rebuild, no layout churn
   paintViewfinder(cam, state, spec);
-  /* the housing carries the app's own diagnostics, not the camera's markings: the ISO of the
-     film in the chamber, and the flash option — a body with no flash cannot offer one */
-  const capable = cam?.hud?.flash === 'on';
-  const fl = $('hudFlash');
-  fl.style.display = capable ? '' : 'none';
-  fl.className = 'v4chip bl' + (capable && state.opts.flash ? ' on' : '');
-  fl.textContent = capable ? (state.opts.flash ? 'FILL' : 'OFF') : '';
+  /* the housing carries the app's own readouts, not the camera's markings: the ISO of
+   the film in the chamber. Flash and focus are not repeated on the glass — the quick
+   row states them once, with the state the body in hand really has. */
   $('hudIso').textContent = state.film ? 'ISO ' + state.film.iso : 'no film';
   /* the exposure-lock mark: the housing states the meter is held, on a body that really has it */
   const ae = $('hudAeLock');
@@ -515,12 +511,31 @@ function renderOpts(){
 function v4Sync(){
   const cam = state.cam;
   const capable = cam?.hud?.flash === 'on';
+  const marks = cam?.focus_sys?.marks || [];
   const fm = cam?.viewfinder?.focus;
   const qv = (id, t) => { const el = $(id); if (el) el.textContent = t; };
   qv('qFlashVal', capable ? (state.opts.flash ? 'ON' : 'OFF') : '—');
-  qv('qFocusVal', fm ? String(fm).toUpperCase() : '—');
+  const fval = marks.length
+    ? String(marks[state.focusSel == null ? marks.length - 1 : state.focusSel].label || fm || '—').toUpperCase()
+    : fm ? String(fm).toUpperCase() : '—';
+  qv('qFocusVal', fval);
   qv('qTimerVal', cam?.self_timer ? (state.timerMode ? state.timerMode + ' SEC' : 'OFF') : '—');
-  qv('v4Mode', fm ? String(fm).toUpperCase() : 'AUTO');
+  /* the quick row's three states: live (rust), off (ink), unavailable (dim, inert — it never
+     opens somewhere else). The title states the reason out loud for a long press or a reader. */
+  const setq = (id, on, off, title) => {
+    const el = $(id); if (!el) return;
+    el.classList.toggle('on', on); el.classList.toggle('off', off); el.title = title;
+  };
+  setq('qFlash', capable && state.opts.flash, !capable,
+    capable ? (state.opts.flash ? 'flash charging · tap to stop' : 'flash off · tap to arm') : 'this body has no flash');
+  setq('qFocus', !!marks.length && state.focusSel != null, !marks.length,
+    marks.length ? 'focus ' + fval + ' · tap to step the detents' : 'this body has no focus control');
+  setq('qTimer', !!state.timerMode, !cam?.self_timer,
+    cam?.self_timer ? (state.timerMode ? 'self-timer ' + state.timerMode + 's · tap to stop' : 'self-timer off · tap to arm') : 'this body has no self-timer');
+  /* the card ellipsizes what the body and the stock are called; the title tells the truth */
+  const cm = $('camModel'), fl = $('filmLine');
+  if (cm) cm.title = cm.textContent;
+  if (fl) fl.title = fl.textContent;
 }
 function v4TabsSync(){
   const deck = $('deckModal')?.classList.contains('open');
@@ -739,7 +754,8 @@ function renderCounter(){
   $('expTotal').textContent = threaded ? `OF ${rollCapacity()} EXP` : 'NO ROLL';
   $('shotDone').textContent = threaded ? `SHOT ${String(state.frames.length).padStart(2, '0')}` : '';
   // a finished roll is a state, not a broken number: the LED goes dark instead of shouting
-  $('counterPlate').classList.toggle('done', threaded && state.shotsLeft === 0);
+  const plate = $('counterPlate') || $('v4instr');
+  if (plate) plate.classList.toggle('done', threaded && state.shotsLeft === 0);
   // v4: the roll's progress as a bar under the number — the arithmetic, drawn
   const bar = $('rollBar');
   if (bar) bar.style.width = threaded ? Math.round((1 - state.shotsLeft / rollCapacity()) * 100) + '%' : '0%';
@@ -844,7 +860,17 @@ function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
 
 /* test hook: ?feed=0.56 pretends the sensor feed is a phone held portrait, so the window's
    tall path can be measured without a real camera. Nothing in the app ever passes a number. */
-const FEED_OVERRIDE = parseFloat(Q.get('feed')) || 0; // test hook only — Q is empty in production
+/* Test automation runs only where the app is under test: a local dev host, or a browser the
+   owner key has unlocked (the key is only stored after its hash matches, so a public visitor
+   cannot plant it). What is gated is the AUTOMATION — auto-shoot, auto-develop, clean-start
+   gear, feed override — never the controls themselves. A public visitor typing ?autoshot=1
+   gets a normal camera; the hook simply does not fire. */
+const LOCAL_HOST = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  || /^192\.168\.\d{1,3}\.\d{1,3}$/.test(location.hostname)
+  || /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(location.hostname)
+  || location.hostname.endsWith('.local');
+const HOOK_STORE = (() => { try { return localStorage.getItem('pocketroll-owner-key') != null; } catch { return false; } })();
+const FEED_OVERRIDE = (LOCAL_HOST || HOOK_STORE) ? (parseFloat(Q.get('feed')) || 0) : 0; // test hook only
 
 let vfAspect = 0;
 /* The vertical room a screen leaves unused below the film strip belongs to the finder: the
@@ -865,10 +891,10 @@ function v4Below(){
   let below = 0;
   for (const el of col.children){
     if (el === card) continue;
-    if (el.classList.contains('v4spacer')){
-      /* the spacer is never content, but the gaps around it are real height the
-         stack spends — counting children without their gaps over-states the room */
-      if (el.offsetParent !== null) below += gap;
+    if (el.classList.contains('v4band')){
+      /* the band is the slack-eater: its height is reserved in finderSlack, but the gap
+         it leaves to the quick row below is real height the stack spends — counted */
+      below += gap;
       continue;
     }
     if (el.offsetParent === null) continue;
@@ -890,7 +916,8 @@ function finderSlack(){
   /* LEFTOVER, not available: the caller grows the room by this signed number, so a
      stack that already spends too much returns negative and the glass gives height
      back — available-minus-current, or the page overflows on the shortest windows. */
-  const available = innerHeight - pb - v4Below() - stage.getBoundingClientRect().top;
+  const available = innerHeight - pb - v4Below() - stage.getBoundingClientRect().top
+    - (matchMedia('(orientation:portrait)').matches ? (innerHeight > 700 ? 150 : innerHeight > 600 ? 128 : 96) : 0);
   return Math.floor(available - (stage.clientHeight || 0));
 }
 /* The rotated page spends its height on the thumb row under the glass and on the card's own
@@ -2215,7 +2242,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.0';
+const BUILD = 'pocketroll-v4.1';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -2228,7 +2255,15 @@ async function checkNewVersion(){
     bar.textContent = 'NEW VERSION AVAILABLE · RELOAD';
     bar.style.display = '';
     bar.onclick = async () => {
-      try { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } catch {}
+      /* Only the registration that owns THIS page is unregistered. On a shared origin — the
+         GitHub preview lines all live under huckn1900.github.io — unregistering every
+         registration would take the other lines' workers down with this one's. */
+      try {
+        const base = location.pathname.endsWith('/') ? location.pathname : location.pathname.replace(/[^/]*$/, '');
+        const scope = location.origin + base;
+        const rs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(rs.filter(r => r.scope === scope).map(r => r.unregister()));
+      } catch {}
       location.reload();
     };
   } catch {}
@@ -2276,6 +2311,7 @@ async function boot(){
      browser before the first shelf is drawn; visitors without it keep seeing the released
      free tier, and a cached key is re-checked by hash. */
   if (await ownerKeyOk()) WEB_LICENSE = 'all';
+  const HOOKS_OK = LOCAL_HOST || HOOK_STORE || await ownerKeyOk();
   await verifyStoredLicense(); // local signature check first — shelves, boot stock and the restored roll all see the grant
   buildLists();
   fillCatalogFacts();
@@ -2296,7 +2332,7 @@ async function boot(){
   const fil = (reqFilm && filmFits(reqFilm, cam) && entitled(reqFilm)) ? reqFilm
     : (pref && filmFits(pref, cam) && entitled(pref)) ? pref
     : (state.films.find(f => filmFits(f, cam) && entitled(f)) || state.films[0]);
-  if (Q.get('date') === '1') state.opts.date = true; // test hook: force date stamp for this run
+  if (Q.get('date') === '1' && HOOKS_OK) state.opts.date = true; // test hook: force date stamp for this run
   loadCamera(cam, { quiet: true });
   if (Q.get('hud') === 'full') $('vfStage').classList.add('full');
   // tapping the finder asks the camera to show its readouts; a body whose finder has none
@@ -2311,7 +2347,7 @@ async function boot(){
      restore must not leave a second empty roll on record behind it. Waiting rolls (pending)
      stay on the shelf until the chamber resolves; if a record's gear is gone from the library
      it is demoted to waiting with the reason stated, never loaded into the wrong camera. */
-  const freshIntent = Q.has('cam') || Q.has('film') || Q.has('autoshot') || Q.has('dev') || Q.has('fresh');
+  const freshIntent = HOOKS_OK && (Q.has('cam') || Q.has('film') || Q.has('autoshot') || Q.has('dev') || Q.has('fresh'));
   if (!freshIntent && state.chamber) {
     const rec = state.chamber; state.chamber = null;
     if (restoreCurrentRoll(rec)) {
@@ -2347,18 +2383,18 @@ async function boot(){
   /* Test hooks for the body's own controls (?ev=<stops>, ?timer=2|10, ?focus=<detent>):
      they pass through the same capability gate a tap does — a body without a dial, a lever
      or a focus knob ignores them, exactly as it has no such control. */
-  const qev = Number(Q.get('ev')); if (Number.isFinite(qev)) applyEV(qev * 3);
-  const qtm = Number(Q.get('timer')); if (qtm === 2 || qtm === 10) selectTimer(qtm);
-  const qfc = Number(Q.get('focus')); if (Number.isInteger(qfc)) selectFocus(qfc);
+  const qev = Number(Q.get('ev')); if (HOOKS_OK && Number.isFinite(qev)) applyEV(qev * 3);
+  const qtm = Number(Q.get('timer')); if (HOOKS_OK && (qtm === 2 || qtm === 10)) selectTimer(qtm);
+  const qfc = Number(Q.get('focus')); if (HOOKS_OK && Number.isInteger(qfc)) selectFocus(qfc);
   /* The leader screen waits for the sensor; the shutter only answers when there is a feed.
      Test hooks fire after that same settlement, exactly as a real first press would. */
   openCamera().then(live => {
     if (!live) return;
-    if (Q.get('autoshot') === '1') {
+    if (HOOKS_OK && Q.get('autoshot') === '1') {
       const shots = Math.max(1, Number(Q.get('shots')) || 3); // ?shots=36 to expose a whole roll
       setTimeout(() => { for (let i = 0; i < shots; i++) capture(); }, 900);
     }
-    if (Q.get('dev') === '1') setTimeout(developRoll, 2600); // test hook: develop the roll after autoshots
+    if (HOOKS_OK && Q.get('dev') === '1') setTimeout(developRoll, 2600); // test hook: develop the roll after autoshots
   });
 
   /* The shutter is the release, not a button with a feature menu behind it. Pressing it with
@@ -2404,8 +2440,8 @@ async function boot(){
   });
   window.addEventListener('pointerup', clearPress);
   window.addEventListener('pointercancel', clearPress);
-  // the camera deck opens on the roll page — the roll in the camera is what matters at the shutter
-  $('openDeck').onclick = () => openDeck('roll');
+  // v4: BODY keeps its label — it opens the bag of bodies, which is what the label says
+  $('openDeck').onclick = () => openDeck('camera');
   $('deckRollTab').onclick = () => deckShow('roll');
   $('deckCamTab').onclick = () => deckShow('camera');
   $('deckTrack').addEventListener('scroll', deckSync, { passive: true });
@@ -2415,9 +2451,23 @@ async function boot(){
   wireJournalForm(JFIELDS_VIEW, () => viewerRoll && viewerRoll.id, 'jRollSave', 'journal saved with the roll record');
   // v4 entries: the thumb and the Archive tab open the archive; the tab bar switches
   // sections; the quick row flips what the body in hand really offers.
-  $('v4Thumb').onclick = () => { $('galleryModal').classList.add('open'); v4TabsSync(); };
+  $('v4Thumb').onclick = () => {
+    /* the thumb is the last roll itself: with an archive it opens THAT roll's viewer — the
+       direct way to the pictures; with none it opens the roll shelf. The Archive tab always
+       opens the shelf: the two entries answer different questions. */
+    const latest = state.rolls && state.rolls[0];
+    if (latest) openRoll(latest);
+    else { $('galleryModal').classList.add('open'); v4TabsSync(); }
+  };
   $('v4CamRow').onclick = () => openDeck('camera');
-  $('v4FilmRow').onclick = () => openDeck('roll');
+  $('v4FilmRow').onclick = () => {
+    /* film selection: the roll page holds the shelf, so the row lands on the shelf itself */
+    openDeck('roll');
+    requestAnimationFrame(() => {
+      const fl = $('filmList');
+      if (fl && fl.scrollIntoView) fl.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+  };
   $('v4TabCamera').onclick = () => {
     $('deckModal').classList.remove('open');
     $('galleryModal').classList.remove('open');
@@ -2426,14 +2476,20 @@ async function boot(){
   $('v4TabDark').onclick = () => openDeck('roll');
   $('v4TabArchive').onclick = () => { $('galleryModal').classList.add('open'); v4TabsSync(); };
   $('qFlash').onclick = () => {
+    /* the quick row flips the real control and nothing else: a body with no flash stays
+       inert — it does not open somewhere unrelated */
     if (state.cam?.hud?.flash === 'on') $('optFlash').click();
-    else $('openSettings').click();
   };
-  $('qFocus').onclick = () => openDeck('camera');
+  $('qFocus').onclick = () => {
+    /* focus: step the body's own detents, wrapping; no focus control, no action */
+    const marks = state.cam?.focus_sys?.marks;
+    if (!marks || !marks.length) return;
+    const idx = state.focusSel == null ? marks.length - 1 : state.focusSel;
+    selectFocus((idx + 1) % marks.length);
+  };
   $('qTimer').onclick = () => {
     const lv = $('timerLever');
     if (state.cam?.self_timer && lv) lv.click();
-    else openDeck('camera');
   };
   $('openSettings').onclick = () => $('settingsModal').classList.add('open');
   // the manual is a page, not a feature: opening it changes nothing about camera or roll.
@@ -2546,7 +2602,7 @@ async function boot(){
     if (pf){
       const open = () => { openFilmPreview(pf); if (Q.get('gate') === '1') tryLoadFilm(pf); };
       // ?gate=1 needs a roll with latent frames, so it waits for the autoshots to land
-      if (Q.get('gate') === '1' && Q.get('autoshot') === '1') setTimeout(open, 2400); else open();
+      if (HOOKS_OK && Q.get('gate') === '1' && Q.get('autoshot') === '1') setTimeout(open, 2400); else open();
     }
   }
   // test hooks: ?scans=1 shows the lab-scan shelf; ?plan=1 shows a restore plan for a sample file

@@ -4,7 +4,7 @@
    Test pages and query-param URLs bypass the SW entirely.
    CACHE is bumped on every deploy; app.js compares it with its own BUILD and shows a
    RELOAD notice when the shipped build is older than this cache name. */
-const CACHE = 'pocketroll-v4.0'; // app.js compares BUILD with this; bump the two together when shipping a release users should reload for
+const CACHE = 'pocketroll-v4.1'; // app.js compares BUILD with this; bump the two together when shipping a release users should reload for
 const SHELL = ['./', 'index.html', 'app.js', 'ui/v4.css',
   'storage/database.js', 'storage/journal.js', 'storage/current-roll.js', 'storage/archive.js', 'storage/backup.js',
   'film/roll-manager.js', 'film/development.js',
@@ -17,8 +17,10 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
+  /* Only this line's obsolete caches are swept. On a shared origin the other preview lines
+     keep their own caches; a worker may not delete what it does not own. */
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k.indexOf('pocketroll-v4') === 0).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 /* Only ok responses are cached (a 404 or a redirect must not become the offline answer),

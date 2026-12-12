@@ -16,7 +16,7 @@
     const centre = el => rect(el).left + rect(el).width / 2;
 
     /* v4 chrome: the bottom bar is the tab bar; the thumb row is the action row;
-       the strip lives in the darkroom deck, so on the main screen it is absent. */
+       the strip rides the main screen's instrument band, so it is present and in view. */
     const dock = document.querySelector('.v4tabbar');
     out.dockInView = inView(dock);
     out.dockPadBottom = getComputedStyle(document.getElementById('v4col')).paddingBottom;
@@ -31,12 +31,12 @@
     out.canvas = cv ? { w: cv.width, h: cv.height } : null;
     out.feedPixels = (() => { try { const d = cv.getContext('2d').getImageData(Math.round(cv.width / 2), Math.round(cv.height / 2), 1, 1).data; return [d[0], d[1], d[2]]; } catch (e) { return String(e); } })();
 
-    const strip = document.querySelector('.strip');
+    const strip = document.querySelector('.v4stripwrap');
     out.stripInView = strip ? inView(strip) : false;
     out.stripClearsDock = strip ? rect(strip).bottom <= rect(dock).top + 2 : true;
     out.stripBottom = strip ? Math.round(rect(strip).bottom) : -1;
 
-    const cp = document.getElementById('counterPlate');
+    const cp = document.getElementById('v4instr');
     out.plateOverflow = cp.scrollWidth > cp.clientWidth + 1;
     const foot = cp.querySelector('.foot');
     const spans = foot.querySelectorAll('span');
@@ -56,7 +56,7 @@
       out.sideGapRight = Math.round(rr.right - centre(deckBtn));
     } else {
       const app = document.body.getBoundingClientRect();
-      const rail = document.querySelector('.v4side');
+      const rail = document.querySelector('.v4band');
       const colr = document.getElementById('v4col');
       const colCS = getComputedStyle(colr);
       const colRight = colr.getBoundingClientRect().right - (parseFloat(colCS.paddingRight) || 0);
@@ -64,7 +64,7 @@
       out.railWidth = Math.round(rect(rail).width);
       out.controlsRightOfStage = rect(rail).left >= rect(stage).right - 2;
       out.dockFullHeight = Math.round(rect(dock).height);
-      out.stripClearsRail = true;   /* v4: the strip lives in the darkroom deck, off the main page */
+      out.stripClearsRail = true;   /* v4.1: the strip rides the instrument band, beside the glass */
       out.railSymmetric = true;
     }
     out.shutterSize = Math.round(Math.min(rect(shutter).width, rect(shutter).height));

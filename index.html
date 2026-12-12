@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#D8C9A9">
 <title>PocketRoll 35</title>
 <!-- the installed app's label: this title and the manifest name/short_name must read alike -->
@@ -1133,42 +1133,47 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       <!-- the just-exposed frame, held for a beat before the live finder comes back -->
       <div class="shotpeek" id="shotPeek"><b id="shotPeekCap"></b></div>
     </div>
-    <!-- the app's own readouts ride the card corners, the way a real back screen states its
-         state: mode, settings, flash, ISO, and the lock mark on bodies that really have one -->
-    <div class="v4chip tl" id="v4Mode">AUTO</div>
+    <!-- the housing carries the app's own readouts, the way a real back screen states its
+         state: settings, the ISO of the film in the chamber, and the lock mark on bodies that
+         really have one. Focus and flash are NOT repeated here — the quick row states them. -->
     <button class="v4chip tr gear" id="openSettings" title="settings" aria-label="settings">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.6v2.8M12 18.6v2.8M2.6 12h2.8M18.6 12h2.8M5.2 5.2l2 2M16.8 16.8l2 2M18.8 5.2l-2 2M7.2 16.8l-2 2"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.7 7.7 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5a7.7 7.7 0 0 0-2.6 1.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.7 7.7 0 0 0 2.6 1.5L10 21.5h4l.4-2.5a7.7 7.7 0 0 0 2.6-1.5l2.4 1 2-3.4z"/></svg>
     </button>
-    <div class="v4chip bl" id="hudFlash">OFF</div>
     <div class="v4chip br" id="hudIso">ISO 200</div>
     <div class="v4chip ml" id="hudAeLock" style="display:none">AE-L</div>
   </div>
 
-  <div class="v4side">
-    <div class="v4card v4info">
+  <!-- the instrument band: one panel that states the roll's whole account — body, stock,
+       frames left, what has been shot, what the roll holds — beside the roll itself, the
+       strip running vertically the way a cut length of film hangs. The band eats the slack
+       the old spacer wasted: the finder keeps its proportion, the strip gets the room. -->
+  <div class="v4band">
+    <div class="v4card v4instr" id="v4instr">
       <button class="v4row" id="v4CamRow"><span class="k">CAMERA</span><span class="v" id="camModel">TRIP 35</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
       <button class="v4row" id="v4FilmRow"><span class="k">FILM</span><span class="v" id="filmLine">GOLD 200</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
-    <div class="v4card v4count" id="counterPlate">
-      <div class="k">FRAMES LEFT</div>
-      <div class="num" id="counter">36</div>
+      <div class="v4big"><span class="num" id="counter">36</span><span class="k">FRAMES LEFT</span></div>
       <div class="foot"><span id="expTotal">OF 36 EXP</span><span id="shotDone">SHOT 00</span></div>
       <div class="bar"><i id="rollBar"></i></div>
     </div>
+    <div class="v4stripwrap" aria-label="the roll on its strip"><div class="frames v4frames" id="stripFrames"></div></div>
   </div>
 
   <div class="v4quick">
-    <button class="v4q" id="qFlash"><span class="qk">FLASH</span><span class="qv" id="qFlashVal">OFF</span></button>
-    <button class="v4q" id="qFocus"><span class="qk">FOCUS</span><span class="qv" id="qFocusVal">AUTO</span></button>
-    <button class="v4q" id="qTimer"><span class="qk">TIMER</span><span class="qv" id="qTimerVal">OFF</span></button>
+    <button class="v4q" id="qFlash" title="flash">
+      <svg class="qi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 13.5h6L11 21.5l8.5-11h-6z"/></svg>
+      <span class="qk">FLASH</span><span class="qv" id="qFlashVal">OFF</span></button>
+    <button class="v4q" id="qFocus" title="focus">
+      <svg class="qi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3.4M12 17.6V21M3 12h3.4M17.6 12H21"/></svg>
+      <span class="qk">FOCUS</span><span class="qv" id="qFocusVal">AUTO</span></button>
+    <button class="v4q" id="qTimer" title="self-timer">
+      <svg class="qi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 2.6M9.5 2.5h5"/></svg>
+      <span class="qk">TIMER</span><span class="qv" id="qTimerVal">OFF</span></button>
   </div>
 
   <!-- the one main-screen action that appears when the roll is done — shoot → develop is the ritual -->
   <button class="developbtn" id="developMain" style="display:none">DEVELOP ROLL · 36 EXPOSURES DONE</button>
-
-  <div class="v4spacer"></div>
 
   <div class="v4action">
     <button class="v4thumb" id="v4Thumb" title="last frame · film archive" aria-label="last frame, opens film archive">
@@ -1224,9 +1229,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     <div class="decktrack" id="deckTrack">
       <!-- page 1: everything about the roll in the camera -->
       <section class="deckpage" id="deckRollPage">
-        <!-- v4: the loaded roll lives here, in the darkroom — the main screen is the shutter.
-             Same node, same id: renderStrip() and the frame animations are untouched. -->
-        <div class="strip"><div class="frames" id="stripFrames"></div></div>
+        <!-- v4: the roll's strip lives on the main screen's instrument band; the darkroom page
+             is the workflow — status, numbers, develop, back door, contact sheet, film shelf. -->
         <div class="note" id="rollStatus">roll loaded · 36 frames</div>
         <!-- the roll's own numbers, the same LED tone the camera uses -->
         <div class="rollcount" id="rollCount"><b>36</b><span>of 36 frames left</span></div>
