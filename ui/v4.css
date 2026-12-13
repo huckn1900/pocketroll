@@ -64,11 +64,13 @@ button.v4chip{pointer-events:auto;cursor:pointer}
    stacked, the cell the camera is holding under the rust hairline; it stretches to the
    band's height and scrolls inside itself for the frames below the fold. ── */
 .v4band{display:flex;gap:12px;flex:0 0 auto;min-height:0}
-/* the instrument header: two equal engraved halves — CAMERA left, FILM right — split by a
-   hairline that sits in the gap between them. Each half is label over value with the chevron
-   pinned to the outer edge of its half, so neither half carries dead air and the row reads
-   as one instrument face rather than two loose text blocks */
-.v4rows{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;position:relative}
+/* the instrument header: two EQUAL engraved halves — CAMERA left, FILM right — split by a
+   hairline that sits in the gap between them. The tracks are minmax(0,1fr): a grid track's
+   floor is min-content by default, so without the zero floor a long model name would widen
+   its own track and shove the divider off the column boundary. Each half is label over
+   value with the chevron pinned to the outer edge of the half, so neither half carries dead
+   air and the row reads as one instrument face rather than two loose text blocks */
+.v4rows{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;position:relative}
 .v4rows::after{
   content:'';position:absolute;left:50%;top:8px;bottom:8px;width:1px;
   background:var(--v4-line);
@@ -87,13 +89,13 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 }
 .v4row{
   display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;
-  width:100%;min-height:46px;padding:0;border:0;background:none;
+  width:100%;min-width:0;min-height:46px;padding:0;border:0;background:none;
   color:inherit;font:inherit;cursor:pointer;text-align:left;
 }
 .v4row .k{font:500 9px/1 'PC Cond';letter-spacing:.16em;color:var(--v4-sub)}
-.v4row .rv{display:flex;align-items:center;gap:7px;width:100%;max-width:100%}
+.v4row .rv{display:flex;align-items:center;gap:7px;width:100%;min-width:0;max-width:100%}
 .v4row .v{
-  min-width:0;font:600 14px/1.15 'PC Cond';letter-spacing:.01em;color:var(--v4-ink);
+  flex:1 1 0;min-width:0;font:600 14px/1.15 'PC Cond';letter-spacing:.01em;color:var(--v4-ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .v4row svg{flex:0 0 auto;width:12px;height:12px;color:var(--v4-sub);opacity:.7;margin-left:auto}
