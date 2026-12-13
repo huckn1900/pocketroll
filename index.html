@@ -1455,6 +1455,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
   <div class="sheet navsheet">
     <button class="closebtn" data-close>✕</button>
     <h2>DEVELOP ROLL</h2>
+    <!-- v4.5: the tank states the roll it is about — film, body, exposed, left, status —
+         before anything irreversible is offered -->
+    <div class="v4seclab">THE ROLL IN HAND</div>
+    <div id="devFacts"></div>
     <div class="devnote" id="devNote" style="display:none">development runs every exposed frame through developer → stop bath → fixer → wash. it is irreversible: once the roll comes out it is archived, and this camera takes a fresh roll.</div>
     <button class="darkbtn" id="developRoll" style="display:none">DEVELOP ROLL</button>
     <button class="darkbtn" id="sheetBtn" style="display:none">CONTACT SHEET ↓</button>
@@ -1477,7 +1481,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     <div id="archive"></div>
     <div class="note usage" id="usageNote" style="display:none"></div>
     <div class="note storage" id="storageNote"></div>
-    <div class="divide"></div>
+    <div class="v4seclab">ARCHIVE MANAGEMENT</div>
     <div class="rowbtns">
       <button class="darkbtn small" id="backupBtn">BACKUP ARCHIVE (.json)</button>
       <button class="darkbtn small" id="restoreBtn">RESTORE FROM BACKUP</button>
@@ -1491,9 +1495,13 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       </div>
     </div>
     <input type="file" id="restoreInput" accept=".json,application/json" hidden>
-    <div class="divide"></div>
-    <button class="darkbtn small" id="loadPhoto">SCAN IN A PHOTO — lab-developed through the loaded film</button>
-    <input type="file" id="fileInput" accept="image/*" hidden>
+    <!-- v4.5 §9: importing a photo is a lab-scan act, so its button lives under the Lab
+         Scans shelf it feeds — shown only while that shelf is open -->
+    <div id="scanZone" style="display:none">
+      <div class="v4seclab">LAB SCANS</div>
+      <button class="darkbtn small" id="loadPhoto">SCAN IN A PHOTO — lab-developed through the loaded film</button>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+    </div>
   </div>
 </div>
 
@@ -1857,10 +1865,16 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     <button class="closebtn" data-close>✕</button>
     <h2 id="rollTitle">roll</h2>
     <div class="rollmeta" id="rollMeta"></div>
+    <!-- v4.5 §10: the photographs lead the record — title, the compact metadata line, then
+       the grid; the notebook, the management and the export follow as the record's tail -->
+    <div class="rollgrid" id="rollGrid"></div>
+    <div class="v4seclab">ROLL NOTES & JOURNAL</div>
     <input class="rollnotes" id="rollNotes" maxlength="120" placeholder="roll notes — kept with this record">
     <!-- the journal is the photographer's notebook for this roll, separate from the lab record:
        location, weather, subject, personal notes, an optional roll title — written by hand,
-       editable after development, travels in backups with the roll -->
+       editable after development, travels in backups with the roll. A disclosure now: the
+       grid is the page, the notebook is what you open when the pictures raise a question. -->
+    <button class="v4btn ghost" id="jRollToggle" aria-expanded="false">OPEN THE JOURNAL</button>
     <div class="journalcard" id="journalRollCtl" style="display:none">
       <div class="jhead">The Shooting Journal</div>
       <div class="jhint">for this roll · written by hand · stays editable after development</div>
@@ -1871,10 +1885,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       <label class="jrow"><span>NOTES</span><textarea id="jRollNotes" maxlength="400" placeholder="personal notes"></textarea></label>
       <button class="darkbtn small" id="jRollSave">SAVE THE JOURNAL</button>
     </div>
+    <div class="v4seclab">ARCHIVE MANAGEMENT</div>
+    <button class="v4btn danger" id="vDelBtn" style="display:none">DELETE THIS ROLL FROM THE ARCHIVE</button>
+    <div class="v4seclab">EXPORT</div>
     <button class="darkbtn small" id="zipBtn" style="display:none">DOWNLOAD ROLL (.zip) — full-res frames + roll.json</button>
     <button class="darkbtn small" id="metaBtn" style="display:none">METADATA (.json) — every frame's record, nothing invented</button>
     <button class="darkbtn small" id="pdfBtn" style="display:none">PHOTO BOOK (.pdf) — cover + every frame, full resolution</button>
-    <div class="rollgrid" id="rollGrid"></div>
   </div>
 </div>
 

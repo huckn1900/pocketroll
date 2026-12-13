@@ -845,6 +845,25 @@ function renderRollPage(){
   /* Before the tank runs, the page says what will happen to the roll and that it cannot be
      taken back: development is not a preview you can cancel. */
   $('devNote').style.display = has && !state.developed && !isDeveloping ? '' : 'none';
+  /* v4.5 §8: the develop page states the roll it is about before the irreversible act —
+     film, body, exposed, left, and the honest status of the chamber right now */
+  const df = $('devFacts');
+  if (df){
+    const cap = rollCapacity();
+    const rows = [];
+    const r = (k, v) => rows.push(`<div class="fdrow"><span class="fk">${k}</span><span class="fv">${v}</span></div>`);
+    r('FILM', state.film ? String(state.film.name).toUpperCase() : '—');
+    r('BODY', state.cam ? String(state.cam.plate || state.cam.model).toUpperCase() : '—');
+    r('EXPOSED', state.rollId ? `${state.frames.length} of ${cap}` : '—');
+    r('LEFT', state.rollId ? String(state.shotsLeft) : '—');
+    r('STATUS', isDeveloping ? 'IN THE DEVELOPER · WAIT FOR THE FIXER'
+      : state.developed ? 'DEVELOPED · ARCHIVED'
+      : !state.rollId ? 'NO ROLL IN CAMERA'
+      : !state.frames.length ? 'NOTHING EXPOSED YET'
+      : state.shotsLeft === 0 ? 'ROLL FINISHED · READY FOR THE TANK'
+      : 'PARTIALLY EXPOSED · READY WHEN YOU ARE');
+    df.innerHTML = rows.join('');
+  }
   $('sheetBtn').style.display = state.sheet ? '' : 'none';
   /* the darkroom's red pulse is the roll's own warning: a finished roll sitting in this body
      is waiting for the developer, and the darkroom is where it is resolved */
@@ -1220,13 +1239,19 @@ function openFrameDetail(src){
   for (const m of ['deckModal','galleryModal','settingsModal','manualModal',
                    'backroomModal','darkroomModal','developModal','frameModal']) $(m)?.classList.remove('open');
   $('frameModal').classList.add('open');
-  /* Android back closes the sheet before it leaves the page */
-  try { history.pushState({ fd: 1 }, ''); } catch {}
+  /* Android back closes the sheet before it leaves the page; the pushed entry is owned so
+     every close path pops exactly one — no stale navigation states accumulate */
+  try { history.pushState({ fd: 1 }, ''); fdHist = true; } catch { fdHist = false; }
 }
+let fdHist = false;
 function closeFrameDetail(){
   const open = $('frameModal').classList.contains('open');
   closeSheetById('frameModal');
   fdSrc = null;
+  /* the entry this sheet pushed is popped here, so Done / X / backdrop leave the history
+     stack exactly as they found it; the popstate handler then sees a closed sheet and
+     does nothing twice */
+  if (open && fdHist){ fdHist = false; try { history.back(); } catch {} }
   return open;
 }
 function closeSheetById(id){ const el = $(id); if (el) el.classList.remove('open'); }
@@ -1249,8 +1274,15 @@ $('fdFav').addEventListener('click', async () => {
     $('fdFav').textContent = f.fav ? '★ FAVORITED' : '☆ FAVORITE';
   }
 });
-$('fdView').addEventListener('click', () => { if (fdSrc && fdSrc.kind === 'archive') openFrame(fdSrc.roll, fdSrc.i); });
-window.addEventListener('popstate', () => { if ($('frameModal').classList.contains('open')) closeFrameDetail(); });
+$('fdView').addEventListener('click', () => {
+  /* full frame replaces the detail sheet instead of stacking on it: the detail's own
+     history entry is popped first, so the viewer's back returns to where the roll was */
+  if (fdSrc && fdSrc.kind === 'archive'){ closeFrameDetail(); openFrame(fdSrc.roll, fdSrc.i); }
+});
+window.addEventListener('popstate', () => {
+  /* the browser already consumed our entry; the sheet closes without popping again */
+  if ($('frameModal').classList.contains('open')){ fdHist = false; closeFrameDetail(); }
+});
 
 /* ---------- APPEARANCE (day / night) ----------
    One attribute on <html>, one token set; the head script restores it before first paint.
@@ -1319,13 +1351,18 @@ function miniStrip(list, n){
   return box;
 }
 let archTab = 'rolls', favOnly = false;
+let vJOpen = false;
 function renderArchive(){
   const a = $('archive'); a.innerHTML = '';
   const t1 = $('tabRolls'), t2 = $('tabFrames'), t3 = $('tabScans'), chip = $('favChip');
   if (t1) t1.classList.toggle('on', archTab === 'rolls');
   if (t2) t2.classList.toggle('on', archTab === 'frames');
   if (t3) t3.classList.toggle('on', archTab === 'scans');
-  if (chip) chip.classList.toggle('on', favOnly);
+  /* v4.5 §9: the favorites filter only means something where frames are listed — outside
+     ALL FRAMES it hides rather than pretending to filter rolls or scans. The scan shelf's
+     import act lives with the shelf it feeds. */
+  if (chip){ chip.classList.toggle('on', favOnly); chip.style.display = archTab === 'frames' ? '' : 'none'; }
+  const sz = $('scanZone'); if (sz) sz.style.display = archTab === 'scans' ? '' : 'none';
   /* A roll still in the camera is shown here too — the archive answers "what do I have",
      and a half-shot roll is something the user owns, not a missing photo. */
   const live = state.rollId && state.frames.length && !state.developed;
@@ -1333,8 +1370,17 @@ function renderArchive(){
     const el = document.createElement('div'); el.className = 'roll-card incamera';
     el.innerHTML = `<div class="meta"><span>IN CAMERA</span>`
       + `<span class="sub">${esc(state.film ? state.film.name : 'a roll')}</span></div>`
-      + `<div class="rollmeta">${state.frames.length} FRAMES LATENT · DEVELOP IT TO ARCHIVE</div>`;
+      + `<div class="rollmeta">${state.frames.length} FRAMES LATENT · DEVELOP IT TO ARCHIVE</div>`
+      + `<button class="darkbtn small ghost incamdev">DEVELOP IT →</button>`;
     el.appendChild(miniStrip(state.frames, 8));
+    /* a roll still in the camera is resolved on the deck's left page — unless the answer is
+       the tank, which this button opens straight away (§9: an undeveloped roll in the
+       archive always carries a clear route to Develop Roll) */
+    el.querySelector('.incamdev').onclick = (e) => {
+      e.stopPropagation();
+      $('galleryModal').classList.remove('open');
+      $('developModal').classList.add('open');
+    };
     // a roll still in the camera is resolved on the deck's left page, not in the archive
     el.onclick = () => { $('galleryModal').classList.remove('open'); openDeck('roll'); };
     a.appendChild(el);
@@ -1359,30 +1405,13 @@ function renderArchive(){
     state.rolls.forEach(r => {
       const el = document.createElement('div'); el.className = 'roll-card';
       const favs = r.frames.filter(f => f.fav).length;
-      el.innerHTML = `<div class="meta"><span>${esc(r.film)} · ${r.frames.length} frames</span><span class="sub">${esc(r.cam)} · ${fmtDate(r.loadedAt)}</span>`
-        + `<button class="delbtn" title="take this roll off the shelf — its prints go with it">DELETE</button></div>`
+      el.innerHTML = `<div class="meta"><span>${esc(r.film)} · ${r.frames.length} frames</span><span class="sub">${esc(r.cam)} · ${fmtDate(r.loadedAt)}</span></div>`
         + `<div class="rollmeta">LOADED ${fmtDate(r.loadedAt)} · DEVELOPED ${fmtDate(r.developedAt)} · STATUS DEVELOPED${r.iso ? ' · ISO ' + r.iso : ''}${r.format && !/135/.test(r.format) ? ' · ' + esc(r.format) : ''}${favs ? ' · ★ ' + favs : ''}${r.notes ? ' · ' + esc(r.notes) : ''}</div>`;
       el.appendChild(miniStrip(r.frames, 8));
       el.onclick = () => openRoll(r);
-      /* Taking a roll off the shelf is irreversible, so the button arms on the first press and
-         only the second press removes it; an arm nobody acts on expires by itself, and the
-         shelf says what left with the roll. */
-      const del = el.querySelector('.delbtn');
-      let armed = 0;
-      del.onclick = async (e) => {
-        e.stopPropagation();
-        if (!armed){
-          del.classList.add('armed'); del.textContent = 'CONFIRM';
-          armed = setTimeout(() => { armed = 0; del.classList.remove('armed'); del.textContent = 'DELETE'; }, 6000);
-          return;
-        }
-        clearTimeout(armed); armed = 0;
-        const gone = r.frames.length;
-        if (await deleteArchivedRoll(r)){
-          renderArchive();
-          toast(`${r.film} removed from the shelf · ${gone} prints gone · a backup file keeps anything you exported`);
-        }
-      };
+      /* Taking a roll off the shelf is irreversible, so it lives in the roll's own record
+         page behind one deliberate head (ARCHIVE MANAGEMENT), and the button arms on the
+         first press and only the second press removes it — the shelf cards stay clean. */
       a.appendChild(el);
     });
   } else {
@@ -1532,7 +1561,32 @@ function openRoll(r){
   $('rollMeta').innerHTML = rollMetaBlock(r);
   viewerRoll = r;
   const jb = $('journalRollCtl');
-  if (jb){ jb.style.display = ''; fillJournalFields(JFIELDS_VIEW, journalFor(r.id)); }
+  if (jb){ jb.style.display = vJOpen ? '' : 'none'; fillJournalFields(JFIELDS_VIEW, journalFor(r.id)); }
+  const jt = $('jRollToggle');
+  if (jt){ jt.textContent = vJOpen ? 'CLOSE THE JOURNAL' : 'OPEN THE JOURNAL'; jt.setAttribute('aria-expanded', String(vJOpen)); }
+  /* §9/§10: the destructive act lives in the record's own management head, two presses by
+     design — arm, then confirm — and the shelf card it came from stays clean */
+  const vd = $('vDelBtn');
+  if (vd){
+    vd.style.display = '';
+    vd.classList.remove('armed');
+    vd.textContent = 'DELETE THIS ROLL FROM THE ARCHIVE';
+    let armed = 0;
+    vd.onclick = async () => {
+      if (!armed){
+        vd.classList.add('armed'); vd.textContent = 'CONFIRM — ITS PRINTS GO WITH IT';
+        armed = setTimeout(() => { armed = 0; vd.classList.remove('armed'); vd.textContent = 'DELETE THIS ROLL FROM THE ARCHIVE'; }, 6000);
+        return;
+      }
+      clearTimeout(armed); armed = 0;
+      const gone = r.frames.length;
+      if (await deleteArchivedRoll(r)){
+        closeSheetById('rollViewer');
+        renderArchive();
+        toast(`${r.film} removed from the shelf · ${gone} prints gone · a backup file keeps anything you exported`);
+      }
+    };
+  }
   const n = $('rollNotes');
   if (n) {
     n.value = r.notes || '';
@@ -1592,7 +1646,11 @@ function openFrame(r, i){
     + frameCatalogRows(r.frames[i] && r.frames[i].meta);
   viewerRoll = r;
   const jb = $('journalRollCtl');
-  if (jb){ jb.style.display = ''; fillJournalFields(JFIELDS_VIEW, journalFor(r.id)); }
+  if (jb){ jb.style.display = vJOpen ? '' : 'none'; fillJournalFields(JFIELDS_VIEW, journalFor(r.id)); }
+  const jt0 = $('jRollToggle');
+  if (jt0){ jt0.textContent = vJOpen ? 'CLOSE THE JOURNAL' : 'OPEN THE JOURNAL'; jt0.setAttribute('aria-expanded', String(vJOpen)); }
+  /* deleting a roll is a per-record act, not a per-frame one: the single-frame view hides it */
+  const vd0 = $('vDelBtn'); if (vd0) vd0.style.display = 'none';
   const n = $('rollNotes'); if (n) { n.value = r.notes || ''; n.onchange = async () => { r.notes = n.value.trim(); await updateRoll(r); renderArchive(); }; }
   const mb = $('metaBtn');
   if (mb){ mb.style.display = ''; mb.onclick = () => { downloadBytes(metadataBytes(frameSidecar(r, i)), `roll_${r.id}_frame_${i + 1}_metadata.json`); toast('frame metadata exported · the sidecar for this print'); }; }
@@ -2391,7 +2449,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.5.0';
+const BUILD = 'pocketroll-v4.5.1';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -2618,6 +2676,12 @@ async function boot(){
   const fs = $('filmSearch');
   if (fs) fs.addEventListener('input', () => buildFilmList());
   wireJournalForm(JFIELDS_VIEW, () => viewerRoll && viewerRoll.id, 'jRollSave', 'journal saved with the roll record');
+  $('jRollToggle').onclick = () => {
+    vJOpen = !vJOpen;
+    const jb = $('journalRollCtl'); if (jb) jb.style.display = vJOpen ? '' : 'none';
+    const t = $('jRollToggle');
+    if (t){ t.textContent = vJOpen ? 'CLOSE THE JOURNAL' : 'OPEN THE JOURNAL'; t.setAttribute('aria-expanded', String(vJOpen)); }
+  };
   // v4 entries: the island's two sides carry the archive and the sections; the quick row
   // flips what the body in hand really offers.
   $('v4CamRow').onclick = () => openDeck('camera');
