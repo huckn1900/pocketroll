@@ -1538,39 +1538,30 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     <button class="closebtn" data-close>✕</button>
     <h2>SETTINGS</h2>
     <div class="note">how the prints come out · licence and pro access</div>
-    <h2>APPEARANCE</h2>
+    <div class="v4seclab">APPEARANCE</div>
     <div class="seg" id="segTheme" role="radiogroup" aria-label="appearance">
       <button class="segopt on" data-th="day" role="radio" aria-checked="true">DAY</button>
       <button class="segopt" data-th="night" role="radio" aria-checked="false">NIGHT</button>
     </div>
     <div class="note">day is the workshop light · night is the darkroom — the camera and every print are untouched by either</div>
-    <div class="divide"></div>
-    <h2>PRINT OPTIONS</h2>
-    <div class="optsw" id="optDate"><span class="sw"></span>DATE STAMP</div>
-    <div class="optsw" id="optFlash"><span class="sw"></span>ON-CAMERA FLASH</div>
-    <div class="note" style="margin-top:10px">light leaks follow the film stock · grain follows ISO</div>
-    <div class="divide"></div>
-    <!-- camera plumbing: the feed is a device resource, so recovery belongs in settings -->
-    <h2>CAMERA</h2>
-    <div class="optsw" id="optCamFlip"><span class="sw"></span>FRONT SENSOR (SELF-PORTRAITS)</div>
+    <div class="v4seclab">CAMERA</div>
+    <div class="optsw" id="optCamFlip" role="switch" aria-checked="false" tabindex="0"><span class="sw"></span>FRONT SENSOR (SELF-PORTRAITS)</div>
     <button class="darkbtn small" id="optCamRetry">RETRY CAMERA — if the browser blocked it, allow camera access, then tap this</button>
     <div class="prohint" id="camState">camera: live feed</div>
-    <div class="divide"></div>
-    <!-- the booklet is an entry here, not a feature of the camera: reading it never touches
-        the roll, the body, or any setting -->
-    <button class="darkbtn small" id="openManual">USER MANUAL — the full booklet: load, shoot, develop, keep</button>
-    <div class="divide"></div>
-    <!-- business: free web demo → Pro unlock US$4.99 one-time (a Payhip license key) →
-         expansion packs later. Buying happens on Payhip; the code unlocks THIS app. v65: the
-         code is verified by our license service (the store secret never ships), and the unlock
-         it returns is a signed credential with a limited offline window — see the manual. -->
+    <div class="v4seclab">PRINT OPTIONS</div>
+    <div class="optsw" id="optDate" role="switch" aria-checked="false" tabindex="0"><span class="sw"></span>DATE STAMP</div>
+    <div class="optsw" id="optFlash" role="switch" aria-checked="false" tabindex="0"><span class="sw"></span>ON-CAMERA FLASH</div>
+    <div class="note" style="margin-top:10px">light leaks follow the film stock · grain follows ISO</div>
+    <div class="v4seclab">PRO &amp; LICENSE</div>
     <button class="getpro" id="getPro">GET PRO · US$4.99 ONE-TIME</button>
     <div class="coderow"><input id="proCode" placeholder="ENTER YOUR PRO CODE" autocomplete="off"><button class="darkbtn small" id="verifyCode">CHECK CODE</button></div>
     <div class="prohint" id="proStatus">buy once · your code arrives with the receipt · enter it here to unlock every finished film and camera</div>
     <div class="prohint" id="proFacts"></div>
-    <div class="prohint">your code is verified by the store · the unlock keeps working offline for a while · a refunded code locks again at the next online check</div>
-    <!-- legal: the short version of the manual's TRADEMARKS notice, placed next to the
-        purchase action where brand names were just listed above -->
+    <!-- the detailed licence story lives in the manual's PRO ACCESS chapter; settings carries
+         the entitlement, the purchase entry and the activation field — nothing else -->
+    <button class="v4btn ghost" id="proDetails">HOW THE LICENSE WORKS — FULL DETAILS IN THE USER MANUAL</button>
+    <div class="v4seclab">ABOUT &amp; SUPPORT</div>
+    <button class="darkbtn small" id="openManual">USER MANUAL — the full booklet: load, shoot, develop, keep</button>
     <div class="prohint">POCKETROLL is an independent emulation · not affiliated with or endorsed by Kodak, Fujifilm, Ilford or any film or camera maker · the film and camera names here identify the products our engine models after and are trademarks of their owners · full notice in the USER MANUAL</div>
     <div class="prohint" style="margin-top:14px">A SIMPLE CAMERA FOR STORING MEMORIES</div>
   </div>
@@ -1591,7 +1582,19 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       <div class="sub">A 35mm film camera. In your browser.<br>Turn your phone into a 35mm film camera.</div>
     </div>
 
-    <h2>ABOUT POCKETROLL</h2>
+    <!-- v4.5 §14: a compact table of contents — the booklet is read, not scrolled blind -->
+    <div class="v4seclab">CONTENTS</div>
+    <div class="mtoc" id="manualToc">
+      <button data-go="mAbout">ABOUT</button>
+      <button data-go="mQuick">QUICK START</button>
+      <button data-go="mCam">KNOW YOUR CAMERA</button>
+      <button data-go="mFilm">A NOTE ABOUT FILM</button>
+      <button data-go="mInstall">INSTALL</button>
+      <button data-go="mPro">PRO ACCESS</button>
+      <button data-go="mLegal">LEGAL</button>
+    </div>
+
+    <h2 id="mAbout">ABOUT POCKETROLL</h2>
     <div class="mkbody">
       <p><b>POCKETROLL 35</b> turns the phone in your pocket into a 35mm film camera that runs
         in your browser. It is built around the experience of shooting film — not a filter you
@@ -1605,7 +1608,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     </div>
 
     <div class="divide"></div>
-    <h2>QUICK START</h2>
+    <h2 id="mQuick">QUICK START</h2>
     <div class="note">five steps · the first roll takes about two minutes</div>
 
     <div class="mkrow"><div class="n">01</div><div>
@@ -1616,7 +1619,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 
     <div class="mkrow"><div class="n">02</div><div>
       <div class="t">LOAD YOUR FILM</div>
-      <div class="b">Its left page is FILM ROLL. Tap a stock to read its preview — samples
+      <div class="b">BACKROOM opens FILM ROLL. Tap a stock to read its preview — samples
         rendered by this app itself, not photographs from the net — then LOAD FILM. The shelf
         lists only stock the body in hand takes: 35mm bodies load 135 cassettes, medium-format
         bodies load 120 rollfilm.</div>
@@ -1630,18 +1633,18 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 
     <div class="mkrow"><div class="n">04</div><div>
       <div class="t">DEVELOP YOUR ROLL</div>
-      <div class="b">Exposed frames stay latent until the print is finished. FILM ROLL offers
+      <div class="b">Exposed frames stay latent until the print is finished. DARKROOM offers
         DEVELOP ROLL when the roll is done, or earlier if you choose to stop.</div>
     </div></div>
 
     <div class="mkrow"><div class="n">05</div><div>
       <div class="t">VISIT YOUR ARCHIVE</div>
-      <div class="b">The frame-grid mark left of the shutter opens FILM ARCHIVE: BY ROLLS, ALL
+      <div class="b">The DARKROOM key right of the shutter opens FILM ARCHIVE: BY ROLLS, ALL
         FRAMES, LAB SCANS. Tap a frame to download it; open a roll to export it as a .zip.</div>
     </div></div>
 
     <div class="divide"></div>
-    <h2>KNOW YOUR CAMERA</h2>
+    <h2 id="mCam">KNOW YOUR CAMERA</h2>
     <div class="note">what each part of the screen is for</div>
 
     <div class="mkdef"><div class="k">VIEWFINDER</div>
@@ -1652,8 +1655,21 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       <div class="v">Exposures remaining on the roll in the camera: 36 on a 35mm body, less on
         a 120 body (8 for 6×7, 16 for 6×4.5). Reading 00 means finished, not broken.</div></div>
 
+    <div class="mkdef"><div class="k">BACKROOM</div>
+      <div class="v">The island key left of the shutter: preparation — CAMERA (the bag of bodies),
+        FILM ROLL (the stock, its journal and its management) and SETTINGS on the utility rail.
+        It is never a screen of its own; the entries open what they name.</div></div>
+
+    <div class="mkdef"><div class="k">DARKROOM</div>
+      <div class="v">The island key right of the shutter: after you shoot — DEVELOP ROLL and
+        FILM ARCHIVE. It pulses rust-red when a finished roll is waiting in the camera.</div></div>
+
+    <div class="mkdef"><div class="k">DAY &amp; NIGHT</div>
+      <div class="v">SETTINGS → APPEARANCE: the workshop light and the darkroom. Both are complete
+        themes; the viewfinder, every print and the film strip are untouched by either.</div></div>
+
     <div class="mkdef"><div class="k">CAMERA BAG</div>
-      <div class="v">The square right of the shutter, its right page: the bodies this camera
+      <div class="v">BACKROOM → CAMERA, its right page: the bodies this camera
         simulates. Choosing one changes the lens, the colour cast and the quirks — never the roll.</div></div>
 
     <div class="mkdef"><div class="k">THE BODY&#8217;S CONTROLS</div>
@@ -1665,8 +1681,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
         bodies returns them to their rest position; changing film never moves them.</div></div>
 
     <div class="mkdef"><div class="k">FILM ROLL</div>
-      <div class="v">The same square, its left page: the exposures left, DEVELOP ROLL, CONTACT
-        SHEET, OPEN BACK DOOR, and the shelf of film stocks to thread.</div></div>
+      <div class="v">BACKROOM → FILM ROLL: the roll&#8217;s numbers and its four-state legend, the
+        film library with its category tabs and name search, the shooting journal as a disclosure,
+        and the roll&#8217;s management — waiting rolls and the back door, last and armed.</div></div>
 
     <div class="mkdef"><div class="k">THE SHOOTING JOURNAL</div>
       <div class="v">Beside that roll sits its notebook: an optional title, where it was shot,
@@ -1676,8 +1693,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
         developed. A roll with a notebook prints its name on the contact sheet&#8217;s edge.</div></div>
 
     <div class="mkdef"><div class="k">ARCHIVE</div>
-      <div class="v">The square left of the shutter: developed rolls, kept frames, imported
-        scans, favorites, backup.</div></div>
+      <div class="v">DARKROOM → FILM ARCHIVE: developed rolls, kept frames, imported
+        scans, favorites, and the archive&#8217;s own management — backup, restore, lab-scan import.</div></div>
 
     <div class="mkdef"><div class="k">THE FRAME RECORD</div>
       <div class="v">Opening a developed frame shows how it was taken: the body, the film,
@@ -1715,7 +1732,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       the ISO · nothing here is a filter preset</div>
 
     <div class="divide"></div>
-    <h2>A NOTE ABOUT FILM</h2>
+    <h2 id="mFilm">A NOTE ABOUT FILM</h2>
     <div class="mkbody">
       <p>A roll holds a fixed number of exposures: 36 on a 35mm body, fewer on a 120 body — 8
         for 6×7, 16 for 6×4.5. Every photograph takes exactly one of them.</p>
@@ -1740,7 +1757,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       Make every frame count.</div>
 
     <div class="divide"></div>
-    <h2>INSTALL ON YOUR PHONE</h2>
+    <h2 id="mInstall">INSTALL ON YOUR PHONE</h2>
     <div class="note">put it on your Home Screen · it keeps working offline once installed</div>
 
     <div class="mkdef"><div class="k">IPHONE / IOS — SAFARI</div>
@@ -1767,7 +1784,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
          profiles themselves at runtime (app.js fillCatalogFacts), so this page can never
          drift from the shelves. Darkroom / Contact Sheet / 36-frame rolls are camera ritual,
          not content: they are never described as Pro. -->
-    <h2>PRO ACCESS</h2>
+    <h2 id="mPro">PRO ACCESS</h2>
     <div class="note">the one paid unlock · no subscription · your code never expires while your purchase stands</div>
 
     <div class="mkdef"><div class="k">WHAT PRO UNLOCKS</div>
@@ -1805,7 +1822,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
         every roll you already developed stays in your Archive.</div></div>
 
     <div class="divide"></div>
-    <h2>DISCLAIMER</h2>
+    <h2 id="mLegal">DISCLAIMER</h2>
     <div class="mkbody">
       <p>POCKETROLL 35 is an independent browser-based photography project designed to simulate
         the experience of shooting with a 35mm film camera. It is not a physical film camera and

@@ -504,7 +504,16 @@ function renderOpts(){
   const capable = state.cam?.hud?.flash === 'on';
   $('optFlash').classList.toggle('disabled', !capable);
   $('optFlash').classList.toggle('on', capable && state.opts.flash);
+  v4SwitchSync();
   v4Sync();
+}
+/* v4.5 §16: the setting switches announce their state to assistive tech and to any reader
+   that can read an attribute — one sync, called wherever the options render */
+function v4SwitchSync(){
+  const set = (id, on) => { const el = $(id); if (el) el.setAttribute('aria-checked', String(!!on)); };
+  set('optDate', state.opts.date);
+  set('optFlash', state.cam?.hud?.flash === 'on' && state.opts.flash);
+  set('optCamFlip', state.opts.facing === 'user');
 }
 /* v4 main screen: the three quick controls and the mode chip state what the body in hand
    really offers — a body with no flash or no delay says so, it does not pretend. */
@@ -2449,7 +2458,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.5.1';
+const BUILD = 'pocketroll-v4.5.2';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -2758,7 +2767,25 @@ async function boot(){
       ps.textContent = 'the store could not check codes right now · try again later';
     }
   };
-  $('doorBtn').onclick = backDoor;
+  /* v4.5 §5/§14: the back door is destructive whenever undeveloped frames are in the light,
+     so it arms on the first press and only the second press opens it — the same two-press
+     language the archive delete uses; an empty spool needs no arm because nothing can be lost */
+  let doorArm = 0;
+  const doorLabel = 'OPEN BACK DOOR — spool out (undeveloped frames fog)';
+  $('doorBtn').onclick = () => {
+    const b = $('doorBtn');
+    const fog = state.frames.length && !state.developed;
+    if (!fog){ backDoor(); return; }
+    if (!doorArm){
+      doorArm = setTimeout(() => { doorArm = 0; b.classList.remove('armed'); b.textContent = doorLabel; }, 6000);
+      b.classList.add('armed');
+      b.textContent = `CONFIRM — FOG ${state.frames.length} UNDEVELOPED FRAMES?`;
+      return;
+    }
+    clearTimeout(doorArm); doorArm = 0;
+    b.classList.remove('armed'); b.textContent = doorLabel;
+    backDoor();
+  };
   // the waiting shelf threads a restored roll only into an empty chamber: the button on the
   // roll page appears exactly when the camera can accept it (see renderRollPage)
   const wl = $('waitingLoad'); if (wl) wl.onclick = loadWaitingRoll;
@@ -2798,8 +2825,27 @@ async function boot(){
     state.opts.facing = state.opts.facing === 'user' ? 'environment' : 'user';
     saveOpts();
     await initCamera(); renderCamState();
+    v4SwitchSync();
     toast(state.opts.facing === 'user' ? 'front sensor · self-portraits' : 'rear sensor · point and shoot');
   };
+  /* v4.5 §16: switches answer a keyboard too — space or enter flips them, exactly like the tap */
+  for (const id of ['optDate', 'optFlash', 'optCamFlip']){
+    const el = $(id); if (!el) continue;
+    el.onkeydown = (e) => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); el.click(); } };
+  }
+  v4SwitchSync();
+  /* v4.5 §13: the licence detail lives in the manual's PRO ACCESS chapter — this button is
+     the route there; settings keeps entitlement, purchase and activation only */
+  const pd = $('proDetails');
+  if (pd) pd.onclick = () => {
+    $('settingsModal').classList.remove('open');
+    $('manualModal').classList.add('open');
+    const h = $('mPro'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  /* v4.5 §14: the booklet's contents jump to their chapter inside the sheet's own scroller */
+  document.querySelectorAll('#manualToc button').forEach(b => {
+    b.onclick = () => { const h = $(b.dataset.go); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  });
   // roll lifecycle: the preview asks what happens to latent frames before switching stock
   const sd = $('swapDevelop'); if (sd) sd.onclick = swapDevelop;
   const sf = $('swapFog'); if (sf) sf.onclick = swapFog;

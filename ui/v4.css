@@ -408,6 +408,13 @@ button.v4chip{pointer-events:auto;cursor:pointer}
    the page at a size a collector would want; the shelf search sits in the
    library's own field language. ── */
 #pvLoad{position:sticky;bottom:0;z-index:3;margin-top:10px;box-shadow:0 -10px 22px var(--v4-card)}
+/* the two-press destructive language: an armed button inverts cream-on-ink, never borrows
+   the red of the shutter or the amber of a locked tier */
+.v4btn.armed{background:var(--v4-ink);color:var(--v4-card);border-color:var(--v4-ink)}
+/* the booklet's contents: a compact chip rail under the cover, one tap per chapter */
+.mtoc{display:flex;flex-wrap:wrap;gap:6px;padding:2px 16px 12px}
+.mtoc button{min-height:32px;padding:0 10px;border:1px solid var(--v4-line);border-radius:8px;background:none;color:var(--v4-sub);font:500 10px/1 'PC Mono','IBM Plex Mono',monospace;letter-spacing:.1em;cursor:pointer}
+.mtoc button:active{background:var(--v4-line)}
 #camPreview .cpdraw{padding:14px 16px 6px}
 #camPreview .cpdraw svg{width:min(280px,72vw);height:auto}
 .v4search{padding-top:2px}
