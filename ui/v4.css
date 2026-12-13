@@ -401,3 +401,13 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 .v4note{padding:6px 16px;color:var(--v4-sub);font:400 12px/1.6 'PC Cond','Roboto Condensed',sans-serif}
 .v4state{flex:0 0 auto;padding:3px 8px;border-radius:6px;border:1px solid var(--v4-line);font:500 9px/1 'PC Mono','IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--v4-sub)}
 .v4state.on{border-color:var(--v4-accent);color:var(--v4-accent)}
+
+/* ── V4.5 · secondary polish specifics ───────────────────────────────────────
+   the film preview's load action stays reachable while the samples are browsed
+   (sticky above the sheet's own scroll edge); the camera record's drawing leads
+   the page at a size a collector would want; the shelf search sits in the
+   library's own field language. ── */
+#pvLoad{position:sticky;bottom:0;z-index:3;margin-top:10px;box-shadow:0 -10px 22px var(--v4-card)}
+#camPreview .cpdraw{padding:14px 16px 6px}
+#camPreview .cpdraw svg{width:min(280px,72vw);height:auto}
+.v4search{padding-top:2px}

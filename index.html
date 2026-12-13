@@ -1241,42 +1241,19 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     <div class="decktrack" id="deckTrack">
       <!-- page 1: everything about the roll in the camera -->
       <section class="deckpage" id="deckRollPage">
-        <!-- v4: the roll's strip lives on the main screen's instrument band; the darkroom page
-             is the workflow — status, numbers, develop, back door, contact sheet, film shelf. -->
+        <!-- v4.5: the roll page reads in working order — what the roll is, then the shelf
+             with its filters and search, then the journal as a disclosure, then the roll's
+             secondary management at the bottom. Same ids, same bindings, new order. -->
         <div class="note" id="rollStatus">roll loaded · 36 frames</div>
         <!-- the roll's own numbers, the same LED tone the camera uses -->
         <div class="rollcount" id="rollCount"><b>36</b><span>of 36 frames left</span></div>
-        <!-- the tank is not here: development lives in the Darkroom, its own destination.
-             This page is preparation only — stock, loaded roll, its status, its journal. -->
-        <button class="darkbtn small" id="doorBtn">OPEN BACK DOOR — spool out (undeveloped frames fog)</button>
-        <!-- The journal is the roll's notebook, not the app's settings: written by hand, belonging
-             to this roll id, editable after development. No geolocation is ever asked — a
-             location here is a word the photographer typed, not a measurement. -->
-        <div class="journalcard" id="journalBlock" style="display:none">
-          <div class="jhead">The Shooting Journal</div>
-          <div class="jhint">where this roll was shot, the light, what it is about — written by hand, stays with the roll</div>
-          <label class="jrow"><span>TITLE</span><input id="jTitle" maxlength="60" placeholder="optional name for this roll"></label>
-          <label class="jrow"><span>LOCATION</span><input id="jLocation" maxlength="80" placeholder="where it was shot"></label>
-          <label class="jrow"><span>WEATHER</span><input id="jWeather" maxlength="60" placeholder="the light that day"></label>
-          <label class="jrow"><span>SUBJECT</span><input id="jSubject" maxlength="120" placeholder="what the roll is about"></label>
-          <label class="jrow"><span>NOTES</span><textarea id="jNotes" maxlength="400" placeholder="personal notes"></textarea></label>
-          <button class="darkbtn small" id="journalSave">WRITE IN THE JOURNAL</button>
-        </div>
-        <!-- The waiting shelf lives on this roll page: an undeveloped roll restored while the
-             camera is busy is shown here and threads only once this camera is empty —
-             one camera, one roll at a time. -->
-        <div class="divide" id="waitingDiv" style="display:none"></div>
-        <h2 id="waitingHead" style="display:none">Waiting Rolls</h2>
-        <div class="note" id="waitingRoll" style="display:none"></div>
-        <button class="darkbtn small" id="waitingLoad" style="display:none">LOAD WAITING ROLL</button>
         <div class="legend" id="stripLegend">
           <div><i class="un"></i>UNEXPOSED</div>
           <div><i class="lat"></i>EXPOSED · LATENT</div>
           <div><i class="dev"></i>DEVELOPED</div>
           <div><i class="fog"></i>FOGGED</div>
         </div>
-        <div class="divide"></div>
-        <h2>Load a Film</h2>
+        <div class="v4seclab">FILM LIBRARY</div>
         <div class="note">each stock has its own colour science; tapping a film opens its preview first</div>
         <!-- The tabs are the filter; how many stocks sit behind one is a count, not a fact
              about the shelf, and the shelf itself already lists every stock — so no number here.
@@ -1294,9 +1271,38 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
           <button class="tab" data-cat="collection">Collection</button>
         </div>
         <div class="brandline" id="filmBrands"></div>
+        <!-- v4.5: a lightweight name search over the shelf; it narrows the filtered set and
+             never bypasses format or category -->
+        <div class="v4field v4search"><input id="filmSearch" type="search" placeholder="search stock or maker…" autocomplete="off" aria-label="search film stocks"></div>
         <!-- only filled when the web gate is opened for testing; empty in the released build -->
         <div class="note" id="filmGate"></div>
         <div id="filmList"></div>
+        <!-- The journal is the roll's notebook, not the app's settings: a disclosure now, so
+             the library is never pushed below a form. Written by hand, belongs to this roll
+             id, editable after development. No geolocation is ever asked. -->
+        <div class="v4seclab">SHOOTING JOURNAL</div>
+        <button class="v4btn ghost" id="jToggle" aria-expanded="false">OPEN THE JOURNAL</button>
+        <div class="journalcard" id="journalBlock" style="display:none">
+          <div class="jhead">The Shooting Journal</div>
+          <div class="jhint">where this roll was shot, the light, what it is about — written by hand, stays with the roll</div>
+          <label class="jrow"><span>TITLE</span><input id="jTitle" maxlength="60" placeholder="optional name for this roll"></label>
+          <label class="jrow"><span>LOCATION</span><input id="jLocation" maxlength="80" placeholder="where it was shot"></label>
+          <label class="jrow"><span>WEATHER</span><input id="jWeather" maxlength="60" placeholder="the light that day"></label>
+          <label class="jrow"><span>SUBJECT</span><input id="jSubject" maxlength="120" placeholder="what the roll is about"></label>
+          <label class="jrow"><span>NOTES</span><textarea id="jNotes" maxlength="400" placeholder="personal notes"></textarea></label>
+          <button class="darkbtn small" id="journalSave">WRITE IN THE JOURNAL</button>
+        </div>
+        <!-- The waiting shelf and the destructive acts live here, under one management head:
+             an undeveloped roll restored while the camera is busy threads only once this
+             camera is empty — one camera, one roll at a time. The back door keeps its
+             warning: exposed frames fog and only an empty roll re-threads freely. -->
+        <div class="v4seclab">ROLL MANAGEMENT</div>
+        <div class="divide" id="waitingDiv" style="display:none"></div>
+        <h2 id="waitingHead" style="display:none">Waiting Rolls</h2>
+        <div class="note" id="waitingRoll" style="display:none"></div>
+        <button class="darkbtn small" id="waitingLoad" style="display:none">LOAD WAITING ROLL</button>
+        <button class="v4btn danger" id="doorBtn">OPEN BACK DOOR — spool out (undeveloped frames fog)</button>
+        <div class="v4note">the back door is destructive: exposed frames fog in the light. waiting rolls thread only when this camera is empty.</div>
       </section>
       <!-- page 2: choosing a body — the film stays on the roll, only the lens character changes -->
       <section class="deckpage" id="deckCamPage">
@@ -1352,15 +1358,17 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
   <div class="sheet">
     <button class="closebtn" data-close>✕</button>
     <h2 id="pvTitle">film</h2>
+    <!-- previewing and loading are different acts; the page says so before any samples -->
+    <div class="note" id="pvNote">Preview only · this page loads nothing. LOAD FILM below threads a fresh roll into the camera.</div>
+    <!-- v4.5: the engine's own samples lead the page — what the stock does, before anything
+         about it; identity and story follow as the record of the thing just seen -->
+    <div class="pvsamples" id="pvSamples"></div>
     <div class="note" id="pvMeta"></div>
     <!-- only filled for Cinema Collection rolls: what inspired it, and what we do NOT use -->
     <div class="note" id="pvInsp"></div>
-    <!-- previewing and loading are different acts; the page says so before any samples -->
-    <div class="note" id="pvNote">Preview only · this page loads nothing. LOAD FILM below threads a fresh roll into the camera.</div>
-    <div class="pvsamples" id="pvSamples"></div>
     <div class="pvstory" id="pvStory"></div>
     <div id="pvBars"></div>
-    <button class="darkbtn" id="pvLoad">LOAD FILM</button>
+    <button class="v4btn accent" id="pvLoad">LOAD FILM</button>
     <div class="prohint" id="pvHint"></div>
     <!-- shown only when a roll is still exposed: choose its fate before loading new stock -->
     <div class="swapgate" id="pvSwap" style="display:none">
@@ -1405,12 +1413,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     </div>
     <button class="naventry" id="brCam">
       <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="7" width="19" height="12" rx="2.5"/><circle cx="12" cy="13" r="3.8"/><rect x="7" y="4.2" width="4.6" height="2.8" rx="1.2"/></svg>
-      <span class="nt"><span class="nl">CAMERA</span><span class="nd">the bag of bodies · controls of the body in hand</span></span>
+      <span class="nt"><span class="nl">CAMERA</span><span class="nd" id="brCamNd">the bag of bodies · controls of the body in hand</span></span>
       <svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
     </button>
     <button class="naventry" id="brFilm">
       <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="8.5" width="15" height="11" rx="2"/><path d="M8.5 8.5V7a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 7v1.5"/><path d="M4.5 12.5h15"/></svg>
-      <span class="nt"><span class="nl">FILM ROLL</span><span class="nd">stock · loaded roll · its status and journal</span></span>
+      <span class="nt"><span class="nl">FILM ROLL</span><span class="nd" id="brFilmNd">stock · loaded roll · its status and journal</span></span>
       <svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
     </button>
     <div class="navutil">
@@ -1431,12 +1439,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     </div>
     <button class="naventry" id="drDev">
       <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5.2L5.6 17a3 3 0 0 0 2.8 4h7.2a3 3 0 0 0 2.8-4L14 8.2V3"/><path d="M7.5 14h9"/></svg>
-      <span class="nt"><span class="nl">DEVELOP ROLL</span><span class="nd">the tank · contact sheet · the roll comes out archived</span></span>
+      <span class="nt"><span class="nl">DEVELOP ROLL</span><span class="nd" id="drDevNd">the tank · contact sheet · the roll comes out archived</span></span>
       <svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
     </button>
     <button class="naventry" id="drArch">
       <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><rect x="3" y="11" width="18" height="5" rx="1.5"/><path d="M10 19h4"/></svg>
-      <span class="nt"><span class="nl">FILM ARCHIVE</span><span class="nd">rolls · prints · lab scans · favorites</span></span>
+      <span class="nt"><span class="nl">FILM ARCHIVE</span><span class="nd" id="drArchNd">rolls · prints · lab scans · favorites</span></span>
       <svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
     </button>
   </div>

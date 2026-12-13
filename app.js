@@ -541,6 +541,25 @@ function v4Sync(){
      the one restrained piece of colour the panel is allowed */
   const sw = $('filmSwatch');
   if (sw) sw.style.background = (state.film?.can?.body) || 'var(--v4-sub)';
+  v4NavInfo();
+}
+/* The two secondary sheets state live facts, not prose: what the body in hand is, what the
+   chamber holds, what is ready for the tank, what the archive keeps. Filled on every render
+   and every open, so a sheet never opens on a stale sentence. */
+function v4NavInfo(){
+  const t = (id, s) => { const e = $(id); if (e && e.textContent !== s) e.textContent = s; };
+  const cam = state.cam;
+  t('brCamNd', cam ? (cam.plate || cam.model).toUpperCase() + ' · in hand' : 'the bag of bodies');
+  const cap = (cam && cam.frames) || 36;
+  t('brFilmNd', state.film
+    ? state.film.name.toUpperCase() + ' · ' + state.shotsLeft + '/' + cap + ' left'
+    : 'no roll in the chamber');
+  const n = (state.frames || []).length;
+  t('drDevNd', state.developed ? 'roll developed · archived'
+    : n ? n + ' exposed · ready for the tank' : 'no roll exposed yet');
+  const rolls = state.rolls || [];
+  const fr = rolls.reduce((a, r) => a + ((r.frames || []).length), 0);
+  t('drArchNd', rolls.length ? rolls.length + ' rolls · ' + fr + ' frames archived' : 'nothing archived yet');
 }
 function v4TabsSync(){
   /* the tab tray is gone: navigation is sheets now (Backroom / Darkroom), and a sheet is
@@ -712,6 +731,7 @@ function renderCamControls(){
    never touches the roll record: what each shutter captured stays exactly as it was written. */
 let viewerRoll = null; // the roll record being read in the archive viewer — its journal edits bind here
 const JFIELDS = { title: 'jTitle', location: 'jLocation', weather: 'jWeather', subject: 'jSubject', notes: 'jNotes' };
+let jOpen = false;
 const JFIELDS_VIEW = { title: 'jRollTitle', location: 'jRollLocation', weather: 'jRollWeather', subject: 'jRollSubject', notes: 'jRollNotes' };
 function fillJournalFields(map, j){
   for (const k in map){ const el = $(map[k]); if (el) el.value = (j && j[k]) || ''; }
@@ -719,8 +739,15 @@ function fillJournalFields(map, j){
 function renderJournal(){
   const block = $('journalBlock');
   if (!block) return;
-  const show = !!state.rollId;
+  /* v4.5: the journal is a disclosure now — the shelf stays reachable without scrolling
+     past a form; opening it is one deliberate tap, and the toggle says which way it goes */
+  const show = !!state.rollId && jOpen;
   block.style.display = show ? '' : 'none';
+  const tg = $('jToggle');
+  if (tg){
+    tg.textContent = jOpen ? 'CLOSE THE JOURNAL' : 'OPEN THE JOURNAL';
+    tg.setAttribute('aria-expanded', String(jOpen));
+  }
   if (!show) return;
   fillJournalFields(JFIELDS, journalFor(state.rollId));
 }
@@ -2017,6 +2044,8 @@ function buildLists(){
   const cl = $('camList'); cl.innerHTML = '';
   BAG_ROUTES.forEach(([route, label]) => {
     const inRoute = state.cameras.filter(c => c.route === route);
+    /* the body in hand leads its group: the bag answers "what am I holding" first */
+    inRoute.sort((a, b) => (a === state.cam ? -1 : b === state.cam ? 1 : 0));
     if (!inRoute.length) return;
     const cap = document.createElement('div');
     cap.className = 'brandcap'; cap.textContent = label;
@@ -2085,7 +2114,11 @@ function buildFilmList(){
   /* The shelf lists what the body in hand can actually load. A 35mm body shows its 135
      stocks and the 120-only stocks stay off; a 120 body shows the 120 collection. The rule
      is the two declared formats (filmFits) — never a guess from a name or an ISO. */
+  /* v4.5: a lightweight name search over the shelf — it narrows the same filtered set,
+     never bypasses format or category, and an empty box is the full shelf again. */
+  const q = (($('filmSearch') || {}).value || '').trim().toLowerCase();
   const visible = state.films.filter(f => filmFits(f, state.cam)
+    && (!q || ((f.name || '') + ' ' + (f.brand || '')).toLowerCase().includes(q))
     && (filmCatOn === 'all'
       || (filmCatOn === 'medium' ? filmFormats(f).includes('120') : filmCat(f) === filmCatOn)));
   /* A stock groups by its maker; a Cinema Collection roll groups by its collection — it must
@@ -2358,7 +2391,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.4.4';
+const BUILD = 'pocketroll-v4.5.0';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -2565,6 +2598,7 @@ async function boot(){
     for (const m of ['deckModal','galleryModal','settingsModal','manualModal',
                      'backroomModal','darkroomModal','developModal']) $(m)?.classList.remove('open');
     $(id)?.classList.add('open');
+    if (id === 'backroomModal' || id === 'darkroomModal') v4NavInfo();
   }
   $('openBackroom').onclick = () => openSheet('backroomModal');
   $('openDarkroom').onclick = () => openSheet('darkroomModal');
@@ -2580,6 +2614,9 @@ async function boot(){
   // the journals: the deck's notebook writes to the roll in the camera; the archive page's
   // notebook writes to the roll being read — both stay editable after development.
   wireJournalForm(JFIELDS, () => state.rollId, 'journalSave', 'written in the journal · kept with this roll');
+  $('jToggle').onclick = () => { jOpen = !jOpen; renderJournal(); };
+  const fs = $('filmSearch');
+  if (fs) fs.addEventListener('input', () => buildFilmList());
   wireJournalForm(JFIELDS_VIEW, () => viewerRoll && viewerRoll.id, 'jRollSave', 'journal saved with the roll record');
   // v4 entries: the island's two sides carry the archive and the sections; the quick row
   // flips what the body in hand really offers.
@@ -2713,6 +2750,7 @@ async function boot(){
   if (page === 'bag') openDeck('camera');
   if (page === 'manual') $('manualModal').classList.add('open');
   if (page === 'backroom') $('backroomModal').classList.add('open');
+  if (page === 'backroom' || page === 'darkroom') v4NavInfo();
   if (page === 'darkroom') $('darkroomModal').classList.add('open');
   if (page === 'develop') $('developModal').classList.add('open');
   // test hook: ?code=<key> fills the code box in Settings and runs the check like a tap would
