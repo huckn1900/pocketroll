@@ -534,8 +534,13 @@ function v4Sync(){
     cam?.self_timer ? (state.timerMode ? 'self-timer ' + state.timerMode + 's · tap to stop' : 'self-timer off · tap to arm') : 'this body has no self-timer');
   /* the card ellipsizes what the body and the stock are called; the title tells the truth */
   const cm = $('camModel'), fl = $('filmLine');
+  if (cm) cm.textContent = state.cam ? (state.cam.plate || state.cam.model).toUpperCase() : '—';
   if (cm) cm.title = cm.textContent;
   if (fl) fl.title = fl.textContent;
+  /* the stock's identification colour on the instrument: its canister's own body colour,
+     the one restrained piece of colour the panel is allowed */
+  const sw = $('filmSwatch');
+  if (sw) sw.style.background = (state.film?.can?.body) || 'var(--v4-sub)';
 }
 function v4TabsSync(){
   const deck = $('deckModal')?.classList.contains('open');
@@ -892,8 +897,8 @@ function v4Below(){
   for (const el of col.children){
     if (el === card) continue;
     if (el.classList.contains('v4band')){
-      /* the band is the slack-eater: its height is reserved in finderSlack, but the gap
-         it leaves to the quick row below is real height the stack spends — counted */
+      /* the band is the slack-eater by construction (flex:1): measuring it here would feed
+         its own leftover back into finderSlack and shave the glass on width-limited bodies */
       below += gap;
       continue;
     }
@@ -915,9 +920,21 @@ function finderSlack(){
   const pb = (col ? parseFloat(getComputedStyle(col).paddingBottom) : 0) || 0;
   /* LEFTOVER, not available: the caller grows the room by this signed number, so a
      stack that already spends too much returns negative and the glass gives height
-     back — available-minus-current, or the page overflows on the shortest windows. */
-  const available = innerHeight - pb - v4Below() - stage.getBoundingClientRect().top
-    - (matchMedia('(orientation:portrait)').matches ? (innerHeight > 700 ? 150 : innerHeight > 600 ? 128 : 96) : 0);
+     back — available-minus-current, or the page overflows on the shortest windows.
+     The instrument band is measured like every other row (it sizes to its content now),
+     and with the quick row gone there is nothing left to reserve: the glass gets the rest.
+     One reserve remains: the plate's own content. A band squeezed under its content would
+     push the progress hairline out of the card, so on brutally short pages the glass gives
+     height back first (the feed stays contained) and the instrument keeps its full plate. */
+  const band = document.querySelector('.v4band');
+  const cp = $('v4instr');
+  let reserve = 0;
+  if (band && cp && band.offsetParent !== null && matchMedia('(orientation:portrait)').matches){
+    const cs = getComputedStyle(cp);
+    reserve = [...cp.children].reduce((s, c) => s + c.offsetHeight, 0)
+      + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) + 2;
+  }
+  const available = innerHeight - pb - v4Below() - reserve - stage.getBoundingClientRect().top;
   return Math.floor(available - (stage.clientHeight || 0));
 }
 /* The rotated page spends its height on the thumb row under the glass and on the card's own
@@ -931,8 +948,9 @@ function finderSlack(){
    the column is a flex stack and "below" is unambiguous. */
 function v4BelowLand(){
   const h = sel => { const el = document.querySelector(sel); return el && el.offsetParent !== null ? el.offsetHeight : 0; };
-  const row2 = Math.max(h('.v4quick'), h('.v4action'));
-  return row2 + h('#developMain') + h('.v4tabbar') + 30;   // three 10px row gaps
+  /* rotated, what sits below the glass is the thumb row, the develop bar and the tab bar;
+     the instrument band rides BESIDE the glass in its own column and spends none of its height */
+  return h('.v4action') + h('#developMain') + h('.v4tabbar') + 30;   // three 10px row gaps
 }
 function landscapeRoom(){
   const stage = $('vfStage');
@@ -2242,7 +2260,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.1';
+const BUILD = 'pocketroll-v4.2';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -2357,10 +2375,12 @@ async function boot(){
       try { await idbPut(rec); } catch {}
       loadFilm(fil, { force: true });
       renderStrip();
+      scrollStripToLast();
     }
   } else {
     loadFilm(fil, { force: true });
     renderStrip();
+    scrollStripToLast();
   }
   renderHud();
   renderArchive();

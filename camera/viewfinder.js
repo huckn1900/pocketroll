@@ -368,7 +368,11 @@ function paintViewfinder(c, st, spec){
   /* a three-LED meter (Rollei 35 LED family): over / in-range / under, exactly one lit —
      which one answers where the scene falls against the body's own shutter range */
   lamp('ok', !!warn && !outSlow && !outFast);
-  lamp('flash', afOn || (spec.lamps.includes('flash') && tooDark));
+  lamp('flash', afOn);
+  /* the bolt answers the FLASH control, not the scene: it is lit while the body's flash is
+     armed, and dark while it is off — even in the dark. The old "scene asks for flash" trip
+     lit the bolt over an OFF control and read as a contradiction (owner, real device, V4.2);
+     the bar on the glass states the setting, the lamp states that it is charged. */
   return spec;
 }
 

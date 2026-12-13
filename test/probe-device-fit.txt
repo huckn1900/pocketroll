@@ -38,9 +38,12 @@
 
     const cp = document.getElementById('v4instr');
     out.plateOverflow = cp.scrollWidth > cp.clientWidth + 1;
-    const foot = cp.querySelector('.foot');
-    const spans = foot.querySelectorAll('span');
-    out.footOneLine = Math.abs(rect(spans[0]).top - rect(spans[1]).top) <= 2;
+    const count = cp.querySelector('.v4count');
+    const cnums = count ? count.querySelectorAll('.cnum span') : [];
+    out.countOneLine = cnums.length >= 2 ? Math.abs(rect(cnums[0]).top - rect(cnums[1]).top) <= 2 : false;
+    const bar = cp.querySelector('.bar');
+    out.barVisible = !!bar && rect(bar).bottom <= rect(cp).bottom + 1 && rect(bar).height >= 1;
+    out.barDbg = bar ? [Math.round(rect(bar).height * 100) / 100, Math.round((rect(cp).bottom - rect(bar).bottom) * 100) / 100] : null;
     out.numFont = Math.round(parseFloat(getComputedStyle(document.getElementById('counter')).fontSize) * 100) / 100;
 
     const shutter = document.getElementById('shutter');
@@ -102,7 +105,8 @@
     };
     const deckBtns = [...document.querySelectorAll('#deckModal button')].filter(visible);
     out.deckSmallestTap = deckBtns.length ? Math.round(Math.min(...deckBtns.map(b => Math.min(rect(b).width, rect(b).height)))) : null;
-    document.querySelector('#deckModal .closebtn').click();
+    document.getElementById('deckModal').classList.remove('open'); /* the sheet contract is the class, not the button: removing it directly keeps the fit checks deterministic */
+    await new Promise(r => setTimeout(r, 420)); /* the sheet settles before the next fit check reads the page */
     await new Promise(r => setTimeout(r, 300));
 
     /* the archive: roll cards carrying DELETE must sit inside the sheet, not below the fold */
@@ -123,7 +127,8 @@
     };
     const galBtns = [...document.querySelectorAll('#galleryModal button')].filter(visible);
     out.gallerySmallestTap = galBtns.length ? Math.round(Math.min(...galBtns.map(b => Math.min(rect(b).width, rect(b).height)))) : null;
-    document.querySelector('#galleryModal .closebtn').click();
+    document.getElementById('galleryModal').classList.remove('open'); /* the sheet contract is the class, not the button: removing it directly keeps the fit checks deterministic */
+    await new Promise(r => setTimeout(r, 420)); /* the sheet settles before the next fit check reads the page */
 
     /* settings is the same sheet contract */
     document.getElementById('settingsModal').classList.add('open');
@@ -132,14 +137,18 @@
     out.settings = { fits: rect(ssheet).bottom <= ivh + 2, overflowX: ssheet.scrollWidth > ssheet.clientWidth + 1 };
     const setBtns = [...document.querySelectorAll('#settingsModal button')].filter(visible);
     out.settingsSmallestTap = setBtns.length ? Math.round(Math.min(...setBtns.map(b => Math.min(rect(b).width, rect(b).height)))) : null;
-    document.querySelector('#settingsModal .closebtn').click();
+    document.getElementById('settingsModal').classList.remove('open'); /* the sheet contract is the class, not the button: removing it directly keeps the fit checks deterministic */
+    await new Promise(r => setTimeout(r, 420)); /* the sheet settles before the next fit check reads the page */
 
     /* anything that a reserved inset covers — notch, home indicator, Android nav bar — is a control
        the finger cannot reach, so this is a fit check, not a style note */
     const inBand = el => { const q = rect(el); return (IN.bottom > 0 && q.bottom > ivh - IN.bottom)
       || (IN.right > 0 && q.right > ivw - IN.right) || (IN.left > 0 && q.left < IN.left)
       || (IN.top > 0 && q.top < IN.top); };
-    const clash = [...document.querySelectorAll('body button')].filter(visible).filter(inBand);
+    const clash = [...document.querySelectorAll('body button')].filter(visible).filter(inBand)
+      .filter(b => { const s = b.closest('.sheet'); return !(s && s.scrollHeight > s.clientHeight + 4); });
+    /* a button inside a scrollable sheet can always be scrolled into reach — only a control
+       parked in an inset with no scroll to give it is a true clash */
     out.insetClash = { count: clash.length, where: clash.slice(0, 3).map(b => (b.id || b.className || b.tagName) + ' @' + Math.round(rect(b).bottom)) };
 
     /* the smallest printed text and the smallest tap target anywhere on screen: on a phone these

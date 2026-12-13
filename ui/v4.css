@@ -54,89 +54,116 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 .v4chip.tr.gear svg{width:18px;height:18px}
 .v4chip.tr.gear:active{background:rgba(255,255,255,.22)}
 
-/* ── the instrument band: the roll's whole account on the left, the roll itself on the right ──
-   The band is the slack-eater: flex:1 takes every pixel the finder did not claim, so the old
-   dead space between quick controls and shutter becomes instrument and film. The strip is a
-   real cut of 35mm running vertically — sprocket rails on both edges, frames stacked, the
-   cell the camera is holding under the red hairline. */
-.v4band{display:flex;gap:12px;flex:1 1 auto;min-height:0;min-width:0}
+/* ── the instrument band: one compact instrument on the left, the roll itself on the right.
+   The band sizes to its content — every pixel the instrument does not spend belongs to the
+   glass. The strip is a real cut of 35mm running vertically: sprocket rails on both edges,
+   frames stacked, the cell the camera is holding under the red hairline. ── */
+.v4band{display:flex;gap:12px;flex:1 1 auto;min-height:0}
+.v4stripwrap{align-self:stretch}
 .v4card{
   background:var(--v4-card);border:1px solid var(--v4-line);border-radius:12px;
 }
+/* the instrument: a plate, not a menu. Two engraved entries (label over value, the stock
+   carrying its own identification colour), one hairline, then the reading — number and its
+   arithmetic in a single line group — and the roll's progress as a hairline of its own. */
 .v4instr{
-  flex:1 1 auto;min-width:0;display:flex;flex-direction:column;
-  padding:2px 0;position:relative;overflow:hidden;
+  flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-self:stretch;
+  padding:2px 12px 8px;position:relative;
 }
 .v4row{
-  display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:11px 12px;
-  background:none;border:0;border-bottom:1px solid var(--v4-line);
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;
+  width:100%;min-height:44px;padding:0;border:0;background:none;
   color:inherit;font:inherit;cursor:pointer;text-align:left;
 }
-.v4row .k{flex:0 0 auto;font:500 10px/1 'PC Cond';letter-spacing:.14em;color:var(--v4-sub)}
+.v4row .k{font:500 9px/1 'PC Cond';letter-spacing:.16em;color:var(--v4-sub)}
+.v4row .rv{display:flex;align-items:center;gap:7px;max-width:100%}
 .v4row .v{
-  flex:1 1 auto;min-width:0;font:600 14px/1.2 'PC Cond';
+  min-width:0;font:600 14px/1.15 'PC Cond';letter-spacing:.01em;color:var(--v4-ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.v4row svg{flex:0 0 auto;width:14px;height:14px;color:var(--v4-sub)}
-.v4row:active{background:rgba(36,31,26,.04)}
-/* the reading: what is left, at the size a counter is read at — tabular so digits sit still */
-.v4big{display:flex;align-items:baseline;gap:9px;margin-top:auto;padding:8px 12px 0}
-.v4big .num{
-  font:700 38px/1 'PC Mono','IBM Plex Mono',monospace;color:var(--v4-ink);
-  font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+.v4row svg{flex:0 0 auto;width:12px;height:12px;color:var(--v4-sub);opacity:.7}
+.v4row:active{opacity:.6}
+/* the stock's own colour, from its canister: one bar, restrained, never a chip or a dot grid */
+.fsw{flex:0 0 auto;width:4px;height:14px;border-radius:1px;background:var(--v4-sub)}
+/* the reading: what is left at counter size, tabular so digits sit still; the arithmetic
+   (of how many, how many taken) beside it at instrument-mono size — one line group, no
+   fourth row, nothing to clip. The block is anchored to the foot of the plate above the
+   progress hairline, so a tall band leaves its air between the engravings and the reading
+   instead of hollowing the middle of the card. */
+.v4count{
+  display:flex;align-items:center;gap:10px;margin-top:auto;flex:0 0 auto;
+  padding:7px 2px 6px;border-top:1px solid var(--v4-line);
 }
-.v4big .k{font:500 10px/1.3 'PC Cond';letter-spacing:.14em;color:var(--v4-sub)}
-.v4instr .foot{
-  display:flex;justify-content:space-between;gap:6px;padding:5px 12px 11px;margin-bottom:auto;
-  font:500 10px/1 'PC Mono','IBM Plex Mono',monospace;letter-spacing:.05em;color:var(--v4-sub);
-  white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;
+.v4count .num{
+  font:700 28px/1 'PC Mono','IBM Plex Mono',monospace;color:var(--v4-ink);
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em;flex:0 0 auto;
 }
-.v4instr .bar{height:4px;background:rgba(36,31,26,.10);margin-top:auto}
+.v4count .cmeta{display:flex;flex-direction:column;gap:3px;min-width:0}
+.v4count .k{font:500 9px/1 'PC Cond';letter-spacing:.16em;color:var(--v4-sub)}
+.v4count .cnum{
+  display:flex;gap:8px;font:500 10px/1 'PC Mono','IBM Plex Mono',monospace;letter-spacing:.05em;
+  color:var(--v4-sub);white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.v4instr .bar{height:3px;background:rgba(36,31,26,.10);border-radius:2px;margin-top:2px;flex:0 0 auto}
 .v4instr .bar i{display:block;height:100%;width:0%;background:var(--v4-accent);transition:width .45s ease}
 .v4instr.done .num{color:var(--v4-sub)}
 .v4instr.done .bar i{background:var(--v4-sub)}
-/* the strip: dark base, light sprocket slots, frames stacked the way a cut length hangs */
+/* the strip: dark base with a faint sheen, light sprocket slots on a pitch that lands four
+   holes per frame band, frames stacked the way a cut length hangs */
 .v4stripwrap{
   flex:0 0 104px;min-width:0;position:relative;border-radius:10px;overflow:hidden;
-  background:#141311;display:flex;
+  background:linear-gradient(100deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40%),#141311;
+  display:flex;
 }
 .v4stripwrap::before,.v4stripwrap::after{
-  content:'';position:absolute;top:7px;bottom:7px;width:5px;opacity:.9;
-  background:repeating-linear-gradient(180deg,transparent 0 6px,rgba(239,234,227,.82) 6px 11px);
+  content:'';position:absolute;top:7px;bottom:7px;width:4px;opacity:.9;
+  background:repeating-linear-gradient(180deg,rgba(239,234,227,.82) 0 4px,transparent 4px 15px);
 }
 .v4stripwrap::before{left:4px}
 .v4stripwrap::after{right:4px}
 .v4frames{
+  position:absolute;inset:0;
   display:flex;flex-direction:column;gap:7px;overflow-y:auto;overscroll-behavior:contain;
-  width:100%;padding:6px 13px;margin:0;scroll-behavior:smooth;
+  padding:6px 12px;margin:0;scroll-behavior:smooth;
 }
 .v4frames::-webkit-scrollbar{width:3px}
 .v4frames::-webkit-scrollbar-thumb{background:#4a4238}
-.v4frames .frame{width:auto;height:62px}
+/* a 35mm frame is 24×36: the cell carries its true ratio instead of a made-up height */
+.v4frames .frame{width:100%;aspect-ratio:3/2;height:auto}
 /* the strip's motion language is horizontal; a vertical cut answers to nothing sideways */
 .v4frames.advance,.v4frames.slidein,.v4frames.pullout{animation:none}
 
-/* ── the three controls a shooter actually flips ── */
-.v4quick{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:0 0 auto;overflow:hidden;
-  background:var(--v4-card);border:1px solid var(--v4-line);border-radius:12px;
+/* ── the three controls a shooter actually flips, on the glass: a translucent bar at the
+   foot of the finder, over the feed. Dark ground and light ink keep it legible over both a
+   bright and a dark scene; separators are hairlines, not borders. ── */
+.v4qbar{
+  position:absolute;left:10px;right:10px;bottom:10px;z-index:7;
+  display:flex;align-items:stretch;height:46px;overflow:hidden;
+  border-radius:10px;border:1px solid rgba(255,255,255,.10);
+  background:rgba(16,14,12,.62);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
 }
 .v4q{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  min-height:48px;padding:8px 4px 7px;
-  background:none;border:0;border-right:1px solid var(--v4-line);cursor:pointer;color:inherit;
+  flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:0 4px;background:none;border:0;cursor:pointer;color:var(--v4-chip-ink);opacity:.82;
 }
-.v4q:last-child{border-right:0}
-.v4q .qi{width:15px;height:15px;color:var(--v4-sub)}
-.v4q .qk{font:500 10px/1 'PC Cond';letter-spacing:.14em;color:var(--v4-sub)}
-.v4q .qv{font:600 11px/1 'PC Mono','IBM Plex Mono',monospace;color:var(--v4-ink)}
-.v4q:active{background:rgba(36,31,26,.04)}
+.v4q .qi{width:15px;height:15px;flex:0 0 auto;color:rgba(244,239,231,.8)}
+.v4q .qt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.v4q .qk{font:500 8px/1 'PC Cond';letter-spacing:.14em;color:rgba(244,239,231,.6)}
+.v4q .qv{
+  font:600 10.5px/1 'PC Mono','IBM Plex Mono',monospace;color:var(--v4-chip-ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+}
+.v4qsep{flex:0 0 1px;background:rgba(255,255,255,.12);margin:9px 0}
+.v4q:active{background:rgba(255,255,255,.08)}
 /* a control the body in hand does not have is dimmed and says so — it never opens somewhere
-   else, and it never pretends. A control that is set wears the rust the rest of the app
-   uses for "this is live". */
-.v4q.off{opacity:.42;cursor:default}
+   else, and it never pretends. A control that is set wears the rust family, lifted to stay
+   legible on the dark ground. */
+.v4q.off{opacity:.38;cursor:default}
 .v4q.off:active{background:none}
-.v4q.on .qi,.v4q.on .qv{color:var(--v4-accent)}
+.v4q.on .qi,.v4q.on .qv{color:#E08549}
+/* the ISO chip lifts clear of the bar on the glass */
+.v4chip.br{bottom:64px}
 
 /* the develop prompt: a pill, not a plate — the ritual still interrupts, once */
 .developbtn{
@@ -210,63 +237,46 @@ button.v4chip{pointer-events:auto;cursor:pointer}
      otherwise the column is a single rail cell of a grid whose second track is empty. */
   body{max-width:none;display:block}
   #v4col{
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,300px);
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);
     grid-template-rows:minmax(0,1fr) auto auto auto;
     column-gap:12px;row-gap:10px;align-items:start;max-width:none;
   }
-  .vfcard{grid-column:1;grid-row:1;justify-self:start;width:max-content;max-width:100%}
+  /* the card takes the track it is given — a max-content card would refuse to shrink on
+     narrow rotated windows and push the instrument rail off the page edge */
+  .vfcard{grid-column:1;grid-row:1;justify-self:stretch;width:auto;max-width:100%}
   /* the base sheet pins the rotated glass to a viewport fraction; v4's rotated glass is
      sized by the room its column has, so the pin comes off and aspect ratio rules. */
   .vfcard .vf-stage{height:auto}
   .v4band{grid-column:2;grid-row:1;min-height:0;gap:10px;overflow:hidden;align-self:stretch}
-  .v4stripwrap{min-height:0}
+  .v4stripwrap{min-height:0;align-self:stretch}
   /* rotated, the action row keeps its cluster tight under the glass instead of stretching
      across the whole left column */
   .v4action{grid-template-columns:auto auto auto;gap:20px;justify-content:start}
-  .v4quick{grid-column:2;grid-row:2}
   .v4action{grid-column:1;grid-row:2}
   .developbtn{grid-column:1;grid-row:3}
   .v4tabbar{grid-column:1/-1;grid-row:4}
 }
 @media (orientation:landscape) and (max-height:430px){
   #v4col{gap:8px;padding:calc(env(safe-area-inset-top) + 8px) calc(12px + env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 8px) calc(12px + env(safe-area-inset-left))}
-  .v4big .num{font-size:28px}
+  .v4count .num{font-size:24px}
   .v4action .shutter{width:54px;height:54px}
   .v4tab{padding:6px 0 5px}
 }
-/* ── short windows: the band turns its instrument sideways and the strip goes horizontal,
-   because a 100px-tall column cannot hang a film. Touch targets never shrink. ── */
+/* ── short windows: the instrument tightens, the strip keeps its cut. The bar on the glass
+   stays a full 44px — touch targets never shrink with the window. ── */
 @media (orientation:portrait) and (max-height:700px){
   #v4col{gap:9px}
-  .v4band{flex-direction:column;gap:8px}
-  .v4instr{flex-direction:row;align-items:stretch;padding:0}
-  .v4row{
-    flex:1 1 0;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;
-    gap:2px;min-height:44px;padding:6px 10px;border-bottom:0;border-right:1px solid var(--v4-line);
-  }
-  .v4row svg{display:none}
-  .v4big{margin:0;padding:8px 10px;flex:0 0 auto;flex-direction:column;align-items:flex-start;gap:1px;border-right:1px solid var(--v4-line)}
-  .v4big .num{font-size:26px}
-  .v4instr .foot{flex:0 0 auto;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 10px;margin:0}
-  .v4instr .bar{position:absolute;left:0;right:0;bottom:0;height:3px;margin:0}
-  .v4stripwrap{flex:1 1 auto;min-height:64px}
-  .v4stripwrap::before,.v4stripwrap::after{
-    left:7px;right:7px;width:auto;height:5px;
-    background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(239,234,227,.82) 6px 11px);
-  }
-  .v4stripwrap::before{top:4px;bottom:auto}
-  .v4stripwrap::after{bottom:4px;top:auto}
-  .v4frames{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:9px 12px}
-  .v4frames .frame{width:84px;height:50px}
+  .v4instr{padding:0 12px 6px}
+  .v4count{padding:5px 2px 5px}
+  .v4count .num{font-size:24px}
 }
 @media (orientation:portrait) and (max-height:600px){
   #v4col{gap:8px;padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}
-  .v4instr{flex:0 0 auto}
-  .v4row{padding:4px 10px}
-  .v4big{padding:4px 10px}
-  .v4big .num{font-size:20px}
-  .v4instr .foot{padding:4px 10px;font-size:9px;margin:0}
-  .v4stripwrap{min-height:40px}
-  .v4frames .frame{width:64px;height:36px}
+  .v4instr{padding:0 10px 5px}
+  .v4row .v{font-size:13px}
+  .v4count{padding:4px 2px 4px}
+  .v4count .num{font-size:22px}
+  .v4count .cnum{font-size:9px}
+  .v4instr .bar{height:2px}
   .v4tab{padding:6px 0 5px}
 }

@@ -134,8 +134,10 @@ const bad = rows.filter(r => !r.error && (!r.noScroll || r.overflowX || !r.dockI
   || (r.portrait ? !r.stripClearsDock : !r.stripClearsRail)
   || !r.deck?.fits || !r.deck?.tabsInView || !r.gallery?.fits || !!r.insetClash?.count
   || (r.portrait && (Math.abs(r.shutterCentreOff) > 3 || !r.symmetric))
-  || (!r.portrait && (!r.railOnAppEdge || !r.controlsRightOfStage || !r.railSymmetric))));
-console.log(`\n${rows.length} viewports tested · ${rows.length - bad.length} clean · ${bad.length} with a problem`);
+  || (!r.portrait && (!r.railOnAppEdge || !r.controlsRightOfStage || !r.railSymmetric))
+  || r.barVisible === false || r.countOneLine === false || r.plateOverflow === true));
+const errs = rows.filter(r => r.error);
+console.log(`\n${rows.length} viewports tested · ${rows.length - bad.length - errs.length} clean · ${bad.length} with a problem${errs.length ? ` · ${errs.length} PROBE ERRORS` : ''}`);
 if (bad.length) for (const b of bad) console.log(`  problem: ${b.device} → ` + JSON.stringify({
   noScroll: b.noScroll, overflowX: b.overflowX, dockInView: b.dockInView,
   stripClears: b.portrait ? b.stripClearsDock : b.stripClearsRail,
