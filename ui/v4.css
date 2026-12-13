@@ -372,3 +372,32 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 .seg{ display:grid; grid-template-columns:1fr 1fr; gap:4px; border:1px solid var(--v4-line); border-radius:12px; padding:4px; background:var(--v4-card); }
 .segopt{ min-height:40px; border:0; border-radius:9px; background:transparent; color:var(--v4-sub); font-family:'PC Cond',sans-serif; font-weight:700; font-size:11px; letter-spacing:.12em; cursor:pointer; }
 .segopt.on{ background:var(--v4-accent); color:#fff7ef; }
+
+/* ── V4.5 · shared secondary component layer ────────────────────────────────
+   One language for every sheet, page and dialog: a head (title + close),
+   instrument-mono section labels with a hairline tail, three button weights,
+   one field language, one empty-state voice, one status chip. Containers round
+   12px, controls 8px, dividers square hairlines — the deliberate mix; no SaaS
+   cards, no extra shadows. Tokens only, so Day and Night stay complete by
+   construction. Applied surface by surface from Phase B onward. ── */
+.v4head{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+.v4head h2{flex:1 1 auto;min-width:0;margin:0;font:700 17px/1.2 'PC Cond','Roboto Condensed',sans-serif;letter-spacing:.02em;color:var(--v4-ink)}
+.v4x{flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:none;color:var(--v4-sub);cursor:pointer}
+.v4x:active{background:var(--v4-line)}
+.v4seclab{display:flex;align-items:center;gap:10px;padding:14px 16px 8px;font:500 10px/1 'PC Mono','IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--v4-sub)}
+.v4seclab::after{content:'';flex:1 1 auto;height:1px;background:var(--v4-line)}
+.v4btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--v4-line);background:none;color:var(--v4-ink);font:600 12px/1 'PC Cond','Roboto Condensed',sans-serif;letter-spacing:.1em;cursor:pointer;text-align:center}
+.v4btn:active{opacity:.65}
+.v4btn.primary{background:var(--v4-ink);border-color:var(--v4-ink);color:var(--v4-card)}
+.v4btn.accent{background:var(--v4-accent);border-color:var(--v4-accent);color:#FBF9F6}
+.v4btn.danger{border-color:rgba(194,87,31,.5);color:var(--v4-accent)}
+.v4btn[disabled],.v4btn.off{opacity:.45;cursor:default}
+.v4field{display:flex;flex-direction:column;gap:5px;padding:7px 16px}
+.v4field>label{font:500 9px/1 'PC Cond','Roboto Condensed',sans-serif;letter-spacing:.16em;color:var(--v4-sub)}
+.v4field input,.v4field textarea,.v4field select{box-sizing:border-box;width:100%;min-height:40px;padding:9px 10px;border:1px solid var(--v4-line);border-radius:10px;background:var(--v4-card);color:var(--v4-ink);font:400 14px/1.5 'PC Cond','Roboto Condensed',sans-serif}
+.v4field textarea{min-height:76px;resize:vertical}
+.v4field input:focus,.v4field textarea:focus,.v4field select:focus{outline:2px solid var(--v4-accent-soft);outline-offset:1px}
+.v4empty{padding:26px 18px;text-align:center;color:var(--v4-sub);font:400 13px/1.7 'PC Cond','Roboto Condensed',sans-serif}
+.v4note{padding:6px 16px;color:var(--v4-sub);font:400 12px/1.6 'PC Cond','Roboto Condensed',sans-serif}
+.v4state{flex:0 0 auto;padding:3px 8px;border-radius:6px;border:1px solid var(--v4-line);font:500 9px/1 'PC Mono','IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--v4-sub)}
+.v4state.on{border-color:var(--v4-accent);color:var(--v4-accent)}
