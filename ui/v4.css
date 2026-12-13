@@ -31,9 +31,9 @@ body{
 
 /* ── the finder card: the glass, in a rounded housing, with the app's state on its corners ── */
 .vfcard{
-  position:relative;flex:0 0 auto;border-radius:16px;overflow:hidden;background:#0d0b09;
+  position:relative;flex:1 1 auto;min-height:0;border-radius:16px;overflow:hidden;background:#0d0b09;
   box-shadow:0 10px 26px rgba(36,31,26,.12), 0 1px 0 rgba(255,255,255,.55);
-  display:flex;align-items:center;justify-content:center;
+  display:flex;align-items:flex-start;justify-content:center;
 }
 .vfcard .vf-stage{width:100%;display:block}
 .v4chip{
@@ -55,10 +55,18 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 .v4chip.tr.gear:active{background:rgba(255,255,255,.22)}
 
 /* ── the instrument band: one compact instrument on the left, the roll itself on the right.
-   The band sizes to its content — every pixel the instrument does not spend belongs to the
-   glass. The strip is a real cut of 35mm running vertically: sprocket rails on both edges,
-   frames stacked, the cell the camera is holding under the red hairline. ── */
-.v4band{display:flex;gap:12px;flex:1 1 auto;min-height:0}
+   The band is a fixed-height rail now: portrait clamps it to a third of the page, so the
+   compressed plate leaves its pixels to the glass instead of hollowing out. The strip is a
+   real cut of 35mm running vertically: sprocket rails on both edges, frames stacked, the
+   cell the camera is holding under the rust hairline. ── */
+.v4band{display:flex;gap:12px;flex:3 1 auto;min-height:0;max-height:clamp(208px, 38vh, 340px)}
+/* the two engravings share one row — CAMERA left, FILM right — with a hairline between
+   halves; the plate spends one 44px touch band on both entries instead of two */
+.v4rows{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;position:relative}
+.v4rows::after{
+  content:'';position:absolute;left:50%;top:6px;bottom:6px;width:1px;
+  background:var(--v4-line);
+}
 .v4stripwrap{align-self:stretch}
 .v4card{
   background:var(--v4-card);border:1px solid var(--v4-line);border-radius:12px;
@@ -91,8 +99,8 @@ button.v4chip{pointer-events:auto;cursor:pointer}
    progress hairline, so a tall band leaves its air between the engravings and the reading
    instead of hollowing the middle of the card. */
 .v4count{
-  display:flex;align-items:center;gap:10px;margin-top:auto;flex:0 0 auto;
-  padding:7px 2px 6px;border-top:1px solid var(--v4-line);
+  display:flex;align-items:center;gap:10px;margin:auto 0;flex:0 0 auto;
+  padding:6px 2px;border-top:1px solid var(--v4-line);
 }
 .v4count .num{
   font:700 28px/1 'PC Mono','IBM Plex Mono',monospace;color:var(--v4-ink);
@@ -128,8 +136,13 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 }
 .v4frames::-webkit-scrollbar{width:3px}
 .v4frames::-webkit-scrollbar-thumb{background:#4a4238}
-/* a 35mm frame is 24×36: the cell carries its true ratio instead of a made-up height */
+/* a 35mm frame is 24×36: the cell carries its true ratio instead of a made-up height.
+   The cell says two things and no more — its number, legible at arm's length, and the
+   rust hairline under the one the camera is holding. The stock name lives on the plate
+   once, not thirty-six times on the cut. */
 .v4frames .frame{width:100%;aspect-ratio:3/2;height:auto}
+.v4frames .frame .num{font-size:10px;left:7px;top:6px}
+.v4frames .frame.sel{outline:1px solid rgba(224,133,73,.9);outline-offset:-1px;box-shadow:inset 0 0 0 1px rgba(224,133,73,.22)}
 /* the strip's motion language is horizontal; a vertical cut answers to nothing sideways */
 .v4frames.advance,.v4frames.slidein,.v4frames.pullout{animation:none}
 
@@ -247,7 +260,7 @@ button.v4chip{pointer-events:auto;cursor:pointer}
   /* the base sheet pins the rotated glass to a viewport fraction; v4's rotated glass is
      sized by the room its column has, so the pin comes off and aspect ratio rules. */
   .vfcard .vf-stage{height:auto}
-  .v4band{grid-column:2;grid-row:1;min-height:0;gap:10px;overflow:hidden;align-self:stretch}
+  .v4band{grid-column:2;grid-row:1;min-height:0;height:auto;max-height:none;gap:10px;overflow:hidden;align-self:stretch}
   .v4stripwrap{min-height:0;align-self:stretch}
   /* rotated, the action row keeps its cluster tight under the glass instead of stretching
      across the whole left column */

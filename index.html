@@ -430,7 +430,6 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 /* frame number and edge print share one inset, so every cell reads printed by the same
    machine; the film's own edge print stays a step quieter than the number. */
 .frame .num{position:absolute;left:5px;top:5px;font-family:'PC Mono',ui-monospace,monospace;font-size:8px;color:#ff8a3d}
-.frame .edge{position:absolute;left:5px;bottom:5px;font-family:'PC Mono',ui-monospace,monospace;font-size:7px;color:#8d8371;letter-spacing:.06em}
 /* the frame under the loupe: the one cell you are looking at takes the red hairline the
    rest of the app already uses for selection. Outline, not box-shadow — a latent cell's
    inner glow and a previewed cell's bloom must survive being selected. */
@@ -931,7 +930,6 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 /* the strip's cells are small, so their print stays at the floor and truncates inside the cell
    instead of spilling over its neighbours */
 .frame .num{font-size:var(--fs-micro);left:6px;top:6px}
-.frame .edge{font-size:9px;left:6px;bottom:6px;right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toast{font-size:var(--fs-meta);padding:11px 16px}
 .devmask .step{font-size:var(--fs-head)}
 .updatebar{font-size:var(--fs-label);padding:10px}
@@ -1176,6 +1174,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
        belongs to the glass. -->
   <div class="v4band">
     <div class="v4card v4instr" id="v4instr">
+      <div class="v4rows">
       <button class="v4row" id="v4CamRow" title="change body">
         <span class="k">CAMERA</span>
         <span class="rv"><span class="v" id="camModel">TRIP 35</span>
@@ -1186,6 +1185,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
         <span class="rv"><i class="fsw" id="filmSwatch"></i><span class="v" id="filmLine">GOLD 200</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span>
       </button>
+      </div>
       <div class="v4count">
         <span class="num" id="counter">36</span>
         <span class="cmeta"><span class="k">FRAMES LEFT</span>

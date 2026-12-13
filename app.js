@@ -897,9 +897,10 @@ function v4Below(){
   for (const el of col.children){
     if (el === card) continue;
     if (el.classList.contains('v4band')){
-      /* the band is the slack-eater by construction (flex:1): measuring it here would feed
-         its own leftover back into finderSlack and shave the glass on width-limited bodies */
-      below += gap;
+      /* the band is a fixed-height rail now (portrait clamp, landscape grid row): it spends
+         real vertical space, so finderSlack must see its height — skipping it here would let
+         the glass count the band's pixels twice and overflow the page */
+      below += el.offsetHeight + gap;
       continue;
     }
     if (el.offsetParent === null) continue;
@@ -921,20 +922,11 @@ function finderSlack(){
   /* LEFTOVER, not available: the caller grows the room by this signed number, so a
      stack that already spends too much returns negative and the glass gives height
      back — available-minus-current, or the page overflows on the shortest windows.
-     The instrument band is measured like every other row (it sizes to its content now),
-     and with the quick row gone there is nothing left to reserve: the glass gets the rest.
-     One reserve remains: the plate's own content. A band squeezed under its content would
-     push the progress hairline out of the card, so on brutally short pages the glass gives
-     height back first (the feed stays contained) and the instrument keeps its full plate. */
-  const band = document.querySelector('.v4band');
-  const cp = $('v4instr');
-  let reserve = 0;
-  if (band && cp && band.offsetParent !== null && matchMedia('(orientation:portrait)').matches){
-    const cs = getComputedStyle(cp);
-    reserve = [...cp.children].reduce((s, c) => s + c.offsetHeight, 0)
-      + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) + 2;
-  }
-  const available = innerHeight - pb - v4Below() - reserve - stage.getBoundingClientRect().top;
+     The instrument band is a fixed rail now: it is measured like every other row in
+     v4Below(), and with the plate clamped to the band's height there is no reserve
+     left to make — on brutally short pages the glass gives height back first (the
+     feed stays contained) and the instrument keeps its full plate. */
+  const available = innerHeight - pb - v4Below() - stage.getBoundingClientRect().top;
   return Math.floor(available - (stage.clientHeight || 0));
 }
 /* The rotated page spends its height on the thumb row under the glass and on the card's own
@@ -1123,15 +1115,9 @@ function renderStrip(){
     el.className = 'frame' + (f ? (dev ? ' developed' : ' latent') : foggedHere ? ' fogged' : '');
     const num = document.createElement('span'); num.className = 'num'; num.textContent = String(i + 1).padStart(2, '0');
     el.appendChild(num);
-    if (state.film && !foggedHere){
-      // edge printing is what the film itself carries: an exposed frame keeps the stock it was
-      // shot on, an unexposed cell shows the stock currently threaded
-      const brand = (f && f.brand) || state.film.brand;
-      const iso = (f && f.iso) != null ? f.iso : state.film.iso;
-      const edge = document.createElement('span'); edge.className = 'edge';
-      edge.textContent = (brand.split(' ')[0] || brand).toUpperCase().slice(0, 7) + ' ' + iso;
-      el.appendChild(edge);
-    }
+    /* the cut carries its own identity and nothing else: the number says where the camera
+       is, the stock is named once on the instrument plate. Repeating the stock name down
+       thirty-six cells was clutter, not edge print (owner review). */
     if (f && dev){
       el.style.backgroundImage = cssUrl(f.url);
       el.title = `${state.film?.name || 'frame'} · frame ${i + 1} — tap to print`;
@@ -2260,7 +2246,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.2';
+const BUILD = 'pocketroll-v4.2.1';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
