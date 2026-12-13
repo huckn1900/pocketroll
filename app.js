@@ -757,9 +757,6 @@ function renderCounter(){
   // a finished roll is a state, not a broken number: the LED goes dark instead of shouting
   const plate = $('counterPlate') || $('v4instr');
   if (plate) plate.classList.toggle('done', threaded && state.shotsLeft === 0);
-  // v4: the roll's progress as a bar under the number — the arithmetic, drawn
-  const bar = $('rollBar');
-  if (bar) bar.style.width = threaded ? Math.round((1 - state.shotsLeft / rollCapacity()) * 100) + '%' : '0%';
   renderThumb();
 }
 /* the shutter answers the counter: one short LED blink on the number that just changed.
@@ -995,8 +992,10 @@ function renderViewfinder(){
     const cs = getComputedStyle($('v4col'));
     const budget = window.innerHeight - (parseFloat(cs.paddingTop) || 0)
                  - (parseFloat(cs.paddingBottom) || 0) - v4Below();
-    const h = Math.max(70, Math.min(budget - qh, Math.round(pageW / box)));
-    const w = Math.min(pageW, Math.round(h * box));
+    /* the window takes the FEED's shape, so a portrait sensor fills the region it is given
+       instead of living as a narrow column inside a landscape box with black either side */
+    const h = Math.max(70, Math.min(budget - qh, Math.round(pageW / feed)));
+    const w = Math.min(pageW, Math.round(h * feed));
     if (Math.abs(stage.offsetHeight - h) > 1 || Math.abs(stage.offsetWidth - w) > 1){
       stage.style.height = h + 'px';
       stage.style.width = w >= pageW ? '' : w + 'px';
@@ -2359,7 +2358,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.4.2';
+const BUILD = 'pocketroll-v4.4.3';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW

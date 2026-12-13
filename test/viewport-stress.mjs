@@ -41,7 +41,7 @@ const CHECK = `(() => {
     stripH: Math.round(r(document.querySelector('.v4stripwrap')).height),
     stage: [Math.round(s.width), Math.round(s.height)],
     aspect: +(s.width / s.height).toFixed(3),
-    barIn: bar ? (r(bar).bottom <= r(ins).bottom + 1 || bandScroll) : false,
+    barGone: bar === null,
   };
 })()`;
 
@@ -79,7 +79,7 @@ for (const [i, st] of STEPS.entries()) {
   const res = await send('Runtime.evaluate', { expression: CHECK, returnByValue: true });
   const v = res.result?.result?.value || { err: res.exceptionDetails?.exception?.description || res.exceptionDetails?.text || JSON.stringify(res).slice(0, 300) };
   const valve = st.h <= 500;   /* the deliberate scroll valve: overlapping is the only failure here */
-  const ok = (v.ov || ['err']).length === 0 && (valve || v.noScroll) && (v.stripH ?? 0) >= 100 && v.barIn === true;
+  const ok = (v.ov || ['err']).length === 0 && (valve || v.noScroll) && (v.stripH ?? 0) >= 100 && v.barGone === true;
   if (!ok) fails++;
   console.log(`${ok ? 'PASS' : 'FAIL'} ${st.label} → ${JSON.stringify(v)}`);
 }

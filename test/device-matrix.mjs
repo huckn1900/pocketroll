@@ -137,7 +137,7 @@ const bad = rows.filter(r => !r.error && (!r.noScroll || r.overflowX || !r.dockI
   || !r.deck?.fits || !r.deck?.tabsInView || !r.gallery?.fits || !!r.insetClash?.count
   || (r.portrait && (Math.abs(r.shutterCentreOff) > 3 || !r.symmetric))
   || (!r.portrait && (!r.railOnAppEdge || !r.controlsRightOfStage || !r.railSymmetric))
-  || r.barVisible === false || r.countOneLine === false || r.plateOverflow === true
+  || r.barGone !== true || r.countOneLine === false || r.plateOverflow === true
   || (r.overlaps && r.overlaps.length) || r.stripUsable === false || (r.textOverflow && r.textOverflow.length)));
 const errs = rows.filter(r => r.error);
 console.log(`\n${rows.length} viewports tested · ${rows.length - bad.length - errs.length} clean · ${bad.length} with a problem${errs.length ? ` · ${errs.length} PROBE ERRORS` : ''}`);
@@ -148,7 +148,7 @@ if (bad.length) for (const b of bad) console.log(`  problem: ${b.device} → ` +
   stage: b.stage, shapeOk: shapeOk(b.stage.aspect), deck: b.deck?.fits, tabs: b.deck?.tabsInView, gallery: b.gallery?.fits,
   insetClash: b.insetClash, centring: b.portrait ? [b.shutterCentreOff, b.symmetric] : [b.railOnAppEdge, b.controlsRightOfStage, b.railSymmetric],
   smallestText: b.smallestText, minTap: b.minTapPx, footOneLine: b.footOneLine, plateOverflow: b.plateOverflow,
-  barVisible: b.barVisible, countOneLine: b.countOneLine, barDbg: b.barDbg, numFont: b.numFont,
+  barGone: b.barGone, countOneLine: b.countOneLine, barDbg: b.barDbg, numFont: b.numFont,
   overlaps: b.overlaps, stripH: b.stripH, bandH: b.bandH, instrScroll: b.instrScroll, instrClient: b.instrClient, colH: b.colH, textOverflow: b.textOverflow }));
 /* usability floor, informational: iOS guidance is 44px, Android Material 48dp; small print is a
    legibility limit on a real handset, not a style note */
