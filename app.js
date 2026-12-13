@@ -543,12 +543,8 @@ function v4Sync(){
   if (sw) sw.style.background = (state.film?.can?.body) || 'var(--v4-sub)';
 }
 function v4TabsSync(){
-  const deck = $('deckModal')?.classList.contains('open');
-  const gal = $('galleryModal')?.classList.contains('open');
-  const t = (id, on) => { const el = $(id); if (el) el.classList.toggle('on', on); };
-  t('v4TabCamera', !deck && !gal);
-  t('v4TabDark', !!deck);
-  t('v4TabArchive', !!gal);
+  /* the tab tray is gone: navigation is sheets now (Backroom / Darkroom), and a sheet is
+     either open or closed — there is no persistent tab state left to sync. */
 }
 /* the last exposed frame is the thumb: the roll's own memory on the main screen, and the
    way into the archive. No roll shots yet reads as what it is — nothing. */
@@ -826,9 +822,9 @@ function renderRollPage(){
      taken back: development is not a preview you can cancel. */
   $('devNote').style.display = has && !state.developed && !isDeveloping ? '' : 'none';
   $('sheetBtn').style.display = state.sheet ? '' : 'none';
-  /* the deck's red pulse is the roll's own warning: a finished roll sitting in this body is
-     waiting for the developer, and the deck's left page is where it is resolved */
-  $('openDeck').classList.toggle('ready', !!state.rollId && has && state.shotsLeft === 0 && !state.developed);
+  /* the darkroom's red pulse is the roll's own warning: a finished roll sitting in this body
+     is waiting for the developer, and the darkroom is where it is resolved */
+  $('openDarkroom').classList.toggle('ready', !!state.rollId && has && state.shotsLeft === 0 && !state.developed);
   // standalone develop action on the main screen: shoot → develop, right here
   $('developMain').style.display = !!state.rollId && has && state.shotsLeft === 0 && !state.developed ? '' : 'none';
   $('developMain').textContent = `DEVELOP ROLL · ${state.frames.length} EXPOSURES DONE`;
@@ -942,7 +938,7 @@ function v4BelowLand(){
   const h = sel => { const el = document.querySelector(sel); return el && el.offsetParent !== null ? el.offsetHeight : 0; };
   /* rotated, what sits below the glass is the thumb row, the develop bar and the tab bar;
      the instrument band rides BESIDE the glass in its own column and spends none of its height */
-  return h('.v4action') + h('#developMain') + h('.v4tabbar') + 30;   // three 10px row gaps
+  return h('.v4island') + h('#developMain') + 20;   // two 10px row gaps
 }
 function landscapeRoom(){
   const stage = $('vfStage');
@@ -2246,7 +2242,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.2.1';
+const BUILD = 'pocketroll-v4.3';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -2446,8 +2442,22 @@ async function boot(){
   });
   window.addEventListener('pointerup', clearPress);
   window.addEventListener('pointercancel', clearPress);
-  // v4: BODY keeps its label — it opens the bag of bodies, which is what the label says
-  $('openDeck').onclick = () => openDeck('camera');
+  /* one island, one hand: BACKROOM prepares, the shutter releases, DARKROOM develops.
+     The two sides open compact sheets; the entries inside reuse the deck, the archive and
+     the settings page exactly as they were — moved, not rewritten. */
+  function openSheet(id){
+    for (const m of ['deckModal','galleryModal','settingsModal','manualModal',
+                     'backroomModal','darkroomModal','developModal']) $(m)?.classList.remove('open');
+    $(id)?.classList.add('open');
+  }
+  $('openBackroom').onclick = () => openSheet('backroomModal');
+  $('openDarkroom').onclick = () => openSheet('darkroomModal');
+  $('brCam').onclick = () => { $('backroomModal').classList.remove('open'); openDeck('camera'); };
+  $('brFilm').onclick = () => { $('backroomModal').classList.remove('open'); openDeck('roll'); };
+  $('brSettings').onclick = () => openSheet('settingsModal');
+  $('drDev').onclick = () => openSheet('developModal');
+  $('drArch').onclick = () => openSheet('galleryModal');
+  $('devToArch').onclick = () => openSheet('galleryModal');
   $('deckRollTab').onclick = () => deckShow('roll');
   $('deckCamTab').onclick = () => deckShow('camera');
   $('deckTrack').addEventListener('scroll', deckSync, { passive: true });
@@ -2455,16 +2465,8 @@ async function boot(){
   // notebook writes to the roll being read — both stay editable after development.
   wireJournalForm(JFIELDS, () => state.rollId, 'journalSave', 'written in the journal · kept with this roll');
   wireJournalForm(JFIELDS_VIEW, () => viewerRoll && viewerRoll.id, 'jRollSave', 'journal saved with the roll record');
-  // v4 entries: the thumb and the Archive tab open the archive; the tab bar switches
-  // sections; the quick row flips what the body in hand really offers.
-  $('v4Thumb').onclick = () => {
-    /* the thumb is the last roll itself: with an archive it opens THAT roll's viewer — the
-       direct way to the pictures; with none it opens the roll shelf. The Archive tab always
-       opens the shelf: the two entries answer different questions. */
-    const latest = state.rolls && state.rolls[0];
-    if (latest) openRoll(latest);
-    else { $('galleryModal').classList.add('open'); v4TabsSync(); }
-  };
+  // v4 entries: the island's two sides carry the archive and the sections; the quick row
+  // flips what the body in hand really offers.
   $('v4CamRow').onclick = () => openDeck('camera');
   $('v4FilmRow').onclick = () => {
     /* film selection: the roll page holds the shelf, so the row lands on the shelf itself */
@@ -2474,13 +2476,6 @@ async function boot(){
       if (fl && fl.scrollIntoView) fl.scrollIntoView({ block: 'start', behavior: 'smooth' });
     });
   };
-  $('v4TabCamera').onclick = () => {
-    $('deckModal').classList.remove('open');
-    $('galleryModal').classList.remove('open');
-    v4TabsSync();
-  };
-  $('v4TabDark').onclick = () => openDeck('roll');
-  $('v4TabArchive').onclick = () => { $('galleryModal').classList.add('open'); v4TabsSync(); };
   $('qFlash').onclick = () => {
     /* the quick row flips the real control and nothing else: a body with no flash stays
        inert — it does not open somewhere unrelated */
@@ -2497,7 +2492,9 @@ async function boot(){
     const lv = $('timerLever');
     if (state.cam?.self_timer && lv) lv.click();
   };
-  $('openSettings').onclick = () => $('settingsModal').classList.add('open');
+  /* settings left the glass: the Backroom's utility rail carries it, two taps from the island */
+  const brs = $('brSettings');
+  if (brs) brs.setAttribute('aria-label', 'settings');
   // the manual is a page, not a feature: opening it changes nothing about camera or roll.
   // it replaces the settings page rather than stacking over it, so closing it lands on the camera.
   $('openManual').onclick = () => { $('settingsModal').classList.remove('open'); $('manualModal').classList.add('open'); };
@@ -2549,7 +2546,7 @@ async function boot(){
   // roll page appears exactly when the camera can accept it (see renderRollPage)
   const wl = $('waitingLoad'); if (wl) wl.onclick = loadWaitingRoll;
   $('developRoll').onclick = developRoll;
-  $('developMain').onclick = developRoll;
+  $('developMain').onclick = () => openSheet('developModal');
   /* the sheet on the deck belongs to the roll most recently developed — that
      record is what names the download, never the film id in the camera now */
   $('sheetBtn').onclick = () => { if (!state.sheet){ toast('develop a roll first'); return; } const r0 = state.rolls[0]; downloadFile(state.sheet, r0 ? `roll_${r0.id}_contact_sheet.jpg` : 'pocketroll_contact_sheet.jpg'); };
@@ -2599,6 +2596,9 @@ async function boot(){
   if (page === 'settings') $('settingsModal').classList.add('open');
   if (page === 'bag') openDeck('camera');
   if (page === 'manual') $('manualModal').classList.add('open');
+  if (page === 'backroom') $('backroomModal').classList.add('open');
+  if (page === 'darkroom') $('darkroomModal').classList.add('open');
+  if (page === 'develop') $('developModal').classList.add('open');
   // test hook: ?code=<key> fills the code box in Settings and runs the check like a tap would
   if (Q.get('code')) { $('proCode').value = Q.get('code'); $('verifyCode').click(); }
   // test hook: ?preview=<film id> opens that stock's preview page (engine samples)

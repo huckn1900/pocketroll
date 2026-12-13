@@ -1,0 +1,45 @@
+POCKETROLL 35 — UI PREVIEW v8 (V4 line)
+=========================================
+build      pocketroll-v4.0   (app.js BUILD == sw.js CACHE)
+commit     ffaa44d
+branch     pocketroll-v4-preview (branched from master @ 088f01c — NOT the v3 test line)
+live       https://huckn1900.github.io/pocketroll-v4/
+production master branch untouched; v2/v3 test lines untouched.
+
+WHAT V4 IS
+----------
+A presentation-layer rebuild of the master business logic, following the owner's
+reference screenshot (light-cream compact-camera UI):
+  1. finder card — dark housing, corner state chips (focus mode / settings gear /
+     flash FILL-OFF / ISO), per-body viewfinder markings untouched (18 bodies)
+  2. info band — CAMERA + FILM rows (open the deck) beside FRAMES LEFT card with
+     the big numeral, OF n EXP / SHOT n foot line and an exposure progress bar
+  3. quick row — FLASH / FOCUS / TIMER: states the body in hand really offers,
+     flips the real control (no new engine work)
+  4. thumb row — last exposed frame (opens Archive), 64px shutter, BODY button
+  5. tab bar — Camera / Darkroom / Archive; Darkroom opens the deck roll page,
+     where the filmstrip now lives
+No header band. Settings is a chip on the glass. Landscape = glass left, facts
+rail right, tab bar full width. Light cream material system in ui/v4.css,
+loaded after the inline base sheet; all master ids preserved.
+
+VERIFIED (headless Chrome CDP, emulated viewports/insets — NOT real devices)
+  page probes      375x667 390x844 393x852 402x874 430x874 844x390 + 375x557
+                   360x560 320x568 375x580 — no vertical or horizontal scroll
+  flow probe       17/17 (gear/settings, deck pages, tabs sync, shutter,
+                   counter, thumb, progress bar, film/camera rows)
+  viewfinder-check 18/18 bodies, 0 failures (per-body markings intact)
+  features-check   flash brightens centre, date stamp orange, contact sheet
+  pwa-check        SW activated, manifest ok, offline nav PASS
+  roll-check       ALL GREEN
+  device-matrix    36/36 viewports clean (tap floor 44, inset clash 0,
+                   symmetric thumb row, deck/gallery/settings fit)
+  live surface     index/app/sw/ui-v4 all 200, BUILD==CACHE==pocketroll-v4.0,
+                   live flow probe 17/17
+
+CONTENTS
+--------
+pocketroll35-ui-preview/   the committed tree at ffaa44d (run: node server or
+                           any static server on the folder, open index.html)
+  evidence/                v4 screenshots: 375, 390, 430 portrait + 844 landscape
+README-RUN.txt             how to run the preview

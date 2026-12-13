@@ -1,0 +1,4 @@
+v1 — first UI overhaul prototype
+zip: pocketroll35-ui-preview.zip (1.99 MB)
+inside: prototype app + server.mjs + start.cmd + README-RUN.txt
+shipped: local only (no public line yet)

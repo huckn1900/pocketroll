@@ -148,7 +148,7 @@ check(!(gate.storedIds || []).includes(gate.beforeSwitch?.rollId), 'the fogged r
 
 /* ── 4b. the web gate: PRO content is shown, and never loads in this build ── */
 const lic = JSON.parse(await evalIn(`(async () => { try {
-  document.getElementById('openDeck').click();
+  openDeck('roll');
   const proFilms = state.films.filter(f => f.tier !== 'free' && f.status !== 'coming');
   // the shelf lists only stock the body in hand takes: PRO stocks for the other roll size
   // stay off this shelf, so the chip count matches the fitting PRO stocks, not the catalog.

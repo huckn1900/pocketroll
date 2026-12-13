@@ -1,0 +1,8 @@
+v6 — V3 complete: all-screen evidence + reports
+zip: pocketroll35-ui-preview-v6.zip (14.81 MB)
+inside: 14 V3 screenshots (main/settings/archive/deck/shelf/bag/darkroom/contact sheet/
+        live) + three reports + V2 package + server/start/README
+QA: 37/37 matrix (landscape chrome-bar fixes included); controls/features/viewfinder/
+    roll/license/pwa all green
+shipped: huckn1900.github.io/pocketroll-v3 @ 8e08e1d; public verification passed
+         (app.js v3.0, sw CACHE+SHELL ui/v3.css, v3.css served, index link, live probe)

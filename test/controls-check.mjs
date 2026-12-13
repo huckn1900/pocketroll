@@ -359,7 +359,7 @@ const TYPE = `(async () => {
 const ty = await J(`${base}/index.html?page=roll`, TYPE, 2600);
 check(ty && ty.tabs.join('|') === 'All Films|Color|B&W|Medium|Cine Neg|Collection',
   'category names are Sentence case — All Films · Color · B&W · Medium · Cine Neg · Collection', JSON.stringify(ty.tabs));
-check(ty && ty.deckTabs.join('|') === 'THE ROLL|CAMERA BAG',
+check(ty && ty.deckTabs.join('|') === 'FILM ROLL|CAMERA BAG',
   'the two page tabs keep their ALL-CAPS identity — nothing below them is stamped uppercase', JSON.stringify(ty.deckTabs));
 check(ty && ty.heads.length && ty.heads.every(h => h.text === 'Load a Film' || h.text === 'Waiting Rolls'),
   'page headings are Sentence case', JSON.stringify((ty || {}).heads));
@@ -387,7 +387,7 @@ const FULL = `(async () => {
     await nap(700);
   }
   if (!full) return { full, frames: state.frames.length, left: state.shotsLeft };
-  const pulse = $('openDeck').classList.contains('ready');
+  const pulse = $('openDarkroom').classList.contains('ready');
   developRoll();
   let rec = null;
   for (let i = 0; i < 60; i++) {

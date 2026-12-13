@@ -17,7 +17,7 @@
 
     /* v4 chrome: the bottom bar is the tab bar; the thumb row is the action row;
        the strip rides the main screen's instrument band, so it is present and in view. */
-    const dock = document.querySelector('.v4tabbar');
+    const dock = document.querySelector('.v4island');
     out.dockInView = inView(dock);
     out.dockPadBottom = getComputedStyle(document.getElementById('v4col')).paddingBottom;
     out.bodyPadTop = getComputedStyle(document.body).paddingTop;
@@ -47,9 +47,9 @@
     out.numFont = Math.round(parseFloat(getComputedStyle(document.getElementById('counter')).fontSize) * 100) / 100;
 
     const shutter = document.getElementById('shutter');
-    const deckBtn = document.getElementById('openDeck');
-    const galBtn = document.getElementById('v4Thumb');
-    const row = document.querySelector('.v4action');
+    const deckBtn = document.getElementById('openBackroom');
+    const galBtn = document.getElementById('openDarkroom');
+    const row = document.querySelector('.v4island');
     if (out.portrait) {
       const rr = rect(row);
       out.shutterCentreOff = Math.round(centre(shutter) - (rr.left + rr.right) / 2);
@@ -63,7 +63,7 @@
       const colr = document.getElementById('v4col');
       const colCS = getComputedStyle(colr);
       const colRight = colr.getBoundingClientRect().right - (parseFloat(colCS.paddingRight) || 0);
-      out.railOnAppEdge = Math.abs(rect(dock).right - colRight) <= 3;
+      out.railOnAppEdge = Math.abs(rect(rail).right - colRight) <= 3;
       out.railWidth = Math.round(rect(rail).width);
       out.controlsRightOfStage = rect(rail).left >= rect(stage).right - 2;
       out.dockFullHeight = Math.round(rect(dock).height);
@@ -75,6 +75,8 @@
     /* the camera deck: the sheet must fit the visible height, the swipe page must match the track,
        and both shelves must render so a thumb can reach them */
     deckBtn.click();
+    await new Promise(r => setTimeout(r, 350));
+    document.getElementById('brCam').click();
     await new Promise(r => setTimeout(r, 450));
     const sheet = document.querySelector('#deckModal .decksheet');
     const track = document.getElementById('deckTrack');
@@ -111,7 +113,9 @@
 
     /* the archive: roll cards carrying DELETE must sit inside the sheet, not below the fold */
     galBtn.click();
-    await new Promise(r => setTimeout(r, 600));
+    await new Promise(r => setTimeout(r, 350));
+    document.getElementById('drArch').click();
+    await new Promise(r => setTimeout(r, 400));
     const gsheet = document.querySelector('#galleryModal .sheet');
     const cards = [...document.querySelectorAll('#archive .roll-card')];
     const dels = cards.map(c => c.querySelector('.delbtn')).filter(Boolean);
@@ -137,6 +141,22 @@
     out.settings = { fits: rect(ssheet).bottom <= ivh + 2, overflowX: ssheet.scrollWidth > ssheet.clientWidth + 1 };
     const setBtns = [...document.querySelectorAll('#settingsModal button')].filter(visible);
     out.settingsSmallestTap = setBtns.length ? Math.round(Math.min(...setBtns.map(b => Math.min(rect(b).width, rect(b).height)))) : null;
+    /* the two navigation sheets carry the same contract: fit, no x-overflow, 44px taps */
+    out.navsheets = {};
+    for (const [mid, sel] of [['backroomModal','#backroomModal .sheet'],['darkroomModal','#darkroomModal .sheet'],['developModal','#developModal .sheet']]) {
+      document.getElementById(mid).classList.add('open');
+      await new Promise(r => setTimeout(r, 300));
+      const s = document.querySelector(sel);
+      const btns = [...s.querySelectorAll('button')].filter(visible);
+      out.navsheets[mid] = {
+        fits: rect(s).top >= -2 && rect(s).bottom <= ivh + 2,
+        overflowX: s.scrollWidth > s.clientWidth + 1,
+        smallestTap: btns.length ? Math.round(Math.min(...btns.map(b => Math.min(rect(b).width, rect(b).height)))) : null,
+      };
+      document.getElementById(mid).classList.remove('open');
+      await new Promise(r => setTimeout(r, 300));
+    }
+
     document.getElementById('settingsModal').classList.remove('open'); /* the sheet contract is the class, not the button: removing it directly keeps the fit checks deterministic */
     await new Promise(r => setTimeout(r, 420)); /* the sheet settles before the next fit check reads the page */
 

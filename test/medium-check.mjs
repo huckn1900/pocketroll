@@ -152,7 +152,7 @@ check(b.rec && /41\.5×56/.test(b.rec.format) && /GA645/i.test(b.rec.cam) && /HP
 await send('Page.navigate', { url: `${base}/index.html?cam=trip35&film=gold200&fresh=1` });
 await sleep(2600);
 const c = JSON.parse(await evalIn(`(async () => { try {
-  document.getElementById('openDeck').click();
+  openDeck('roll');
   const mfTab = document.querySelector('#filmTabs .tab[data-cat="medium"]');
   const cardsShown = () => [...document.querySelectorAll('.filmitem')].map(el => el.textContent);
   const shown35 = cardsShown();

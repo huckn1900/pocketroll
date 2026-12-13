@@ -31,9 +31,9 @@ body{
 
 /* ── the finder card: the glass, in a rounded housing, with the app's state on its corners ── */
 .vfcard{
-  position:relative;flex:1 1 auto;min-height:0;border-radius:16px;overflow:hidden;background:#0d0b09;
+  position:relative;flex:0 0 auto;min-height:0;border-radius:16px;overflow:hidden;background:#0d0b09;
   box-shadow:0 10px 26px rgba(36,31,26,.12), 0 1px 0 rgba(255,255,255,.55);
-  display:flex;align-items:flex-start;justify-content:center;
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
 }
 .vfcard .vf-stage{width:100%;display:block}
 .v4chip{
@@ -50,16 +50,13 @@ body{
 .v4chip.ml{top:50%;left:10px;transform:translateY(-50%)}
 .v4chip.on{background:var(--v4-accent);border-color:transparent}
 button.v4chip{pointer-events:auto;cursor:pointer}
-.v4chip.tr.gear{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}
-.v4chip.tr.gear svg{width:18px;height:18px}
-.v4chip.tr.gear:active{background:rgba(255,255,255,.22)}
 
 /* ── the instrument band: one compact instrument on the left, the roll itself on the right.
    The band is a fixed-height rail now: portrait clamps it to a third of the page, so the
    compressed plate leaves its pixels to the glass instead of hollowing out. The strip is a
    real cut of 35mm running vertically: sprocket rails on both edges, frames stacked, the
    cell the camera is holding under the rust hairline. ── */
-.v4band{display:flex;gap:12px;flex:3 1 auto;min-height:0;max-height:clamp(208px, 38vh, 340px)}
+.v4band{display:flex;gap:12px;flex:3 1 auto;min-height:0;max-height:clamp(208px, 50vh, 500px)}
 /* the two engravings share one row — CAMERA left, FILM right — with a hairline between
    halves; the plate spends one 44px touch band on both entries instead of two */
 .v4rows{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;position:relative}
@@ -146,37 +143,37 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 /* the strip's motion language is horizontal; a vertical cut answers to nothing sideways */
 .v4frames.advance,.v4frames.slidein,.v4frames.pullout{animation:none}
 
-/* ── the three controls a shooter actually flips, on the glass: a translucent bar at the
-   foot of the finder, over the feed. Dark ground and light ink keep it legible over both a
-   bright and a dark scene; separators are hairlines, not borders. ── */
-.v4qbar{
-  position:absolute;left:10px;right:10px;bottom:10px;z-index:7;
-  display:flex;align-items:stretch;height:46px;overflow:hidden;
-  border-radius:10px;border:1px solid rgba(255,255,255,.10);
-  background:rgba(16,14,12,.62);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+/* ── the three controls a shooter actually flips, in the housing's own chin under the
+   image: light, compact, outside the photograph. No bar over the glass, no blur — the
+   dark housing is the ground, hairlines separate, and the ISO of the film in the
+   chamber rides the same row as a statement, never over the picture. ── */
+.v4qrow{
+  flex:0 0 auto;display:flex;align-items:stretch;height:46px;margin-top:auto;padding:0 4px;
+  border-top:1px solid rgba(255,255,255,.07);background:#0d0b09;
 }
 .v4q{
-  flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;
-  padding:0 4px;background:none;border:0;cursor:pointer;color:var(--v4-chip-ink);opacity:.82;
+  flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:0 4px;background:none;border:0;cursor:pointer;color:var(--v4-chip-ink);opacity:.78;
 }
-.v4q .qi{width:15px;height:15px;flex:0 0 auto;color:rgba(244,239,231,.8)}
+.v4q .qi{width:14px;height:14px;flex:0 0 auto;color:rgba(244,239,231,.8)}
 .v4q .qt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 .v4q .qk{font:500 8px/1 'PC Cond';letter-spacing:.14em;color:rgba(244,239,231,.6)}
 .v4q .qv{
   font:600 10.5px/1 'PC Mono','IBM Plex Mono',monospace;color:var(--v4-chip-ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
 }
-.v4qsep{flex:0 0 1px;background:rgba(255,255,255,.12);margin:9px 0}
-.v4q:active{background:rgba(255,255,255,.08)}
+.v4qsep{flex:0 0 1px;background:rgba(255,255,255,.10);margin:10px 0}
+.v4q:active{background:rgba(255,255,255,.06)}
 /* a control the body in hand does not have is dimmed and says so — it never opens somewhere
-   else, and it never pretends. A control that is set wears the rust family, lifted to stay
-   legible on the dark ground. */
-.v4q.off{opacity:.38;cursor:default}
+   else, and it never pretends. A control that is set wears the rust family. */
+.v4q.off{opacity:.34;cursor:default}
 .v4q.off:active{background:none}
 .v4q.on .qi,.v4q.on .qv{color:#E08549}
-/* the ISO chip lifts clear of the bar on the glass */
-.v4chip.br{bottom:64px}
+/* the film in the chamber, stated once, at the row's right hand */
+.v4qiso{
+  display:flex;align-items:center;padding:0 10px;min-width:74px;justify-content:flex-end;
+  font:500 10px/1 'PC Mono','IBM Plex Mono',monospace;letter-spacing:.06em;color:rgba(244,239,231,.72);
+}
 
 /* the develop prompt: a pill, not a plate — the ritual still interrupts, once */
 .developbtn{
@@ -189,56 +186,76 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 
 .v4spacer{flex:1 1 auto;min-height:0}
 
-/* ── the thumb row: the roll's memory, the release, the bag ── */
-.v4action{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;flex:0 0 auto}
-.v4thumb{
-  justify-self:center;width:54px;height:54px;padding:0;border-radius:10px;overflow:hidden;
-  border:1px solid var(--v4-line);background:var(--v4-card);cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
+/* ── the function island: one cluster under the glass. Prepare on the left, the release in
+   the centre, develop on the right — a camera's own control system, not a navigation bar.
+   The shutter stays the dominant control; the two sides carry equal weight. ── */
+.v4island{
+  flex:0 0 auto;margin-top:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;
+  padding:6px 10px;background:var(--v4-card);border:1px solid var(--v4-line);border-radius:18px;
 }
-.v4thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.v4thumb span{font:600 8px/1 'PC Cond';letter-spacing:.1em;color:var(--v4-sub)}
+.v4side{
+  justify-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  min-width:84px;min-height:48px;padding:5px 10px;border:0;border-radius:12px;background:none;
+  color:var(--v4-sub);cursor:pointer;
+}
+.v4side svg{width:21px;height:21px}
+.v4side span{font:600 9px/1 'PC Cond';letter-spacing:.14em}
+.v4side:active{background:rgba(36,31,26,.06)}
+.v4side.ready{color:var(--v4-accent);animation:v4pulse 1.6s ease-in-out infinite}
+.v4side.ready span{color:var(--v4-accent)}
 /* the release: cream body, rust iris, a press the hand can feel — it travels in and the
    shadow gives way, like a real button bottoming out. No halo, no oversized ring. */
-.v4action .shutter{
-  width:64px;height:64px;background:var(--v4-card);color:var(--v4-accent);
+.v4island .shutter{
+  width:60px;height:60px;background:var(--v4-card);color:var(--v4-accent);
   border:1px solid var(--v4-line);box-shadow:0 1px 4px rgba(36,31,26,.10);
   transition:transform .07s ease,box-shadow .07s ease;
 }
-.v4action .shutter:active{transform:scale(.93);box-shadow:inset 0 2px 6px rgba(36,31,26,.18)}
-.v4body{
-  justify-self:center;display:flex;flex-direction:column;align-items:center;gap:3px;
-  background:none;border:0;color:var(--v4-ink);cursor:pointer;padding:6px 12px;border-radius:12px;
-}
-.v4body svg{width:26px;height:26px}
-.v4body span{font:500 9px/1 'PC Cond';letter-spacing:.16em;color:var(--v4-sub)}
-.v4body.ready{color:var(--v4-accent);animation:v4pulse 1.6s ease-in-out infinite}
-.v4body.ready span{color:var(--v4-accent)}
+.v4island .shutter:active{transform:scale(.93);box-shadow:inset 0 2px 6px rgba(36,31,26,.18)}
 
-/* ── the tab bar closes the page: a tray, not a card — warmer ground, no lift ── */
-.v4tabbar{
-  display:grid;grid-template-columns:repeat(3,1fr);flex:0 0 auto;gap:2px;padding:5px;
-  background:#E5DED2;border:1px solid var(--v4-line);border-radius:14px;
+/* a secondary sheet is a compact bottom sheet: it rises from the thumb, never takes the
+   screen, and carries a grabber the hand can read. The deck and the archive stay full pages
+   because they are places; these are choices. */
+.navsheet{
+  top:auto;bottom:0;height:auto;max-height:78vh;overflow-y:auto;overscroll-behavior:contain;
+  border-radius:18px 18px 0 0;box-shadow:0 -14px 36px rgba(20,16,12,.30);
+  padding:10px 18px calc(18px + env(safe-area-inset-bottom));
 }
-.v4tab{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  min-height:44px;padding:8px 0 7px;
-  background:none;border:0;border-radius:10px;color:var(--v4-sub);cursor:pointer;
+.navsheet::before{
+  content:"";display:block;width:36px;height:4px;border-radius:2px;
+  background:var(--v4-line);margin:0 auto 10px;
 }
-.v4tab svg{width:20px;height:20px}
-.v4tab span{font:500 10px/1 'PC Cond';letter-spacing:.06em}
-.v4tab.on{color:var(--v4-accent)}
-.v4tab.on span{font-weight:600}
-.v4tab:active{background:rgba(36,31,26,.05)}
+
+/* ── the secondary sheets: BACKROOM and DARKROOM share one design. Compact, three entries
+   at most, icon + name + one line of sense; Settings sits under a hairline in a utility
+   rail, subordinate but never hidden — two taps from the island. ── */
+.navsheet{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.navhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 0 8px}
+.navhead h2{margin:0}
+.navhint{display:block;font:500 10px/1.3 'PC Cond';letter-spacing:.1em;color:var(--sub);margin-top:4px}
+.naventry{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 10px;
+  background:none;border:0;border-radius:12px;cursor:pointer;color:var(--ink);text-align:left;
+}
+.naventry:active{background:rgba(36,31,26,.05)}
+.naventry .ni{width:20px;height:20px;flex:0 0 auto;color:var(--sub)}
+.naventry .nt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.naventry .nl{font:600 13px/1 'PC Cond';letter-spacing:.1em}
+.naventry .nd{font:400 11px/1.4 var(--prose);color:var(--sub)}
+.naventry .cv{width:13px;height:13px;flex:0 0 auto;color:var(--dim)}
+.navutil{margin-top:8px;padding-top:8px;border-top:1px solid var(--v4-line)}
+.navutil .nk{font:500 9px/1 'PC Cond';letter-spacing:.16em;color:var(--sub);margin:0 0 2px 10px}
+.naventry.util{min-height:44px}
+.naventry.util .nl{font-size:11px;color:var(--sub)}
+.naventry.util .ni{width:16px;height:16px}
 
 /* focus visibility for keyboard and switch control; motion yields to the system setting */
-.v4q:focus-visible,.v4tab:focus-visible,.v4row:focus-visible,.v4thumb:focus-visible,
-.v4body:focus-visible,.developbtn:focus-visible,.v4chip.tr.gear:focus-visible{
+.v4q:focus-visible,.v4row:focus-visible,.v4side:focus-visible,.naventry:focus-visible,
+.developbtn:focus-visible{
   outline:2px solid var(--v4-accent);outline-offset:2px;
 }
 @media (prefers-reduced-motion:reduce){
-  .developbtn.ready,.v4body.ready{animation:none}
-  .v4action .shutter{transition:none}
+  .developbtn.ready,.v4side.ready{animation:none}
+  .v4island .shutter{transition:none}
   .v4frames{scroll-behavior:auto}
   .v4instr .bar i{transition:none}
 }
@@ -264,16 +281,13 @@ button.v4chip{pointer-events:auto;cursor:pointer}
   .v4stripwrap{min-height:0;align-self:stretch}
   /* rotated, the action row keeps its cluster tight under the glass instead of stretching
      across the whole left column */
-  .v4action{grid-template-columns:auto auto auto;gap:20px;justify-content:start}
-  .v4action{grid-column:1;grid-row:2}
+  .v4island{grid-column:1;grid-row:2}
   .developbtn{grid-column:1;grid-row:3}
-  .v4tabbar{grid-column:1/-1;grid-row:4}
 }
 @media (orientation:landscape) and (max-height:430px){
   #v4col{gap:8px;padding:calc(env(safe-area-inset-top) + 8px) calc(12px + env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 8px) calc(12px + env(safe-area-inset-left))}
   .v4count .num{font-size:24px}
-  .v4action .shutter{width:54px;height:54px}
-  .v4tab{padding:6px 0 5px}
+  .v4island .shutter{width:52px;height:52px}
 }
 /* ── short windows: the instrument tightens, the strip keeps its cut. The bar on the glass
    stays a full 44px — touch targets never shrink with the window. ── */
@@ -283,13 +297,18 @@ button.v4chip{pointer-events:auto;cursor:pointer}
   .v4count{padding:5px 2px 5px}
   .v4count .num{font-size:24px}
 }
-@media (orientation:portrait) and (max-height:600px){
+@media (orientation:portrait) and (max-height:620px){
   #v4col{gap:8px;padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}
-  .v4instr{padding:0 10px 5px}
-  .v4row .v{font-size:13px}
-  .v4count{padding:4px 2px 4px}
-  .v4count .num{font-size:22px}
+  .v4instr{padding:0 10px 2px}
+  .v4row .v{font-size:12px}
+  .v4count{padding:0 2px 2px}
+  .v4count .num{font-size:20px}
   .v4count .cnum{font-size:9px}
   .v4instr .bar{height:2px}
-  .v4tab{padding:6px 0 5px}
+  .v4qrow{height:45px}
+  .v4q .qv{font-size:10px}
+  .v4island{padding:4px 8px;border-radius:14px}
+  .v4island .shutter{width:52px;height:52px}
+  .v4side{min-height:44px;min-width:72px}
+  .v4side svg{width:18px;height:18px}
 }

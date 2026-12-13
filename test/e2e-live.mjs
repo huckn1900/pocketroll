@@ -83,7 +83,7 @@ const boot = async (wait = 9000) => {
   }
   await sleep(wait);
 };
-const openSettings = async () => { await evalIn(`document.getElementById('openSettings').click()`); await sleep(600); };
+const openSettings = async () => { await evalIn(`document.getElementById('openBackroom').click()`); await sleep(400); await evalIn(`document.getElementById('brSettings').click()`); await sleep(600); };
 const enterCode = async (key) => {
   await evalIn(`(() => { const i = document.getElementById('proCode'); i.value = ${JSON.stringify(key)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await evalIn(`document.getElementById('verifyCode').click()`);

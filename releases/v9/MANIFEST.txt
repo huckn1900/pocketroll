@@ -1,0 +1,88 @@
+POCKETROLL 35 — UI PREVIEW v9 (V4.1 incremental refinement)
+=============================================================
+build      pocketroll-v4.1   (app.js BUILD == sw.js CACHE)
+commit     1985581
+branch     pocketroll-v4-preview (from master @ 088f01c; V2/V3/production untouched)
+live       https://huckn1900.github.io/pocketroll-v4/
+
+SCOPE: incremental refinement of the existing V4 per the owner review — no V5,
+no redesign, no engine changes. Film simulation and capture algorithms untouched.
+
+P0 FIXES
+  1  Service-worker isolation: sw.js activate sweeps only caches whose name
+     starts with "pocketroll-v4"; app.js's version-update handler unregisters
+     only the registration whose scope owns this page. The original preview,
+     V2 and V3 caches/registrations on the shared github.io origin survive.
+  2  Storage audit: one IndexedDB ("pocketroll-db") and the localStorage keys
+     are shared per origin by design — splitting them would orphan real rolls
+     (a silent reset). What changed is the operational surface: V4 adds no
+     schema change, no destructive write path, no license-key mutation; the
+     worker and registration are line-scoped (fix 1); automation is gated
+     (fix 3). Nothing deleted, reset, migrated or invalidated.
+  3  Test hooks gated: ?autoshot ?shots ?dev ?fresh ?feed ?ev ?timer ?focus
+     ?date fire only on localhost/LAN dev hosts or in a browser the owner key
+     unlocked. Proven on the public line: ?autoshot=1&shots=3 leaves the
+     counter at 36 and the strip at 36 unexposed; the same flow without hooks
+     passes 25/25. Controls themselves are never gated.
+
+P1 LAYOUT / INTERACTION
+  4  Dead space gone: the instrument band (flex:1) eats the pixels the old
+     spacer wasted. Portrait feeds grow the glass; width-limited (landscape
+     sensor) feeds give the room to instrument + strip. Verified at feed 0.75,
+     1.333 (clamped), 1.78.
+  5  One instrument: body, stock, frames left, shot count, roll capacity and
+     progress bar in a single panel; ISO stays on the glass.
+  6  The 35mm strip is back: vertical on tall screens (sprocket rails both
+     edges, numbered frames, edge print, latent/fogged/developed states,
+     selected-cell hairline, real roll data, frame interactions intact),
+     horizontal on short screens. No second strip anywhere; the darkroom deck
+     no longer carries one.
+  7  Shutter: press travels in and the shadow gives way (real button feel),
+     softer shadow, no oversized ring; thumb 54 / body cluster rebalanced;
+     landscape keeps the action cluster tight under the glass.
+  8  Viewfinder cleaned: duplicated flash and focus chips removed (the quick
+     row states them once); ISO chip and per-body AE-L remain; settings is a
+     real cog now; no masthead, no framing lines.
+
+  9  Destinations: BODY → camera bag (its label); FILM row → roll page landed
+     on the film shelf; Darkroom tab → roll workflow at the top; thumb → the
+     most recent developed roll's viewer (shelf when nothing is developed);
+     Archive tab → shelf. CAMERA row → bag.
+ 10  Quick row: icons, consistent labels/values, rust active state, dimmed
+     inert state for what the body lacks — an unavailable control opens
+     nothing; FOCUS steps the body's own detents with wrap.
+
+ 11  Typography: weights eased off condensed-bold caps, tabular numerals on
+     every reading, ellipsis + title on long body/stock names, instrument
+     hierarchy label→value→numeral.
+ 12  Hierarchy: instrument = hairline panel, quick row = segmented tray,
+     tabs = warmer tray (no lift), film = dark base on cream, cards lose
+     redundant shadows; palette unchanged (cream / warm neutral / rust).
+ 13  Remaining screens audited at 390×844 (bag, roll, gallery, settings,
+     developed, film shelf): no contrast/alignment/scroll defects found;
+     master's dark-sheet language kept as the deliberate interior world.
+
+P2
+ 14  a11y: viewport no longer blocks zoom; prefers-reduced-motion disables
+     pulses/transitions; :focus-visible outlines; touch floor 44 (matrix min
+     tap 44); safe areas; 100dvh against browser-toolbar resize.
+ 15  Packaging: server.mjs + start.cmd + README-RUN.txt in the tree and zip;
+     the extracted zip was served and probed (boots, 2 shots, no scroll).
+
+VERIFIED (headless Chrome CDP emulation — NOT real devices)
+  page probes   375x667 390x844 393x852 402x874 430x932 844x390 375x557:
+                no vertical or horizontal scroll; feed 0.75 / 1.78 contained
+  flow probe    25/25 local AND 25/25 on the live line
+  viewfinder    18/18 bodies, 0 failures
+  features      flash / date stamp / contact sheet PASS
+  roll-check    ALL GREEN · pwa-check OFFLINE_NAV PASS
+  matrix        36/36 viewports clean
+  live surface  index/app/sw/ui-v4 200, BUILD==CACHE==pocketroll-v4.1,
+                hook gate proven inert on the public host
+
+CONTENTS
+  pocketroll35-ui-preview/   committed tree at 1985581
+  evidence/                  before (v4-main-390, v4-land-844) and after
+                             (v41-*: main, landscape, feed 0.75/1.78, deck roll,
+                             deck bag, gallery, settings, developed, film shelf)
+  README-RUN.txt             how to run (start.cmd / node server.mjs)

@@ -144,7 +144,8 @@ if (bad.length) for (const b of bad) console.log(`  problem: ${b.device} → ` +
   bodyPadBottom: b.bodyPadBottom, dockTop: b.dockTop, stripBottom: b.stripBottom,
   stage: b.stage, shapeOk: shapeOk(b.stage.aspect), deck: b.deck?.fits, tabs: b.deck?.tabsInView, gallery: b.gallery?.fits,
   insetClash: b.insetClash, centring: b.portrait ? [b.shutterCentreOff, b.symmetric] : [b.railOnAppEdge, b.controlsRightOfStage, b.railSymmetric],
-  smallestText: b.smallestText, minTap: b.minTapPx, footOneLine: b.footOneLine, plateOverflow: b.plateOverflow }));
+  smallestText: b.smallestText, minTap: b.minTapPx, footOneLine: b.footOneLine, plateOverflow: b.plateOverflow,
+  barVisible: b.barVisible, countOneLine: b.countOneLine, barDbg: b.barDbg, numFont: b.numFont }));
 /* usability floor, informational: iOS guidance is 44px, Android Material 48dp; small print is a
    legibility limit on a real handset, not a style note */
 const tight = rows.filter(r => !r.error && r.minTapPx !== null && r.minTapPx < 44);

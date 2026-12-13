@@ -196,7 +196,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .vf-cross i:last-child{top:0;bottom:0;left:50%;width:1px}
 .vf-cross.lock i{background:#79d76a}
 /* indicator lamps: a real warning light answers the camera, not a tap */
-.vf-lamp{left:6%;bottom:92px;right:auto;width:8px;height:8px;border-radius:50%;opacity:.22;background:rgba(233,223,205,.3)}
+.vf-lamp{left:6%;bottom:10px;right:auto;width:8px;height:8px;border-radius:50%;opacity:.22;background:rgba(233,223,205,.3)}
 .vf-lamp.on{opacity:1}
 /* the lamps that answer the shooter stand in a row at the foot-left of the glass — clear of
    the control bar on it and clear of the ISO chip, and never stacked on one another */
@@ -1142,18 +1142,14 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       <!-- the just-exposed frame, held for a beat before the live finder comes back -->
       <div class="shotpeek" id="shotPeek"><b id="shotPeekCap"></b></div>
     </div>
-    <!-- the housing carries the app's own readouts, the way a real back screen states its
-         state: settings, the ISO of the film in the chamber, and the lock mark on bodies that
-         really have one. Focus, flash and timer are stated once — by the bar on the glass. -->
-    <button class="v4chip tr gear" id="openSettings" title="settings" aria-label="settings">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.7 7.7 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5a7.7 7.7 0 0 0-2.6 1.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.7 7.7 0 0 0 2.6 1.5L10 21.5h4l.4-2.5a7.7 7.7 0 0 0 2.6-1.5l2.4 1 2-3.4z"/></svg>
-    </button>
-    <div class="v4chip br" id="hudIso">ISO 200</div>
+    <!-- the housing carries the app's own readouts the way a real back screen states its
+         state: the lock mark on bodies that really have one. Settings left the glass — it
+         lives in the Backroom now — and the ISO of the film in the chamber rides the
+         control row below the image, never over it. -->
     <div class="v4chip ml" id="hudAeLock" style="display:none">AE-L</div>
-    <!-- the three controls a shooter actually flips live ON the glass now: a translucent bar at
-         its foot, over the feed, in the body's own language. The external row is gone; the space
-         it spent belongs to the viewfinder. -->
-    <div class="v4qbar" id="v4QBar">
+    <!-- the three controls a shooter actually flips live in the housing's own chin, under the
+         image: light, compact, outside the photograph. The heavy bar on the glass is gone. -->
+    <div class="v4qrow" id="v4QBar">
       <button class="v4q" id="qFlash" title="flash">
         <svg class="qi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 13.5h6L11 21.5l8.5-11h-6z"/></svg>
         <span class="qt"><span class="qk">FLASH</span><span class="qv" id="qFlashVal">OFF</span></span></button>
@@ -1165,6 +1161,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       <button class="v4q" id="qTimer" title="self-timer">
         <svg class="qi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 2.6M9.5 2.5h5"/></svg>
         <span class="qt"><span class="qk">TIMER</span><span class="qv" id="qTimerVal">OFF</span></span></button>
+      <span class="v4qsep" aria-hidden="true"></span>
+      <span class="v4qiso" id="hudIso">ISO 200</span>
     </div>
   </div>
 
@@ -1199,9 +1197,14 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
   <!-- the one main-screen action that appears when the roll is done — shoot → develop is the ritual -->
   <button class="developbtn" id="developMain" style="display:none">DEVELOP ROLL · 36 EXPOSURES DONE</button>
 
-  <div class="v4action">
-    <button class="v4thumb" id="v4Thumb" title="last frame · film archive" aria-label="last frame, opens film archive">
-      <img id="v4ThumbImg" alt="" style="display:none"><span id="v4ThumbNone">NO SHOTS</span>
+  <!-- one island, one hand: PREPARE on the left, the release in the centre, DEVELOP on the
+       right. Two bottom rows became one compact cluster — the camera's own control system,
+       not a navigation bar. The thumb, the BODY button and the tab tray are gone; Backroom
+       and Darkroom carry the entries they used to hold. -->
+  <div class="v4island">
+    <button class="v4side" id="openBackroom" title="backroom — camera, film, settings" aria-label="backroom, prepare">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="8.5" width="15" height="11" rx="2"/><path d="M8.5 8.5V7a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 7v1.5"/><path d="M4.5 12.5h15"/></svg>
+      <span>BACKROOM</span>
     </button>
     <button class="shutter" id="shutter" title="shutter">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
@@ -1212,28 +1215,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       </svg>
       <i id="timerLamp"></i><b id="timerCount"></b>
     </button>
-    <button class="v4body" id="openDeck" title="the bag of bodies" aria-label="camera bag">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-        <rect x="2.5" y="7" width="19" height="12" rx="2.5"/>
-        <circle cx="12" cy="13" r="3.8"/>
-        <rect x="7" y="4.2" width="4.6" height="2.8" rx="1.2"/>
-        <rect x="16.2" y="9.6" width="2.6" height="1.8" rx="0.9"/>
-      </svg>
-      <span>BODY</span>
+    <button class="v4side" id="openDarkroom" title="darkroom — develop and archive" aria-label="darkroom, develop and archive">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5.2L5.6 17a3 3 0 0 0 2.8 4h7.2a3 3 0 0 0 2.8-4L14 8.2V3"/><path d="M7.5 14h9"/></svg>
+      <span>DARKROOM</span>
     </button>
   </div>
-
-  <nav class="v4tabbar" aria-label="sections">
-    <button class="v4tab on" id="v4TabCamera">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="7" width="19" height="12" rx="2.5"/><circle cx="12" cy="13" r="3.8"/><rect x="7" y="4.2" width="4.6" height="2.8" rx="1.2"/></svg>
-      <span>Camera</span></button>
-    <button class="v4tab" id="v4TabDark">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 3h6M10 3v5.2L5.6 17a3 3 0 0 0 2.8 4h7.2a3 3 0 0 0 2.8-4L14 8.2V3"/><path d="M7.5 14h9"/></svg>
-      <span>Darkroom</span></button>
-    <button class="v4tab" id="v4TabArchive">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><rect x="3" y="11" width="18" height="5" rx="1.5"/><path d="M10 19h4"/></svg>
-      <span>Archive</span></button>
-  </nav>
 </div>
 
 <!-- ── CAMERA DECK: one entry, two pages. The roll this body holds is the left page, the bag
@@ -1245,7 +1231,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     <div class="deckhead">
       <button class="closebtn" data-close>✕</button>
       <div class="tabs">
-        <button class="tab on" id="deckRollTab">THE ROLL</button>
+        <button class="tab on" id="deckRollTab">FILM ROLL</button>
         <button class="tab" id="deckCamTab">CAMERA BAG</button>
       </div>
       <div class="deckhint">swipe sideways · the tabs switch pages</div>
@@ -1258,10 +1244,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
         <div class="note" id="rollStatus">roll loaded · 36 frames</div>
         <!-- the roll's own numbers, the same LED tone the camera uses -->
         <div class="rollcount" id="rollCount"><b>36</b><span>of 36 frames left</span></div>
-        <!-- shown only while a roll is waiting in the camera: the tank cannot be un-run -->
-        <div class="devnote" id="devNote" style="display:none">development runs every exposed frame through developer → stop bath → fixer → wash. it is irreversible: once the roll comes out it is archived, and this camera takes a fresh roll.</div>
-        <button class="darkbtn" id="developRoll" style="display:none">DEVELOP ROLL</button>
-        <button class="darkbtn" id="sheetBtn" style="display:none">CONTACT SHEET ↓</button>
+        <!-- the tank is not here: development lives in the Darkroom, its own destination.
+             This page is preparation only — stock, loaded roll, its status, its journal. -->
         <button class="darkbtn small" id="doorBtn">OPEN BACK DOOR — spool out (undeveloped frames fog)</button>
         <!-- The journal is the roll's notebook, not the app's settings: written by hand, belonging
              to this roll id, editable after development. No geolocation is ever asked — a
@@ -1408,6 +1392,67 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 </div>
 
 <!-- ── ARCHIVE page: darkroom records; ALL FRAMES for quick browsing ── -->
+<!-- ── the two secondary sheets: BACKROOM prepares, DARKROOM develops. One shared design —
+     compact sheet, icon + name + one line of sense, a utility rail under a hairline for
+     Settings. Three entries never become a full screen, and never a settings list. ── -->
+<div class="modal" id="backroomModal">
+  <div class="sheet navsheet">
+    <div class="navhead">
+      <div><h2>BACKROOM</h2><span class="navhint">prepare — before you shoot</span></div>
+      <button class="closebtn" data-close>✕</button>
+    </div>
+    <button class="naventry" id="brCam">
+      <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="7" width="19" height="12" rx="2.5"/><circle cx="12" cy="13" r="3.8"/><rect x="7" y="4.2" width="4.6" height="2.8" rx="1.2"/></svg>
+      <span class="nt"><span class="nl">CAMERA</span><span class="nd">the bag of bodies · controls of the body in hand</span></span>
+      <svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="naventry" id="brFilm">
+      <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="8.5" width="15" height="11" rx="2"/><path d="M8.5 8.5V7a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 7v1.5"/><path d="M4.5 12.5h15"/></svg>
+      <span class="nt"><span class="nl">FILM ROLL</span><span class="nd">stock · loaded roll · its status and journal</span></span>
+      <svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <div class="navutil">
+      <div class="nk">UTILITY</div>
+      <button class="naventry util" id="brSettings">
+        <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.7 7.7 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5a7.7 7.7 0 0 0-2.6 1.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.7 7.7 0 0 0 2.6 1.5L10 21.5h4l.4-2.5a7.7 7.7 0 0 0 2.6-1.5l2.4 1 2-3.4z"/></svg>
+        <span class="nt"><span class="nl">SETTINGS</span></span>
+        <svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="darkroomModal">
+  <div class="sheet navsheet">
+    <div class="navhead">
+      <div><h2>DARKROOM</h2><span class="navhint">develop and archive — after you shoot</span></div>
+      <button class="closebtn" data-close>✕</button>
+    </div>
+    <button class="naventry" id="drDev">
+      <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5.2L5.6 17a3 3 0 0 0 2.8 4h7.2a3 3 0 0 0 2.8-4L14 8.2V3"/><path d="M7.5 14h9"/></svg>
+      <span class="nt"><span class="nl">DEVELOP ROLL</span><span class="nd">the tank · contact sheet · the roll comes out archived</span></span>
+      <svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="naventry" id="drArch">
+      <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><rect x="3" y="11" width="18" height="5" rx="1.5"/><path d="M10 19h4"/></svg>
+      <span class="nt"><span class="nl">FILM ARCHIVE</span><span class="nd">rolls · prints · lab scans · favorites</span></span>
+      <svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</div>
+<!-- the tank itself, moved whole out of the roll page: same bindings, same engine, same
+     confirmation — it simply lives where development lives. -->
+<div class="modal" id="developModal">
+  <div class="sheet navsheet">
+    <button class="closebtn" data-close>✕</button>
+    <h2>DEVELOP ROLL</h2>
+    <div class="devnote" id="devNote" style="display:none">development runs every exposed frame through developer → stop bath → fixer → wash. it is irreversible: once the roll comes out it is archived, and this camera takes a fresh roll.</div>
+    <button class="darkbtn" id="developRoll" style="display:none">DEVELOP ROLL</button>
+    <button class="darkbtn" id="sheetBtn" style="display:none">CONTACT SHEET ↓</button>
+    <div class="note">when the roll comes out of the fixer it is in Film Archive — prints, contact sheet and journal stay there</div>
+    <button class="darkbtn small ghost" id="devToArch">OPEN FILM ARCHIVE</button>
+  </div>
+</div>
+
 <div class="modal" id="galleryModal">
   <div class="sheet">
     <button class="closebtn" data-close>✕</button>
@@ -1519,7 +1564,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 
     <div class="mkrow"><div class="n">02</div><div>
       <div class="t">LOAD YOUR FILM</div>
-      <div class="b">Its left page is THE ROLL. Tap a stock to read its preview — samples
+      <div class="b">Its left page is FILM ROLL. Tap a stock to read its preview — samples
         rendered by this app itself, not photographs from the net — then LOAD FILM. The shelf
         lists only stock the body in hand takes: 35mm bodies load 135 cassettes, medium-format
         bodies load 120 rollfilm.</div>
@@ -1533,7 +1578,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 
     <div class="mkrow"><div class="n">04</div><div>
       <div class="t">DEVELOP YOUR ROLL</div>
-      <div class="b">Exposed frames stay latent until the print is finished. THE ROLL offers
+      <div class="b">Exposed frames stay latent until the print is finished. FILM ROLL offers
         DEVELOP ROLL when the roll is done, or earlier if you choose to stop.</div>
     </div></div>
 
@@ -1567,7 +1612,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
         body that never had one carries nothing. These are the body&#8217;s own controls: changing
         bodies returns them to their rest position; changing film never moves them.</div></div>
 
-    <div class="mkdef"><div class="k">THE ROLL</div>
+    <div class="mkdef"><div class="k">FILM ROLL</div>
       <div class="v">The same square, its left page: the exposures left, DEVELOP ROLL, CONTACT
         SHEET, OPEN BACK DOOR, and the shelf of film stocks to thread.</div></div>
 

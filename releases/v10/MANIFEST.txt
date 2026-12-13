@@ -1,0 +1,94 @@
+POCKETROLL 35 — UI PREVIEW v10 (V4.2 main-camera precision polish)
+===================================================================
+build      pocketroll-v4.2   (app.js BUILD == sw.js CACHE)
+commit     b0619d7
+branch     pocketroll-v4-preview (from master @ 088f01c; V2/V3/production untouched)
+live       https://huckn1900.github.io/pocketroll-v4/  (verified 200 + markers on
+           app.js / sw.js / index.html / ui/v4.css after propagation)
+
+SCOPE: the owner's real-device review of V4.1, answered point by point.
+No V5, no engine changes: capture algorithms, film sims, develop/archive,
+licensing and payments are untouched. V4 identity kept: cream/warm palette,
+rust accent, dark finder, shutter identity, nav, right-hand film strip,
+settings access, and every V4.1 technical fix (SW line-scoping, hook gating,
+server.mjs + start.cmd).
+
+WHAT CHANGED, PER THE OWNER'S LIST
+  1  Instrument panel redesigned from scratch (not restyled). The stacked
+     "settings rows" are gone. The plate now reads like an instrument:
+     engraved micro-label entries (CAMERA / FILM) with the value beside
+     them, the film stock carrying its own canister colour as a single
+     restrained bar, one hairline, then the reading — remaining count at
+     counter size, tabular so digits sit still, with OF n EXP / SHOT n on
+     one line group — and the roll's progress as a hairline of its own that
+     is always visible. Row heights cut; nothing oversized; ISO stays in
+     the finder only; no repeated information; touch targets stay 44px.
+     The old clipping bug (vertical flex + auto margins + overflow:hidden
+     in .v4instr) is gone at the architecture level: the plate sizes to its
+     content and the finderSlack reserve gives the glass anything left.
+  2  Right film strip preserved and refined: vertical 35mm cut, true 3:2
+     frame cells, sprocket slots on a consistent pitch, edge printing and
+     frame numbers, selected cell under a rust hairline. The strip now
+     FOLLOWS the shooting position: every capture and every restore scroll
+     the cut to the frame the camera is holding (the owner shot 18 frames
+     with the strip parked at 03/04 on V4.1 — fixed, probe-verified).
+     Latent behaviour, manual browsing and frame interactions unchanged;
+     undeveloped images are never revealed.
+  3  Flash / Focus / Timer moved INTO the viewfinder as a translucent dark
+     bar at the foot of the glass (ids qFlash/qFocus/qTimer and all
+     bindings kept; no duplicates anywhere). Unsupported controls stay
+     dimmed and inert; a set control wears the lifted rust. Settings stays
+     upper-right; ISO stays in the finder; the bar sits clear of ISO, AE-L,
+     focus aids, lamps, countdown and overlays.
+  4  Viewfinder screen share: the external control row is gone and the
+     sizing maths was rebuilt with it — finderSlack() no longer reserves
+     the old row's height, and the band's own content is reserved so the
+     plate can never be squeezed under its content. On portrait feeds the
+     glass takes the released space; on width-limited bodies the plate
+     keeps its full height and the feed stays contained (no stretch, no
+     crop, no empty spacers).
+  5  Real-device fixes:
+     a  the yellow bolt now answers the FLASH control only. It used to
+        light on "scene too dark" as well, which read as a contradiction
+        over an OFF control. Armed = bolt lit; off = dark. (T4 probe-verified.)
+     b  the AF lock wears a legible AF label under the green box instead
+        of reading as a stray glyph at small size.
+     c  bottom instrument metadata clipping: fixed (architecture in 1,
+        plus a matrix assertion that the progress bar sits inside the
+        plate on all 36 viewports).
+     d  film progress bar always visible (asserted per viewport).
+     e  strip position vs roll progress: follows the shot (2 above).
+     f  alignment finder / instrument / strip / shutter / nav: one grid,
+        equal-height plate and strip, centred rotated composition.
+     The sheet heads now respect the top safe-area inset (close buttons
+     were sitting under the notch on notched iPhones).
+
+QA (headless CDP on this machine — NOT a real device; owner's Android
+pass remains the ground truth for touch feel)
+  device matrix   36/36 viewports clean, 0 probe errors; the matrix now
+                  reports probe errors instead of silently counting rows
+                  clean, and asserts bar-visible / count-one-line /
+                  plate-no-overflow / tap>=44 / no-scroll / deck+gallery+
+                  settings fit / inset reach.
+  flow probe      28/28 (boot, chips, bar-on-glass, no external row,
+                  strip follows the shot, develop ritual, deck, gallery).
+  viewfinder      18/18 bodies, declared marks == drawn marks, 0 failures.
+  features        3/3 (date stamp, contact sheet, flash pop path).
+  roll-check      ALL GREEN (separate browser, shared-IDB discipline kept).
+  pwa-check       service worker activated, manifest ok, OFFLINE_NAV PASS.
+  Two visual refinement passes on screenshots (pass 1 exposed the hollow
+  card and the landscape hole; pass 2 verified the plate, the landscape
+  grid, the short viewports, the armed-flash and countdown states).
+
+EVIDENCE (evidence/ inside the zip)
+  before-main-390.png  before-land-844.png        V4.1, owner-visible bugs
+  after-main-390.png   after-land-844.png         V4.2 portrait + landscape
+  after-full-390.png   after-empty-390.png        roll complete / empty roll
+  after-long-390.png   after-feed075.png          long name / portrait feed
+  after-short-375.png  after-timerfire-390.png    short viewport / countdown
+  after-flash-390.png  after-t4flash-390.png      flash off state / armed bolt
+  after-aflock-390.png                               AF lock label
+
+RUN IT
+  start.cmd  (or: node server.mjs) then http://127.0.0.1:8123
+  Live test hooks fire only on localhost or with ?key=<owner key>.
