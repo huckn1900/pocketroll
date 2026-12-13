@@ -57,6 +57,8 @@ const DEVICES = [
   { name: 'Galaxy S8 · Chrome bars', w: 360, h: 560, dpr: 3 },
   { name: 'iPhone SE 3 · landscape, Safari bars', w: 667, h: 320, dpr: 2, ios: true },
   { name: 'Galaxy S8 · landscape, Chrome bars', w: 640, h: 300, dpr: 3 },
+  { name: 'iPhone 14 · short', w: 390, h: 700, dpr: 3, ios: true },
+  { name: 'iPhone 15 Pro Max', w: 430, h: 932, dpr: 3, ios: true },
 ];
 
 /* Real insets, not placeholders: iPhone portrait reserves the notch and the home indicator;
@@ -135,7 +137,8 @@ const bad = rows.filter(r => !r.error && (!r.noScroll || r.overflowX || !r.dockI
   || !r.deck?.fits || !r.deck?.tabsInView || !r.gallery?.fits || !!r.insetClash?.count
   || (r.portrait && (Math.abs(r.shutterCentreOff) > 3 || !r.symmetric))
   || (!r.portrait && (!r.railOnAppEdge || !r.controlsRightOfStage || !r.railSymmetric))
-  || r.barVisible === false || r.countOneLine === false || r.plateOverflow === true));
+  || r.barVisible === false || r.countOneLine === false || r.plateOverflow === true
+  || (r.overlaps && r.overlaps.length) || r.stripUsable === false || (r.textOverflow && r.textOverflow.length)));
 const errs = rows.filter(r => r.error);
 console.log(`\n${rows.length} viewports tested · ${rows.length - bad.length - errs.length} clean · ${bad.length} with a problem${errs.length ? ` · ${errs.length} PROBE ERRORS` : ''}`);
 if (bad.length) for (const b of bad) console.log(`  problem: ${b.device} → ` + JSON.stringify({
@@ -145,7 +148,8 @@ if (bad.length) for (const b of bad) console.log(`  problem: ${b.device} → ` +
   stage: b.stage, shapeOk: shapeOk(b.stage.aspect), deck: b.deck?.fits, tabs: b.deck?.tabsInView, gallery: b.gallery?.fits,
   insetClash: b.insetClash, centring: b.portrait ? [b.shutterCentreOff, b.symmetric] : [b.railOnAppEdge, b.controlsRightOfStage, b.railSymmetric],
   smallestText: b.smallestText, minTap: b.minTapPx, footOneLine: b.footOneLine, plateOverflow: b.plateOverflow,
-  barVisible: b.barVisible, countOneLine: b.countOneLine, barDbg: b.barDbg, numFont: b.numFont }));
+  barVisible: b.barVisible, countOneLine: b.countOneLine, barDbg: b.barDbg, numFont: b.numFont,
+  overlaps: b.overlaps, stripH: b.stripH, bandH: b.bandH, instrScroll: b.instrScroll, instrClient: b.instrClient, colH: b.colH, textOverflow: b.textOverflow }));
 /* usability floor, informational: iOS guidance is 44px, Android Material 48dp; small print is a
    legibility limit on a real handset, not a style note */
 const tight = rows.filter(r => !r.error && r.minTapPx !== null && r.minTapPx < 44);

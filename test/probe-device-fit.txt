@@ -72,6 +72,29 @@
     }
     out.shutterSize = Math.round(Math.min(rect(shutter).width, rect(shutter).height));
 
+    /* region budget: finder card, instrument band and function island are three independent
+       regions — no two may intersect, and nothing may spill out of its own box. The real
+       Android regression was a collapsed band whose plate text landed on the island. */
+    const bandEl = document.querySelector('.v4band');
+    const islandEl = document.querySelector('.v4island');
+    const instrEl = document.getElementById('v4instr');
+    const countEl = instrEl.querySelector('.v4count');
+    const hit = (a, b) => { const x = rect(a), y = rect(b); return !(x.right <= y.left + .5 || y.right <= x.left + .5 || x.bottom <= y.top + .5 || y.bottom <= x.top + .5); };
+    out.overlaps = [];
+    if (hit(bandEl, islandEl)) out.overlaps.push('band-island');
+    if (hit(instrEl, islandEl)) out.overlaps.push('instr-island');
+    if (countEl && hit(countEl, islandEl)) out.overlaps.push('count-island');
+    if (hit(shutter, instrEl)) out.overlaps.push('shutter-instr');
+    if (instrEl.scrollHeight > bandEl.clientHeight + 2) out.overlaps.push('instr-spill');
+    if (instrEl.scrollWidth > instrEl.clientWidth + 1) out.overlaps.push('instr-xspill');
+    out.stripH = Math.round(rect(strip).height);
+    out.bandH = bandEl.offsetHeight; out.instrScroll = instrEl.scrollHeight; out.instrClient = instrEl.clientHeight; out.colH = document.getElementById('v4col').offsetHeight;
+    out.bandMinCs = getComputedStyle(bandEl).minHeight; out.bandHCs = getComputedStyle(bandEl).height; out.rowsH = instrEl.querySelector('.v4row')?.offsetHeight; out.countH = count?.offsetHeight; out.barH = bar?.offsetHeight; out.instrKids = [...instrEl.children].map(k => k.className + ':' + k.offsetHeight);
+    out.stripUsable = out.stripH >= 60;
+    out.textOverflow = [...instrEl.querySelectorAll('.v4row .v, .v4count .num, .v4count .cnum span')]
+      .filter(e => e.scrollWidth > e.clientWidth + 1)
+      .map(e => (e.className || e.tagName) + ':' + (e.textContent || '').trim().slice(0, 12));
+
     /* the camera deck: the sheet must fit the visible height, the swipe page must match the track,
        and both shelves must render so a thumb can reach them */
     deckBtn.click();

@@ -985,20 +985,21 @@ function renderViewfinder(){
        reading the stage's own width would be circular once this branch narrows it. v4: the
        finder card hugs its glass, so the column's own 14px padding is the only reserve. */
     const pageW = Math.max(120, Math.min(innerWidth, 560) - 28);
-    const cur = stage.clientHeight || Math.round(pageW / 1.333);
-    /* 70px is the physical floor for the glass: a compact's LCD strip is small, and on the
-       shortest real window (an SE-class phone with browser bars AND the home-indicator inset)
-       the header, the plate and the filmstrip together already spend most of the screen. */
-    const room = Math.max(70, cur + finderSlack());
-    /* THE HOUSING NEVER NARROWS: a compact's body is as wide as the page, so the dark box
-       keeps its natural full width and its edges meet the screen's edges on every phone.
-       Only the glass shrinks when the room cannot spare that shape's height — never by
-       flattening (the shape stays exactly the feed's): at a narrower width, centred inside
-       the housing the way a small LCD sits centred in a wide camera face. */
-    const w = Math.max(80, Math.min(pageW, Math.round(room * feed)));
-    if (Math.abs(stage.offsetWidth - w) > 1 || stage.style.height) {
+    /* region A (finder + quick row) is the flexible one, but it is flexible LAST: the
+       instrument panel and the function island are measured first at their intrinsic
+       heights (the band refuses to collapse below its content), and the glass takes
+       exactly what remains of the dynamic viewport, at its own aspect — never a pixel
+       more. This is the whole vertical budget: B and C first, A takes the remainder. */
+    const qrow = $('v4QBar');
+    const qh = qrow ? qrow.offsetHeight : 46;
+    const cs = getComputedStyle($('v4col'));
+    const budget = window.innerHeight - (parseFloat(cs.paddingTop) || 0)
+                 - (parseFloat(cs.paddingBottom) || 0) - v4Below();
+    const h = Math.max(70, Math.min(budget - qh, Math.round(pageW / box)));
+    const w = Math.min(pageW, Math.round(h * box));
+    if (Math.abs(stage.offsetHeight - h) > 1 || Math.abs(stage.offsetWidth - w) > 1){
+      stage.style.height = h + 'px';
       stage.style.width = w >= pageW ? '' : w + 'px';
-      stage.style.height = '';
       stage.style.marginInline = w >= pageW ? '' : 'auto';
     }
     box = feed;
@@ -2242,7 +2243,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.3';
+const BUILD = 'pocketroll-v4.3.1';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
