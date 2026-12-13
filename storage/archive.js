@@ -317,11 +317,33 @@ function metadataBytes(obj){ return new TextEncoder().encode(JSON.stringify(obj,
    dash — nothing else is silently dropped. A frame whose image never settled
    gets no page, and the cover says how many pages the book could print. */
 function pdfEsc(s){ return String(s).replace(/[^\x20-\x7E]/g, '-').replace(/([\\()])/g, '\\$1'); }
+/* A canvas JPEG carries APP2 (ICC) and sometimes APP1 (EXIF) segments. PDFium-class
+   viewers (Android Chrome's PDF viewer included) have been observed to drop the whole
+   page's image when a DCTDecode stream carries an APP2 segment it cannot reconcile —
+   the book opens with blank pages. The entropy-coded data is untouched by removing the
+   two segment classes: pixels stay byte-identical, the stream stays a legal baseline
+   JPEG (SOI → DQT/SOF/DHT → SOS → EOI), and a JPEG without ICC is read as sRGB, which
+   is exactly what the encoder wrote. */
+function pdfJpeg(bytes){
+  const out = []; let i = 0; const n = bytes.length;
+  while (i < n - 1){
+    if (bytes[i] === 0xFF && bytes[i + 1] === 0xD9){ out.push(bytes.subarray(i, i + 2)); break; }
+    if (bytes[i] === 0xFF && bytes[i + 1] === 0xDA){ out.push(bytes.subarray(i)); break; } // entropy data to EOI
+    if (bytes[i] === 0xFF && (bytes[i + 1] === 0xE1 || bytes[i + 1] === 0xE2)){ i += 2 + ((bytes[i + 2] << 8) | bytes[i + 3]); continue; }
+    if (bytes[i] === 0xFF && bytes[i + 1] >= 0xC0 && bytes[i + 1] <= 0xCF && bytes[i + 1] !== 0xC4 && bytes[i + 1] !== 0xC8 && bytes[i + 1] !== 0xCC){
+      const len = 2 + ((bytes[i + 2] << 8) | bytes[i + 3]); out.push(bytes.subarray(i, i + len)); i += len; continue;
+    }
+    out.push(bytes.subarray(i, i + 1)); i++;
+  }
+  const total = out.reduce((a, b) => a + b.length, 0);
+  const u8 = new Uint8Array(total); let q = 0; for (const p of out){ u8.set(p, q); q += p.length; }
+  return u8;
+}
 async function pdfFor(r){
   const enc = new TextEncoder();
   const pages = []; // { w, h, jpeg } for every frame whose image exists
   for (const f of r.frames){
-    const jpeg = f.u ? new Uint8Array(await blobOf(f.u)) : null;
+    const jpeg = f.u ? pdfJpeg(new Uint8Array(await blobOf(f.u))) : null;
     let dim = null;
     if (jpeg){
       dim = await new Promise(res => {
