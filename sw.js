@@ -1,10 +1,10 @@
-/* POCKETROLL service worker 鈥?offline-capable PWA shell.
+﻿/* POCKETROLL service worker 閳?offline-capable PWA shell.
    Code/assets are NETWORK-FIRST with cache fallback: deployed code is never stale,
    offline still works (install pre-caches the shell). Icons stay cache-first.
    Test pages and query-param URLs bypass the SW entirely.
    CACHE is bumped on every deploy; app.js compares it with its own BUILD and shows a
    RELOAD notice when the shipped build is older than this cache name. */
-const CACHE = 'pocketroll-v4.4.1'; // app.js compares BUILD with this; bump the two together when shipping a release users should reload for
+const CACHE = 'pocketroll-v4.4.2'; // app.js compares BUILD with this; bump the two together when shipping a release users should reload for
 const SHELL = ['./', 'index.html', 'app.js', 'ui/v4.css',
   'storage/database.js', 'storage/journal.js', 'storage/current-roll.js', 'storage/archive.js', 'storage/backup.js',
   'film/roll-manager.js', 'film/development.js',
@@ -24,7 +24,7 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 /* Only ok responses are cached (a 404 or a redirect must not become the offline answer),
-   and a cache write that fails 鈥?quota, opaque response, browser refusing it 鈥?never breaks
+   and a cache write that fails 閳?quota, opaque response, browser refusing it 閳?never breaks
    the request the user is waiting for. */
 async function respondNetworkFirst(req){
   try {

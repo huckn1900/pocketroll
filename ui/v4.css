@@ -30,11 +30,15 @@ body{
           calc(env(safe-area-inset-bottom) + 10px) calc(14px + env(safe-area-inset-left));
 }
 
-/* ── the finder card: the glass, in a rounded housing, with the app's state on its corners ── */
+/* ── the finder card: the glass, in a rounded housing, with the app's state on its corners.
+   The card is the one flexible region of the column: it grows into whatever vertical space
+   the compact instrument and the island leave, and the glass stack (LCD + chin row) sits
+   centred inside it — the surplus reads as the body around the screen, the way a compact's
+   back does. The feed itself is never stretched or cropped to fill any of it. ── */
 .vfcard{
-  position:relative;flex:0 0 auto;min-height:0;border-radius:16px;overflow:hidden;background:#0d0b09;
+  position:relative;flex:1 1 auto;min-height:0;border-radius:16px;overflow:hidden;background:#0d0b09;
   box-shadow:0 10px 26px rgba(36,31,26,.12), 0 1px 0 rgba(255,255,255,.55);
-  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+  display:flex;flex-direction:column;align-items:stretch;justify-content:center;
 }
 .vfcard .vf-stage{width:100%;display:block}
 .v4chip{
@@ -53,11 +57,13 @@ body{
 button.v4chip{pointer-events:auto;cursor:pointer}
 
 /* ── the instrument band: one compact instrument on the left, the roll itself on the right.
-   The band is a fixed-height rail now: portrait clamps it to a third of the page, so the
-   compressed plate leaves its pixels to the glass instead of hollowing out. The strip is a
-   real cut of 35mm running vertically: sprocket rails on both edges, frames stacked, the
-   cell the camera is holding under the rust hairline. ── */
-.v4band{display:flex;gap:12px;flex:1 1 auto;min-height:max-content;max-height:clamp(208px, 50vh, 500px)}
+   The band is CONTENT-SIZED: it spends exactly the plate's own height and never grows into
+   unused screen space (the glass takes the remainder through the JS vertical budget), and
+   flex-shrink:0 means a short window compresses the glass first, never the instrument.
+   The strip is a real cut of 35mm running vertically: sprocket rails on both edges, frames
+   stacked, the cell the camera is holding under the rust hairline; it stretches to the
+   band's height and scrolls inside itself for the frames below the fold. ── */
+.v4band{display:flex;gap:12px;flex:0 0 auto;min-height:0}
 /* the two engravings share one row — CAMERA left, FILM right — with a hairline between
    halves; the plate spends one 44px touch band on both entries instead of two */
 .v4rows{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;position:relative}
@@ -74,11 +80,11 @@ button.v4chip{pointer-events:auto;cursor:pointer}
    arithmetic in a single line group — and the roll's progress as a hairline of its own. */
 .v4instr{
   flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-self:stretch;
-  padding:2px 12px 8px;position:relative;
+  padding:2px 12px 10px;position:relative;
 }
 .v4row{
   display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;
-  width:100%;min-height:44px;padding:0;border:0;background:none;
+  width:100%;min-height:46px;padding:0;border:0;background:none;
   color:inherit;font:inherit;cursor:pointer;text-align:left;
 }
 .v4row .k{font:500 9px/1 'PC Cond';letter-spacing:.16em;color:var(--v4-sub)}
@@ -93,12 +99,11 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 .fsw{flex:0 0 auto;width:4px;height:14px;border-radius:1px;background:var(--v4-sub)}
 /* the reading: what is left at counter size, tabular so digits sit still; the arithmetic
    (of how many, how many taken) beside it at instrument-mono size — one line group, no
-   fourth row, nothing to clip. The block is anchored to the foot of the plate above the
-   progress hairline, so a tall band leaves its air between the engravings and the reading
-   instead of hollowing the middle of the card. */
+   fourth row, nothing to clip. It sits directly under the engravings behind its own
+   hairline: the plate is a content-sized instrument, so there is no air to distribute. */
 .v4count{
-  display:flex;align-items:center;gap:10px;margin:auto 0;flex:0 0 auto;
-  padding:6px 2px;border-top:1px solid var(--v4-line);
+  display:flex;align-items:center;gap:10px;margin:0;flex:0 0 auto;
+  padding:9px 2px;border-top:1px solid var(--v4-line);
 }
 .v4count .num{
   font:700 28px/1 'PC Mono','IBM Plex Mono',monospace;color:var(--v4-ink);
@@ -129,8 +134,8 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 .v4stripwrap::after{right:4px}
 .v4frames{
   position:absolute;inset:0;
-  display:flex;flex-direction:column;gap:7px;overflow-y:auto;overscroll-behavior:contain;
-  padding:6px 12px;margin:0;scroll-behavior:smooth;
+  display:flex;flex-direction:column;gap:6px;overflow-y:auto;overscroll-behavior:contain;
+  padding:4px 12px;margin:0;scroll-behavior:smooth;
 }
 .v4frames::-webkit-scrollbar{width:3px}
 .v4frames::-webkit-scrollbar-thumb{background:#4a4238}
@@ -149,7 +154,7 @@ button.v4chip{pointer-events:auto;cursor:pointer}
    dark housing is the ground, hairlines separate, and the ISO of the film in the
    chamber rides the same row as a statement, never over the picture. ── */
 .v4qrow{
-  flex:0 0 auto;display:flex;align-items:stretch;height:46px;margin-top:auto;padding:0 4px;
+  flex:0 0 auto;display:flex;align-items:stretch;height:46px;padding:0 4px;
   border-top:1px solid rgba(255,255,255,.07);background:#0d0b09;
 }
 .v4q{

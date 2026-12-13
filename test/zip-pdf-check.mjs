@@ -124,6 +124,9 @@ const out = JSON.parse(await evalIn(`(async () => { try {
   ok(head === '%PDF-1.4', 'pdf header: ' + head);
   const txt = td.decode(pdf);
   ok(txt.includes('/Type /Pages') && txt.includes('/Count 4'), 'pages tree does not claim cover + 3 frames');
+  // bare integers in /Kids parse as literals, not references: viewers count /Count pages
+  // and render every one of them blank. Every kid must carry its "0 R".
+  ok(/Kids \\[\\d+ 0 R( \\d+ 0 R)*\\]/.test(txt), 'pages /Kids entries are not indirect references');
   ok((txt.match(/DCTDecode/g) || []).length === 3, 'expected exactly 3 DCTDecode images, found ' + (txt.match(/DCTDecode/g) || []).length);
   ok(txt.trimEnd().endsWith('%%EOF'), 'pdf does not end with %%EOF');
   // the xref table lives in the ASCII tail: offsets must point at real objects

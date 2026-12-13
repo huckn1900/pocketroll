@@ -339,7 +339,7 @@ function pdfJpeg(bytes){
   const u8 = new Uint8Array(total); let q = 0; for (const p of out){ u8.set(p, q); q += p.length; }
   return u8;
 }
-async function pdfFor(r){
+async function pdfFor(r, onPage){
   const enc = new TextEncoder();
   const pages = []; // { w, h, jpeg } for every frame whose image exists
   for (const f of r.frames){
@@ -353,6 +353,7 @@ async function pdfFor(r){
       });
     }
     if (jpeg && dim && dim.w > 0 && dim.h > 0) pages.push({ w: dim.w, h: dim.h, jpeg });
+    if (onPage) onPage(pages.length, r.frames.length);
   }
   const offs = [0];            // offs[n] = byte offset of object n
   const parts = [];
@@ -369,7 +370,10 @@ async function pdfFor(r){
   // 1 catalog · 2 pages · 3 font · 4-5 cover · then three objects per frame page
   const kids = [4]; for (let i = 0; i < pages.length; i++) kids.push(6 + i * 3);
   obj('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-  obj(`2 0 obj\n<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>\nendobj\n`);
+  /* Kids entries are INDIRECT references — `[4 6 9]` is an array of integers, and a
+     parser (or PDFium) that reads it finds no Page objects at all: the viewer counts
+     /Count pages and renders every one of them blank. Each kid carries its `0 R`. */
+  obj(`2 0 obj\n<< /Type /Pages /Kids [${kids.map(k => `${k} 0 R`).join(' ')}] /Count ${kids.length} >>\nendobj\n`);
   obj('3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n');
   const cover = [
     ['POCKETROLL 35', 20], [`ROLL ARCHIVE - ${r.id}`, 12], ['', 10],

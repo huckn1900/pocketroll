@@ -1,8 +1,8 @@
-/* POCKETROLL 35 — film filter engine + camera-back UI
+﻿/* POCKETROLL 35 鈥?film filter engine + camera-back UI
    Data source of truth: assets/cameras.json + assets/films.json (material library). */
 'use strict';
 
-/* Build mode — the one switch that separates the released web from the test line.
+/* Build mode 鈥?the one switch that separates the released web from the test line.
    'test'  = development + the personal GitHub line: URL test hooks live, the owner key works.
    'production' = the released web: every test hook is inert, the owner override cannot answer,
    and Pro comes only from a server-verified license credential (licensing/license.js).
@@ -13,7 +13,7 @@ const BUILD_MODE = 'test';
 const TEST_BUILD = BUILD_MODE === 'test';
 /* Every test hook reads the URL through this one object. In production it is EMPTY, so
    ?cam= ?film= ?preview= ?gate= ?key= ?autoshot= ?shots= ?dev= ?date= ?hud= ?ev= ?timer=
-   ?focus= ?code= ?scans= ?plan= ?page= ?feed= are inert no matter what a visitor types —
+   ?focus= ?code= ?scans= ?plan= ?page= ?feed= are inert no matter what a visitor types 鈥?
    the gate is checked where the parameter is read, never only in the UI. */
 const Q = TEST_BUILD ? new URLSearchParams(location.search) : new URLSearchParams('');
 
@@ -39,21 +39,21 @@ const CAMERA_CAST = {
   p67:        { gain:[1.01,1.0,0.98] },
   canonetql17:{ gain:[1.03,1.0,0.95] },   // bright f/1.7 prime, a faint warm bias
   bigmini:    { gain:[1.02,1.0,0.98] },   // four-element lens: flat rather than characterful
-  ga645:      { gain:[1.0,1.0,1.0] },     // even coverage across a 6×4.5 negative
-  n35ti:      { gain:[0.99,1.0,1.02] },   // exact, a touch cool — an instrument, not a toy
+  ga645:      { gain:[1.0,1.0,1.0] },     // even coverage across a 6脳4.5 negative
+  n35ti:      { gain:[0.99,1.0,1.02] },   // exact, a touch cool 鈥?an instrument, not a toy
   hexaraf:    { gain:[1.01,1.0,0.99] },   // fast clean street prime
 };
 
 /* Grain calibration lives in ONE place, and the engine reads it instead of hard-coding
    numbers in the pixel pass. These are the shipped values; the calibration page renders the
    same frame twice with two configs and measures the difference before anything ships.
-   Round ㉒ calibration: amplitude −35%, clumps finer, colour speckle well below luminance
+   Round 銐?calibration: amplitude 鈭?5%, clumps finer, colour speckle well below luminance
    grain (grain is a brightness texture first), and the field no longer wraps. */
 const GRAIN = {
   amp: 22,          // pixel units at the luminance bell peak (was 34)
-  size: 1.3,        // clump size × resolution × ISO × body bias (was 1.7)
+  size: 1.3,        // clump size 脳 resolution 脳 ISO 脳 body bias (was 1.7)
   chromatic: 0.18,  // colour speckle relative to luminance grain (was 0.35)
-  isoAmp: 0.35,     // how much ISO raises amplitude — the SIZE keeps the physical scaling,
+  isoAmp: 0.35,     // how much ISO raises amplitude 鈥?the SIZE keeps the physical scaling,
                     // so a fast stock reads bigger-grained without also reading louder
   base: 0.85,       // flat floor under the ISO term (was 0.75 with a 0.5 ISO slope: the two
                     // were compounded, which is what made fast stocks read loud as well as coarse)
@@ -70,15 +70,15 @@ class FilmEngine {
     this.noise = this.makeNoise(film.filter_params);
   }
   /* The camera's EV dial enters the ACTUAL exposure, through the same 2^stops gain the
-     film's own exposure bias uses — it is not a cosmetic brighten of the final image.
+     film's own exposure bias uses 鈥?it is not a cosmetic brighten of the final image.
      The finder shows the compensation because the live feed runs through this engine:
      a real EV dial changes the exposure, so the preview and the frame change together. */
   setEV(ev){ this.ev = ev || 0; if (this.film) this.exposure = Math.pow(2, (this.baseExp || 0) + this.ev); }
-  /* Calibration override only — the app never calls it, so every shipped film uses GRAIN. */
+  /* Calibration override only 鈥?the app never calls it, so every shipped film uses GRAIN. */
   setGrain(o){ this.grainCfg = o ? Object.assign({}, GRAIN, o) : null; }
   distMap(w, h, d){
     // barrel coefficient: dest pixel samples a src point pulled toward centre;
-    // edges stay pinned (no gaps), the centre magnifies — plastic wide-angle look
+    // edges stay pinned (no gaps), the centre magnifies 鈥?plastic wide-angle look
     const key = w + 'x' + h + ':' + d.toFixed(3);
     if (this._dm && this._dm.key === key) return this._dm.idx;
     const idx = new Uint32Array(w * h);
@@ -113,11 +113,11 @@ class FilmEngine {
       let v = i/255;
       // midtone slope (film gamma)
       v = clamp01(0.5 + (v - 0.5) * p.contrast);
-      // toe: characteristic-curve shadow response — crush (slide films) or lift (negative fade)
+      // toe: characteristic-curve shadow response 鈥?crush (slide films) or lift (negative fade)
       if (sh > 0) v = clamp01(v - sh * Math.max(0, 0.30 - v) * 0.85);
       if (sh < 0) v = clamp01(v + (-sh) * Math.pow(1 - v, 2));
       v = clamp01(v + (p.black_lift || 0) * Math.pow(1 - v, 2));
-      // shoulder: highlight rolloff — negatives roll off soft, slides clip harder
+      // shoulder: highlight rolloff 鈥?negatives roll off soft, slides clip harder
       if (hi > 0) v = clamp01(v - hi * Math.max(0, v - 0.72) * 0.55);
       if (hi < 0) v = clamp01(v + (-hi) * Math.max(0, v - 0.70) * 0.4);
       // white point compression
@@ -130,7 +130,7 @@ class FilmEngine {
     return { curve, wH, wS };
   }
   makeNoise(p){
-    // legacy 256×256 field, kept so the calibration page can render the previous behaviour
+    // legacy 256脳256 field, kept so the calibration page can render the previous behaviour
     // against the current one; sampled with & 255 it wraps every 256 grain cells.
     const arr = new Uint8Array(256 * 256);
     for (let i = 0; i < arr.length; i++) arr[i] = 128 + Math.round((Math.random()*2 - 1) * 90);
@@ -139,7 +139,7 @@ class FilmEngine {
   /* The shipped grain field is one value per grain CELL, sized to the frame being printed: a
      1920px export has nothing to wrap around, so no speckle pattern ever repeats. Rebuilt
      only when the frame size or the clump size changes. Grain is still a fixed physical size
-     on film — the cell size scales with resolution and ISO, the field just covers the frame. */
+     on film 鈥?the cell size scales with resolution and ISO, the field just covers the frame. */
   grainField(w, h, cell){
     const key = w + 'x' + h + ':' + cell.toFixed(2);
     if (this._gf && this._gf.key === key) return this._gf;
@@ -149,8 +149,8 @@ class FilmEngine {
     this._gf = { key, f, lw, lh };
     return this._gf;
   }
-  /* Colour grain is finer than the developed clump — the three dye layers read per pixel, not
-     per cell — so it gets its own per-pixel field at a fraction of the luminance amplitude.
+  /* Colour grain is finer than the developed clump 鈥?the three dye layers read per pixel, not
+     per cell 鈥?so it gets its own per-pixel field at a fraction of the luminance amplitude.
      A frame-sized field: nothing wraps, nothing repeats. */
   chromaField(w, h){
     const key = w + 'x' + h;
@@ -163,7 +163,7 @@ class FilmEngine {
   /* Interpolating four cell values gives a clump soft edges instead of a hard square, and it
      also lowers the clump's variance by however many pixels share a cell. Measuring the real
      sampling grid keeps `amp` meaning the amplitude it always meant, so the change under
-     review here is the requested −35%, not that −35% multiplied by a second hidden factor. */
+     review here is the requested 鈭?5%, not that 鈭?5% multiplied by a second hidden factor. */
   smoothNorm(w, h, cell){
     const key = w + 'x' + h + ':' + cell.toFixed(2);
     if (this._sn && this._sn.key === key) return this._sn.n;
@@ -179,10 +179,10 @@ class FilmEngine {
     return norm;
   }
   /* The viewfinder is a display, not a print. Whatever the sensor sends is drawn FULL, at
-     its true aspect, centred inside the LCD box — never stretched to fill it, never trimmed
-     to its corner. What the box itself is shaped like is decided outside this class — a
+     its true aspect, centred inside the LCD box 鈥?never stretched to fill it, never trimmed
+     to its corner. What the box itself is shaped like is decided outside this class 鈥?a
      print gate is the frame the film carries, a compact's window is the feed it is being
-     handed — and anything that still does not fit gets the dark bars a real compact screen
+     handed 鈥?and anything that still does not fit gets the dark bars a real compact screen
      shows around a frame it cannot display. */
   _drawContained(src, sx, sy, sw2, sh2){
     const w = this.canvas.width, h = this.canvas.height;
@@ -228,8 +228,8 @@ class FilmEngine {
     // cheap bodies seep every frame; the app itself never passes this.
     const noLeak = !!(opts && opts.noLeak);
     const w = this.canvas.width, h = this.canvas.height;
-    // The print gate. A body that prints a different frame than the sensor sees — 6×7 on
-    // 120 film — crops the view to that gate BEFORE any film science runs: the frame is
+    // The print gate. A body that prints a different frame than the sensor sees 鈥?6脳7 on
+    // 120 film 鈥?crops the view to that gate BEFORE any film science runs: the frame is
     // the gate, not a label on a nameplate. Bodies without a gate keep the sensor frame.
     let sx = 0, sy = 0, sw2 = srcW, sh2 = srcH;
     const gate = this.cam?.gate?.aspect;
@@ -237,7 +237,7 @@ class FilmEngine {
       if (srcW / srcH > gate){ sw2 = Math.round(srcH * gate); sx = Math.round((srcW - sw2) / 2); }
       else { sh2 = Math.round(srcW / gate); sy = Math.round((srcH - sh2) / 2); }
     }
-    // lens softness from camera character — scaled with resolution, so a plastic
+    // lens softness from camera character 鈥?scaled with resolution, so a plastic
     // lens stays soft at export size while sharp primes (T*, GR) never blur
     const blur = (1 - (this.cam?.camera_character?.sharpness ?? 1)) * (2.0 + w / 420);
     if (src === this.canvas) { src = this._isolate(sx, sy, sw2, sh2); sx = 0; sy = 0; }
@@ -245,13 +245,13 @@ class FilmEngine {
     this._drawContained(src, sx, sy, sw2, sh2);
     this.ctx.filter = 'none';
 
-    // pixel pass — full film pipeline:
+    // pixel pass 鈥?full film pipeline:
     // color temperature (wb gains) + lens cast + exposure response
-    // → tone curve (toe / midtone gamma / shoulder) → chroma scaled by saturation
-    // → RGB color-response matrix → split-tone tint → luminance-dependent film grain
+    // 鈫?tone curve (toe / midtone gamma / shoulder) 鈫?chroma scaled by saturation
+    // 鈫?RGB color-response matrix 鈫?split-tone tint 鈫?luminance-dependent film grain
     const img = this.ctx.getImageData(0, 0, w, h);
     const d = img.data;
-    // lens distortion: every body ships rectilinear today (distortion 0 in cameras.json —
+    // lens distortion: every body ships rectilinear today (distortion 0 in cameras.json 鈥?
     // the user asked for the plastic fisheye bulge gone, straight lines stay straight).
     // The map stays available for a future wide-angle pack that opts in with a small value;
     // sampling map is cached per canvas size + coefficient
@@ -277,17 +277,17 @@ class FilmEngine {
     // grain follows the stock: higher-ISO films have physically bigger grains,
     // underexposure makes grain more visible in shadows (like a pushed print)
     // (iso lives at the film profile top level; filter_params.iso is legacy)
-    // a negative EV dial underexposes too — a pushed print is grainier, so it counts here.
+    // a negative EV dial underexposes too 鈥?a pushed print is grainier, so it counts here.
     const totalExp = (p.exposure || 0) + (this.ev || 0);
     const isoEff = this.film.iso || p.iso || 100;
     const isoScale = Math.min(1.6, Math.max(0.8, Math.pow(isoEff / 100, 0.32)));
-    // grain is a fixed physical size on the film: a 55×70mm negative holds the same grain
+    // grain is a fixed physical size on the film: a 55脳70mm negative holds the same grain
     // over far more area than a 135 frame, so a medium-format scan reads finer per pixel.
-    // That is the body's doing, not the stock's — grain_bias comes from camera_character.
+    // That is the body's doing, not the stock's 鈥?grain_bias comes from camera_character.
     const grainBias = this.cam?.camera_character?.grain_bias ?? 1;
     const cell = Math.max(1, (p.grain_size || 1) * (w / 720) * G.size * isoScale * grainBias);
     // ISO raises clump SIZE physically (that is what a fast stock is); it raises amplitude
-    // far less, so Tri-X reads coarse rather than loud. Underexposure still pushes grain —
+    // far less, so Tri-X reads coarse rather than loud. Underexposure still pushes grain 鈥?
     // and it counts the EV dial too: totalExp is the exposure the frame actually got.
     const ampMul = G.base + G.isoAmp * isoScale + Math.max(0, -totalExp) * 0.3;
     const grainColor = p.grain_color !== false; // B&W stocks get pure luminance grain
@@ -304,7 +304,7 @@ class FilmEngine {
       if (flash){
         const dx = col / w - 0.5, dy = row / h - 0.54;
         // flash coverage follows the body: hot centre + hard falloff (AF-35M type)
-        // vs flat wide wash (Instamatic cube) — same film, different light
+        // vs flat wide wash (Instamatic cube) 鈥?same film, different light
         const fm = Math.exp(-(dx * dx + dy * dy) / fSpread);
         fg = 0.86 + fGain * fm;              // subject pops, background drops deeper
         satEff = sat * (1 - 0.26 * fm);      // electronic flash neutralises the lit area
@@ -324,18 +324,18 @@ class FilmEngine {
       bb = clamp01((bb + hB*wh + sB*ws) / 255) * 255;
       if (grainOn){
         // grain amplitude follows printed luminance: peaks in midtones/shadows,
-        // fades out in blown highlights — like real grain on a scan
+        // fades out in blown highlights 鈥?like real grain on a scan
         const vo = (rr*0.299 + gg*0.587 + bb*0.114) / 255;
         const bell = 1 - clamp01(Math.abs(vo - 0.42) / 0.45);
         const amp = p.grain_strength * (0.30 + 0.80 * bell) * G.amp * ampMul;
         let nL;
-        if (G.tile){                       // legacy tiled field — kept for calibration comparison
+        if (G.tile){                       // legacy tiled field 鈥?kept for calibration comparison
           const nx = (col / cell | 0) & 255, ny = (row / cell | 0) & 255;
           nL = (noise[ny*256 + nx] - 128) / 90;
         } else if (interpolate){
           // a grain cell is a CLUMP, not a pixel: interpolate between its four centres so the
           // clump has soft edges instead of a hard square of identical values. Hard squares at
-          // 4–16px is exactly what read as coarse digital noise in skies and flat walls.
+          // 4鈥?6px is exactly what read as coarse digital noise in skies and flat walls.
           const gx = col / cell, gy = row / cell;
           const xi = gx | 0, yi = gy | 0, fx = gx - xi, fy = gy - yi;
           const u = fx * fx * (3 - 2 * fx), vv = fy * fy * (3 - 2 * fy);
@@ -349,7 +349,7 @@ class FilmEngine {
           nL = (gf.f[(row / cell | 0) * gf.lw + (col / cell | 0)] - 128) / 90;
         }
         if (grainColor){ // luminance grain carries the texture; the dye layers add a far finer and
-                         // far quieter colour speckle — that is what sprinkled magenta into skies
+                         // far quieter colour speckle 鈥?that is what sprinkled magenta into skies
           const ampC = amp * G.chromatic;
           let nr, ng, nb;
           if (G.tile){
@@ -416,11 +416,11 @@ class FilmEngine {
   }
 }
 
-/* LCD finder readouts live in cameras.json per body (`hud`) — the panel shows what that
+/* LCD finder readouts live in cameras.json per body (`hud`) 鈥?the panel shows what that
    camera actually reads out, not a plausible generic string. Bodies without a flash cannot
    fire one, and bodies without a meter cannot promise one. */
 
-/* Light leaks: stray light seeping into the chamber between frames — probability
+/* Light leaks: stray light seeping into the chamber between frames 鈥?probability
    & strength follow the film stock (cheap/expired stocks leak more) multiplied by
    the camera body (LC-A / cheap point-and-shoots leak through the door seal).
    Tight metal bodies leak little; a large 120 back lets light seep at the edges. */
@@ -432,7 +432,7 @@ function saveOpts(){ try{ localStorage.setItem(OPTS_KEY, JSON.stringify(state.op
 
 /* ---------- app state ---------- */
 /* The roll in the camera is an object with an identity, not a scratch array: `rollId` is
-   the record persisted to IndexedDB on every exposure, and `scans` is separate data — a
+   the record persisted to IndexedDB on every exposure, and `scans` is separate data 鈥?a
    scan is processed by the film, it never consumes a frame of the roll. */
 const state = { cameras: [], films: [], cam: null, film: null, shotsLeft: 36, frames: [], scans: [],
   rollId: null, developed: false, rolls: [], battery: 92, opts: loadOpts(), sheet: null, persisted: false,
@@ -440,57 +440,57 @@ const state = { cameras: [], films: [], cam: null, film: null, shotsLeft: 36, fr
      the record stay empty, the cells stay visible until a fresh roll is threaded. */
   fogged: 0,
   /* chamber: the unmarked shooting record read at boot; waiting: pending rolls on the shelf.
-     Both are classified by loadArchives — one camera holds exactly one chamber roll. */
+     Both are classified by loadArchives 鈥?one camera holds exactly one chamber roll. */
   chamber: null, waiting: [],
   /* EV compensation: thirds of a stop (-6..+6 = -2..+2 EV) on the body in hand. The dial is
      the CAMERA's control, so the reset rule is explicit and consistent: switching bodies or a
      fresh boot returns it to 0 (a new body's dial rests at 0); loading, swapping or developing
-     a roll never touches it. It is not persisted — like a real dial it rests when asked for. */
+     a roll never touches it. It is not persisted 鈥?like a real dial it rests when asked for. */
   ev: 0,
   /* AE lock: only a body whose profile declares an exposure lock (cameras.json `ae_lock`,
-     researched from manuals — the Contax T2 and the Hexar AF both lock at a half-press) can
+     researched from manuals 鈥?the Contax T2 and the Hexar AF both lock at a half-press) can
      hold one. Engaging freezes the meter at the current reading (aeLockLuma) so the frame can
      be recomposed; the lock releases after the exposure and clears with the body, like the EV
-     dial. Not persisted — a real lock rests when the camera does. */
+     dial. Not persisted 鈥?a real lock rests when the camera does. */
   aeLock: false,
   aeLockLuma: null,
   /* Focus chosen with the body's own system (zone detents / distance scale / RF knob), an index
      into cam.focus_sys.marks; null rests at the far detent, as the scale does in a pocket.
-     Reset with the body like the EV dial. With no device sensor these are user selections —
+     Reset with the body like the EV dial. With no device sensor these are user selections 鈥?
      never presented as measurements. */
   focusSel: null,
   /* self timer: the delay lever of the body in hand (0 / 2 / 10 seconds), reset with the body;
      the countdown itself lives in camera/self-timer.js and dies with the camera. */
   timerMode: 0,
-  /* Shooting journal: one notebook per roll, keyed by roll id — location, weather, subject,
+  /* Shooting journal: one notebook per roll, keyed by roll id 鈥?location, weather, subject,
      notes, an optional roll title. Manual entries only; no geolocation permission is ever
      asked. Edited after development too; kept out of the roll record so journaling never
      rewrites what was captured at the shutter. */
   journals: {} };
 /* The helper pages (calibration grid, sound lab) load this file for FilmEngine and the cast
-   table only — they have no viewfinder, so the engine is built when there is one to draw into. */
+   table only 鈥?they have no viewfinder, so the engine is built when there is one to draw into. */
 const vf = $('viewfinder');
 const engine = vf ? new FilmEngine(vf) : null;
 /* The modules below are loaded as plain scripts before this file and share one global
    scope: storage/database + current-roll + archive + backup, film/roll-manager +
    development, camera/camera-manager + capture. app.js owns the engine, the state object
-   and every renderer — the modules own device and data behaviour. `pendingFilm` is the
+   and every renderer 鈥?the modules own device and data behaviour. `pendingFilm` is the
    preview's pending choice, `pendingBackup` lives in storage/backup.js. */
 let pendingFilm = null;
 
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); }
 
 /* The finder draws the design of the body in hand (cameras.json `viewfinder`), so switching a
-   body in the bag switches the viewfinder with it — the two are never out of step. Only what
+   body in the bag switches the viewfinder with it 鈥?the two are never out of step. Only what
    that body's own finder shows is drawn; nothing is added for looks. Minimal by default, tap
    the finder for its readouts (a real camera keeps its display dark until asked); lamps answer
    the camera itself, not a tap. */
 function renderHud(){
   const cam = state.cam;
-  const spec = buildViewfinder(cam, $('vfStage'));   // same design id → no rebuild, no layout churn
+  const spec = buildViewfinder(cam, $('vfStage'));   // same design id 鈫?no rebuild, no layout churn
   paintViewfinder(cam, state, spec);
   /* the housing carries the app's own readouts, not the camera's markings: the ISO of
-   the film in the chamber. Flash and focus are not repeated on the glass — the quick
+   the film in the chamber. Flash and focus are not repeated on the glass 鈥?the quick
    row states them once, with the state the body in hand really has. */
   $('hudIso').textContent = state.film ? 'ISO ' + state.film.iso : 'no film';
   /* the exposure-lock mark: the housing states the meter is held, on a body that really has it */
@@ -507,34 +507,34 @@ function renderOpts(){
   v4Sync();
 }
 /* v4 main screen: the three quick controls and the mode chip state what the body in hand
-   really offers — a body with no flash or no delay says so, it does not pretend. */
+   really offers 鈥?a body with no flash or no delay says so, it does not pretend. */
 function v4Sync(){
   const cam = state.cam;
   const capable = cam?.hud?.flash === 'on';
   const marks = cam?.focus_sys?.marks || [];
   const fm = cam?.viewfinder?.focus;
   const qv = (id, t) => { const el = $(id); if (el) el.textContent = t; };
-  qv('qFlashVal', capable ? (state.opts.flash ? 'ON' : 'OFF') : '—');
+  qv('qFlashVal', capable ? (state.opts.flash ? 'ON' : 'OFF') : '鈥?);
   const fval = marks.length
-    ? String(marks[state.focusSel == null ? marks.length - 1 : state.focusSel].label || fm || '—').toUpperCase()
-    : fm ? String(fm).toUpperCase() : '—';
+    ? String(marks[state.focusSel == null ? marks.length - 1 : state.focusSel].label || fm || '鈥?).toUpperCase()
+    : fm ? String(fm).toUpperCase() : '鈥?;
   qv('qFocusVal', fval);
-  qv('qTimerVal', cam?.self_timer ? (state.timerMode ? state.timerMode + ' SEC' : 'OFF') : '—');
-  /* the quick row's three states: live (rust), off (ink), unavailable (dim, inert — it never
+  qv('qTimerVal', cam?.self_timer ? (state.timerMode ? state.timerMode + ' SEC' : 'OFF') : '鈥?);
+  /* the quick row's three states: live (rust), off (ink), unavailable (dim, inert 鈥?it never
      opens somewhere else). The title states the reason out loud for a long press or a reader. */
   const setq = (id, on, off, title) => {
     const el = $(id); if (!el) return;
     el.classList.toggle('on', on); el.classList.toggle('off', off); el.title = title;
   };
   setq('qFlash', capable && state.opts.flash, !capable,
-    capable ? (state.opts.flash ? 'flash charging · tap to stop' : 'flash off · tap to arm') : 'this body has no flash');
+    capable ? (state.opts.flash ? 'flash charging 路 tap to stop' : 'flash off 路 tap to arm') : 'this body has no flash');
   setq('qFocus', !!marks.length && state.focusSel != null, !marks.length,
-    marks.length ? 'focus ' + fval + ' · tap to step the detents' : 'this body has no focus control');
+    marks.length ? 'focus ' + fval + ' 路 tap to step the detents' : 'this body has no focus control');
   setq('qTimer', !!state.timerMode, !cam?.self_timer,
-    cam?.self_timer ? (state.timerMode ? 'self-timer ' + state.timerMode + 's · tap to stop' : 'self-timer off · tap to arm') : 'this body has no self-timer');
+    cam?.self_timer ? (state.timerMode ? 'self-timer ' + state.timerMode + 's 路 tap to stop' : 'self-timer off 路 tap to arm') : 'this body has no self-timer');
   /* the card ellipsizes what the body and the stock are called; the title tells the truth */
   const cm = $('camModel'), fl = $('filmLine');
-  if (cm) cm.textContent = state.cam ? (state.cam.plate || state.cam.model).toUpperCase() : '—';
+  if (cm) cm.textContent = state.cam ? (state.cam.plate || state.cam.model).toUpperCase() : '鈥?;
   if (cm) cm.title = cm.textContent;
   if (fl) fl.title = fl.textContent;
   /* the stock's identification colour on the instrument: its canister's own body colour,
@@ -544,10 +544,10 @@ function v4Sync(){
 }
 function v4TabsSync(){
   /* the tab tray is gone: navigation is sheets now (Backroom / Darkroom), and a sheet is
-     either open or closed — there is no persistent tab state left to sync. */
+     either open or closed 鈥?there is no persistent tab state left to sync. */
 }
 /* the last exposed frame is the thumb: the roll's own memory on the main screen, and the
-   way into the archive. No roll shots yet reads as what it is — nothing. */
+   way into the archive. No roll shots yet reads as what it is 鈥?nothing. */
 function renderThumb(){
   const img = $('v4ThumbImg'), none = $('v4ThumbNone');
   if (!img || !none) return;
@@ -565,14 +565,14 @@ function renderThumb(){
    Physical controls, not generic settings: an exposure-compensation dial, a delay lever and a
    focus selector appear ONLY on bodies whose profile declares they had them (cameras.json
    `ev_comp` / `self_timer` / `focus_sys`, researched from manuals). A camera that never had
-   one offers nothing here — the control is the camera's, not the app's. */
+   one offers nothing here 鈥?the control is the camera's, not the app's. */
 function fmtEV(th){
-  if (!th) return '0·0';
+  if (!th) return '0路0';
   const v = Math.abs(th) / 3;
-  return (th > 0 ? '+' : '−') + v.toFixed(1);
+  return (th > 0 ? '+' : '鈭?) + v.toFixed(1);
 }
 /* The graduation of a body's compensation dial is its own: Contax T2 and GR1v click in
-   half-stops, the Hexar and 35Ti in thirds, the TC-1's function dial ±4 EV in half-stops.
+   half-stops, the Hexar and 35Ti in thirds, the TC-1's function dial 卤4 EV in half-stops.
    Turning the app's control moves it one graduation of THAT body and can never leave the
    range the body's dial had. */
 function evGrad(){ return state.cam?.ev_comp?.step === '1/2' ? 1.5 : 1; }
@@ -589,7 +589,7 @@ function applyEV(thirds){
 /* AE lock is the body's own: engaging holds the meter at the reading it has (the finder's
    instrument stops tracking the scene) so the frame can be recomposed, the housing states that
    it is held, and it releases after the exposure or when the body changes. Only a profile that
-   declares `ae_lock` — researched from that body's manual — can hold one; a body without it
+   declares `ae_lock` 鈥?researched from that body's manual 鈥?can hold one; a body without it
    offers nothing and this does nothing. */
 function toggleAeLock(){
   if (!state.cam?.ae_lock) return;
@@ -605,7 +605,7 @@ function releaseAeLock(){
   renderHud();
 }
 /* The dial belongs to the body: changing bodies returns EV, focus and the delay lever to
-   their rest positions. Rolls are untouched by this — a roll never moves a camera's dial. */
+   their rest positions. Rolls are untouched by this 鈥?a roll never moves a camera's dial. */
 function resetBodyControls(){
   state.focusSel = null; state.timerMode = 0;
   state.aeLock = false; state.aeLockLuma = null;   // the lock belongs to the body too
@@ -613,7 +613,7 @@ function resetBodyControls(){
   applyEV(0);
 }
 /* The delay lever exists only on bodies whose profile declares a self timer, and only in
-   the delays that body really offered — a camera with a single 10 s delay has no 2 s detent.
+   the delays that body really offered 鈥?a camera with a single 10 s delay has no 2 s detent.
    2 s (a quick self-portrait) and 10 s (walk into the frame) are the app's supported delays;
    anything else is OFF. */
 function selectTimer(sec){
@@ -693,24 +693,24 @@ function renderCamControls(){
       $('focusNext').disabled = idx >= fs.marks.length - 1;
       $('focusNote').textContent = fs.mode === 'rf' ? 'SIMULATED' : 'SET';
       /* the hint says what THIS body's knob actually is: a zone scale prints its zones, a
-         distance scale dials metres, a rangefinder patch merges — and none of them measures. */
+         distance scale dials metres, a rangefinder patch merges 鈥?and none of them measures. */
       $('focusHint').textContent = fs.mode === 'rf'
-        ? 'the patch in the finder slides as you turn · this app has no real rangefinder, so the merged image is simulated — the distance recorded is your dialled setting'
+        ? 'the patch in the finder slides as you turn 路 this app has no real rangefinder, so the merged image is simulated 鈥?the distance recorded is your dialled setting'
         : fs.mode === 'zone'
-          ? 'this body has no measured focus — choose the zone its scale prints · the frame records the zone you chose, never a measured distance'
-          : 'this body prints a distance scale · dialing it sets the focus the frame records · the value is your setting, not a measurement';
+          ? 'this body has no measured focus 鈥?choose the zone its scale prints 路 the frame records the zone you chose, never a measured distance'
+          : 'this body prints a distance scale 路 dialing it sets the focus the frame records 路 the value is your setting, not a measurement';
     }
   }
 }
 
 /* ---------- shooting journal ----------
    One notebook per roll: where it was shot, the weather, what the roll is about, personal
-   notes, an optional roll title — all hand-written. The app never asks for geolocation:
+   notes, an optional roll title 鈥?all hand-written. The app never asks for geolocation:
    a location here is a place the user typed, not a measurement. The notebook belongs to the
    roll id, survives refresh and restart, travels in backups, and stays editable after the
-   roll is developed — from its archive page, beside the contact sheet. Editing a journal
+   roll is developed 鈥?from its archive page, beside the contact sheet. Editing a journal
    never touches the roll record: what each shutter captured stays exactly as it was written. */
-let viewerRoll = null; // the roll record being read in the archive viewer — its journal edits bind here
+let viewerRoll = null; // the roll record being read in the archive viewer 鈥?its journal edits bind here
 const JFIELDS = { title: 'jTitle', location: 'jLocation', weather: 'jWeather', subject: 'jSubject', notes: 'jNotes' };
 const JFIELDS_VIEW = { title: 'jRollTitle', location: 'jRollLocation', weather: 'jRollWeather', subject: 'jRollSubject', notes: 'jRollNotes' };
 function fillJournalFields(map, j){
@@ -724,9 +724,9 @@ function renderJournal(){
   if (!show) return;
   fillJournalFields(JFIELDS, journalFor(state.rollId));
 }
-/* Writing in the notebook is one deliberate act — the SAVE button writes and says so; an
+/* Writing in the notebook is one deliberate act 鈥?the SAVE button writes and says so; an
    edit ending without a press is still written quietly, so a journal never depends on
-   remembering. Both forms write to their own roll id and nothing else — the roll record
+   remembering. Both forms write to their own roll id and nothing else 鈥?the roll record
    is untouched, and an all-empty notebook is no journal at all. */
 function wireJournalForm(map, getRollId, btnId, confirmMsg){
   const save = async (announce) => {
@@ -746,24 +746,24 @@ function wireJournalForm(map, getRollId, btnId, confirmMsg){
 }
 
 /* main-screen counters: the FRAMES LEFT plate, which states the roll's whole arithmetic in
-   one place — what is left, of how many exposures, how many were taken. The bezel no longer
+   one place 鈥?what is left, of how many exposures, how many were taken. The bezel no longer
    repeats a count, so this plate is the only exposure readout on the main screen. */
 function renderCounter(){
   // no roll in the camera reads as a blank counter, the way a real camera does
   const threaded = !!state.rollId;
-  $('counter').textContent = threaded ? String(state.shotsLeft).padStart(2, '0') : '—';
+  $('counter').textContent = threaded ? String(state.shotsLeft).padStart(2, '0') : '鈥?;
   $('expTotal').textContent = threaded ? `OF ${rollCapacity()} EXP` : 'NO ROLL';
   $('shotDone').textContent = threaded ? `SHOT ${String(state.frames.length).padStart(2, '0')}` : '';
   // a finished roll is a state, not a broken number: the LED goes dark instead of shouting
   const plate = $('counterPlate') || $('v4instr');
   if (plate) plate.classList.toggle('done', threaded && state.shotsLeft === 0);
-  // v4: the roll's progress as a bar under the number — the arithmetic, drawn
+  // v4: the roll's progress as a bar under the number 鈥?the arithmetic, drawn
   const bar = $('rollBar');
   if (bar) bar.style.width = threaded ? Math.round((1 - state.shotsLeft / rollCapacity()) * 100) + '%' : '0%';
   renderThumb();
 }
 /* the shutter answers the counter: one short LED blink on the number that just changed.
-   It is feedback at the number, not a dialog — the shot itself is shown on the glass. */
+   It is feedback at the number, not a dialog 鈥?the shot itself is shown on the glass. */
 function pulseCounter(){
   const n = $('counter');
   n.classList.remove('tick'); void n.offsetWidth;   // restart the animation on every frame
@@ -793,29 +793,29 @@ function openDeck(page){
 
 /* the deck's roll page owns everything about the current roll: develop appears only
    after shooting, the contact sheet only after developing (the main screen
-   is just the shutter — feature entries never share its visual weight). */
+   is just the shutter 鈥?feature entries never share its visual weight). */
 function renderRollPage(){
   const has = state.frames.length > 0;
   // a medium-format body says what its roll is, because its roll really is different
-  const gateNote = state.cam?.gate ? ` · ${state.cam.gate.film} roll, ${state.cam.gate.short_mm}×${state.cam.gate.long_mm}mm gate` : '';
+  const gateNote = state.cam?.gate ? ` 路 ${state.cam.gate.film} roll, ${state.cam.gate.short_mm}脳${state.cam.gate.long_mm}mm gate` : '';
   /* Has the last exposure reached the device? A photo in memory is not a photo kept: while
-     the persist queue is writing (or a write failed), the roll page says so — honestly. */
+     the persist queue is writing (or a write failed), the roll page says so 鈥?honestly. */
   const ps = rollPersistState();
-  const persistNote = ps.error ? ' · NOT SAVED · export a backup from GALLERY' : ps.saving ? ' · saving to device…' : '';
-  $('rollStatus').textContent = isDeveloping ? 'in the developer · wait for the fixer'
-    : state.developed ? 'roll developed · archived · load a fresh roll'
-    : !state.rollId ? 'no roll in the camera · load a film'
-    : has ? `${state.frames.length} frames exposed · latent until developed${gateNote}${persistNote}`
-    : state.shotsLeft === 0 ? 'roll finished · develop it' : `roll loaded · ${state.shotsLeft} frames left${gateNote}`;
+  const persistNote = ps.error ? ' 路 NOT SAVED 路 export a backup from GALLERY' : ps.saving ? ' 路 saving to device鈥? : '';
+  $('rollStatus').textContent = isDeveloping ? 'in the developer 路 wait for the fixer'
+    : state.developed ? 'roll developed 路 archived 路 load a fresh roll'
+    : !state.rollId ? 'no roll in the camera 路 load a film'
+    : has ? `${state.frames.length} frames exposed 路 latent until developed${gateNote}${persistNote}`
+    : state.shotsLeft === 0 ? 'roll finished 路 develop it' : `roll loaded 路 ${state.shotsLeft} frames left${gateNote}`;
   $('developRoll').style.display = has && !state.developed ? '' : 'none';
   $('developRoll').disabled = isDeveloping;
   $('developRoll').classList.toggle('ready', !!state.rollId && has && state.shotsLeft === 0 && !state.developed);
-  /* The roll's own numbers, in the same LED tone the camera uses — here stated against this
+  /* The roll's own numbers, in the same LED tone the camera uses 鈥?here stated against this
      body's capacity, so 00 reads as finished rather than as a broken counter. */
   const rc = $('rollCount');
-  rc.querySelector('b').textContent = state.rollId ? String(state.shotsLeft).padStart(2, '0') : '—';
+  rc.querySelector('b').textContent = state.rollId ? String(state.shotsLeft).padStart(2, '0') : '鈥?;
   rc.querySelector('span').textContent = state.rollId
-    ? `of ${rollCapacity()} left · ${state.cam?.gate ? state.cam.gate.film : '135'} roll`
+    ? `of ${rollCapacity()} left 路 ${state.cam?.gate ? state.cam.gate.film : '135'} roll`
     : 'no roll threaded';
   rc.classList.toggle('done', !!state.rollId && state.shotsLeft === 0);
   /* Before the tank runs, the page says what will happen to the roll and that it cannot be
@@ -825,13 +825,13 @@ function renderRollPage(){
   /* the darkroom's red pulse is the roll's own warning: a finished roll sitting in this body
      is waiting for the developer, and the darkroom is where it is resolved */
   $('openDarkroom').classList.toggle('ready', !!state.rollId && has && state.shotsLeft === 0 && !state.developed);
-  // standalone develop action on the main screen: shoot → develop, right here
+  // standalone develop action on the main screen: shoot 鈫?develop, right here
   $('developMain').style.display = !!state.rollId && has && state.shotsLeft === 0 && !state.developed ? '' : 'none';
-  $('developMain').textContent = `DEVELOP ROLL · ${state.frames.length} EXPOSURES DONE`;
+  $('developMain').textContent = `DEVELOP ROLL 路 ${state.frames.length} EXPOSURES DONE`;
   $('developMain').disabled = isDeveloping;
   /* The waiting shelf is part of this roll page: undeveloped rolls restored while the chamber
      was busy (or whose gear could not load) are stated here, and thread only once this camera
-     is empty — one camera, one roll at a time. */
+     is empty 鈥?one camera, one roll at a time. */
   const wr = $('waitingRoll');
   if (wr){
     const list = waitingRolls();
@@ -839,15 +839,15 @@ function renderRollPage(){
     if (!list.length){ wr.style.display = 'none'; $('waitingLoad').style.display = 'none'; }
     else {
       const first = list[0];
-      const gear = `${first.film || first.filmId || 'unknown stock'} · ${first.cam || first.camId || 'unknown body'}`;
+      const gear = `${first.film || first.filmId || 'unknown stock'} 路 ${first.cam || first.camId || 'unknown body'}`;
       const frames = (first.frames || []).length;
       const gearOk = !!state.films.find(f => f.id === first.filmId) && !!state.cameras.find(c => c.id === first.camId);
-      const why = isDeveloping ? ' · the developer is running · wait for the fixer'
-        : state.developed ? ' · waits until this developed roll is archived'
-        : rollInCamera() ? ' · waits until this roll develops or you open the back door'
-        : gearOk ? ' · ready to thread into this camera'
-        : ' · names gear this app no longer has · kept on record, not loaded';
-      wr.textContent = `${gear} · ${frames} frame${frames === 1 ? '' : 's'} latent${why}${list.length > 1 ? ` · ${list.length - 1} more on the shelf` : ''}`;
+      const why = isDeveloping ? ' 路 the developer is running 路 wait for the fixer'
+        : state.developed ? ' 路 waits until this developed roll is archived'
+        : rollInCamera() ? ' 路 waits until this roll develops or you open the back door'
+        : gearOk ? ' 路 ready to thread into this camera'
+        : ' 路 names gear this app no longer has 路 kept on record, not loaded';
+      wr.textContent = `${gear} 路 ${frames} frame${frames === 1 ? '' : 's'} latent${why}${list.length > 1 ? ` 路 ${list.length - 1} more on the shelf` : ''}`;
       wr.style.display = '';
       $('waitingLoad').style.display = !isDeveloping && !state.developed && !rollInCamera() && gearOk ? '' : 'none';
     }
@@ -863,8 +863,8 @@ function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
    tall path can be measured without a real camera. Nothing in the app ever passes a number. */
 /* Test automation runs only where the app is under test: a local dev host, or a browser the
    owner key has unlocked (the key is only stored after its hash matches, so a public visitor
-   cannot plant it). What is gated is the AUTOMATION — auto-shoot, auto-develop, clean-start
-   gear, feed override — never the controls themselves. A public visitor typing ?autoshot=1
+   cannot plant it). What is gated is the AUTOMATION 鈥?auto-shoot, auto-develop, clean-start
+   gear, feed override 鈥?never the controls themselves. A public visitor typing ?autoshot=1
    gets a normal camera; the hook simply does not fire. */
 const LOCAL_HOST = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   || /^192\.168\.\d{1,3}\.\d{1,3}$/.test(location.hostname)
@@ -876,13 +876,13 @@ const FEED_OVERRIDE = (LOCAL_HOST || HOOK_STORE) ? (parseFloat(Q.get('feed')) ||
 let vfAspect = 0;
 /* The vertical room a screen leaves unused below the film strip belongs to the finder: the
    strip, the develop action and the reserved dock row are fixed, so whatever sits below them
-   is slack nobody is using. The slack is signed — negative means the page has crossed the
+   is slack nobody is using. The slack is signed 鈥?negative means the page has crossed the
    line the dock reserves and the window gives room back. Each frame moves toward zero, so the
    page never scrolls and the strip ends up resting above the thumb row. */
-/* v4: the page is one column — finder card first, everything the shooter flips below it.
+/* v4: the page is one column 鈥?finder card first, everything the shooter flips below it.
    The room a finder may take is the viewport minus whatever actually sits UNDER the card
-   (measured by position, so the landscape grid's side column — beside the glass, spending
-   width — is never counted as below it). Signed, per frame, converging to zero: the page
+   (measured by position, so the landscape grid's side column 鈥?beside the glass, spending
+   width 鈥?is never counted as below it). Signed, per frame, converging to zero: the page
    never scrolls and the slack, when there is slack, sits above the thumb row. */
 function v4Below(){
   const col = $('v4col'), card = $('v4vf');
@@ -894,7 +894,7 @@ function v4Below(){
     if (el === card) continue;
     if (el.classList.contains('v4band')){
       /* the band is a fixed-height rail now (portrait clamp, landscape grid row): it spends
-         real vertical space, so finderSlack must see its height — skipping it here would let
+         real vertical space, so finderSlack must see its height 鈥?skipping it here would let
          the glass count the band's pixels twice and overflow the page */
       below += el.offsetHeight + gap;
       continue;
@@ -902,7 +902,7 @@ function v4Below(){
     if (el.offsetParent === null) continue;
     const r = el.getBoundingClientRect();
     // below the card in PORTRAIT, but in the rotated grid a rail sits BESIDE the card in
-    // its own column — only rows that share the card's horizontal span spend its height
+    // its own column 鈥?only rows that share the card's horizontal span spend its height
     if (r.top < vb.bottom - 2) continue;
     if (r.right < vb.left + 2 || r.left > vb.right - 2) continue;
     const cs = getComputedStyle(el);
@@ -917,10 +917,10 @@ function finderSlack(){
   const pb = (col ? parseFloat(getComputedStyle(col).paddingBottom) : 0) || 0;
   /* LEFTOVER, not available: the caller grows the room by this signed number, so a
      stack that already spends too much returns negative and the glass gives height
-     back — available-minus-current, or the page overflows on the shortest windows.
+     back 鈥?available-minus-current, or the page overflows on the shortest windows.
      The instrument band is a fixed rail now: it is measured like every other row in
      v4Below(), and with the plate clamped to the band's height there is no reserve
-     left to make — on brutally short pages the glass gives height back first (the
+     left to make 鈥?on brutally short pages the glass gives height back first (the
      feed stays contained) and the instrument keeps its full plate. */
   const available = innerHeight - pb - v4Below() - stage.getBoundingClientRect().top;
   return Math.floor(available - (stage.clientHeight || 0));
@@ -929,7 +929,7 @@ function finderSlack(){
    chrome; the room the LCD may take is measured every frame from the page's own positions, so
    DEVELOP appearing takes room back and the page never scrolls. */
 /* The rotated page spends its height on what sits below the glass: the thumb row, the
-   develop bar and the tab bar — plus the quick row, which shares the thumb row's track.
+   develop bar and the tab bar 鈥?plus the quick row, which shares the thumb row's track.
    Measured by HEIGHT, never by position: in a grid the card's own bottom edge moves with
    the glass, and a position-based measure becomes self-fulfilling (a tall card reports
    nothing below it, so it stays tall). Portrait keeps the position-based measure, where
@@ -963,8 +963,8 @@ function deadLCD(){
 }
 function renderViewfinder(){
   // The finder box is the BODY's frame, not the sensor's: a gate body shows the shape it
-  // prints (6×7 / 6×4.5 at real ratio), a 135 compact keeps a compact LCD box (~4:3). The
-  // sensor feed is then drawn COMPLETE inside that box by the engine — centred at its true
+  // prints (6脳7 / 6脳4.5 at real ratio), a 135 compact keeps a compact LCD box (~4:3). The
+  // sensor feed is then drawn COMPLETE inside that box by the engine 鈥?centred at its true
   // aspect, never stretched to fill it, never trimmed to its corner. A phone sensor held
   // portrait therefore gets the dark bars a real compact screen shows around a frame it
   // cannot display, and the page never grows taller than the layout can hold.
@@ -988,7 +988,7 @@ function renderViewfinder(){
     /* region A (finder + quick row) is the flexible one, but it is flexible LAST: the
        instrument panel and the function island are measured first at their intrinsic
        heights (the band refuses to collapse below its content), and the glass takes
-       exactly what remains of the dynamic viewport, at its own aspect — never a pixel
+       exactly what remains of the dynamic viewport, at its own aspect 鈥?never a pixel
        more. This is the whole vertical budget: B and C first, A takes the remainder. */
     const qrow = $('v4QBar');
     const qh = qrow ? qrow.offsetHeight : 46;
@@ -1009,7 +1009,7 @@ function renderViewfinder(){
     stage.style.aspectRatio = String(box);
   }
   if (!matchMedia('(orientation:portrait)').matches){
-    // a rotated page sizes the box from the room it can spare, at this body's own shape —
+    // a rotated page sizes the box from the room it can spare, at this body's own shape 鈥?
     // the thumb rail is fixed and spends none of that room, so it only ever goes to the LCD
     const housing = stage.parentElement;
     if (housing.style.width) { housing.style.width = ''; housing.style.marginInline = ''; }   // a portrait narrowing must not survive the rotation
@@ -1026,7 +1026,7 @@ function renderViewfinder(){
   if (vf.width !== cw || vf.height !== ch){ vf.width = cw; vf.height = ch; }
   /* the finder marks sit on the picture, not on the housing: the overlay covers exactly the
      contained feed, so frame lines and focusing aids line up with what is displayed and never
-     land on the black bars. Same geometry → no restyle, so a body switch cannot jitter. */
+     land on the black bars. Same geometry 鈫?no restyle, so a body switch cannot jitter. */
   placeViewfinder(stage, sw / sh);
   engine.process(src, sw, sh);
 }
@@ -1040,7 +1040,7 @@ function loop(){
   requestAnimationFrame(loop);
 }
 
-/* shutter ritual: the body in hand answers with its own documented voice — every
+/* shutter ritual: the body in hand answers with its own documented voice 鈥?every
    profile carries a sourced shutter_character, and camera/shutter-voice.js derives
    the synthesis from those words (loudness from the adjectives, timbre from the
    nouns, mechanism from the construction). A body with no sourced character falls
@@ -1057,7 +1057,7 @@ function shutterSound(){
 
 /* The shutter itself lives in camera/capture.js: the frame, the leak, the stamp, the
    thumbnail and the roll record it writes. What stays here is the lab scan path. */
-/* develop an imported photo through the loaded film — treated as a lab-developed
+/* develop an imported photo through the loaded film 鈥?treated as a lab-developed
    scan (does not consume a frame from the roll; the roll counter stays honest). */
 async function importPhoto(file){
   if (!state.film){ toast('load a film first'); return; }
@@ -1076,7 +1076,7 @@ async function importPhoto(file){
      never filed as a blank card. */
   const outBlob = await canvasToBlob(cap, 'image/jpeg', 0.95);
   URL.revokeObjectURL(url);
-  if (!outBlob){ toast('could not encode that scan · try a smaller photo'); return; }
+  if (!outBlob){ toast('could not encode that scan 路 try a smaller photo'); return; }
   /* A scan is a print the lab processed, not an exposure: it goes in the SCAN shelf with
      its own record (which stock ran it), so a 36-frame roll stays a 36-frame roll and the
      counter never lies. The filmstrip only ever shows what the shutter actually exposed. */
@@ -1089,19 +1089,19 @@ async function importPhoto(file){
   state.scans.unshift(scan);
   saveScan(scan);
   renderArchive();
-  toast('lab scan · the roll count stays honest');
+  toast('lab scan 路 the roll count stays honest');
 }
 /* ---------- film roll system ----------
    Exposed frames stay LATENT (dark, numbered, edge marks) until the whole roll
-   is developed — the ritual the user asked for; tapping a latent frame only gives
+   is developed 鈥?the ritual the user asked for; tapping a latent frame only gives
    a brief preview pulse, never a full reveal. */
 function renderStrip(){
   const g = $('stripFrames');
   // A spool pulled out of the opened door stays out until a new one is threaded; rendering
-  // the strip is the moment the chamber changes, so transient motion ends here — otherwise a
+  // the strip is the moment the chamber changes, so transient motion ends here 鈥?otherwise a
   // pulled strip keeps its transform and every later roll sits off the strip forever.
   g.classList.remove('advance', 'slidein', 'pullout'); g.innerHTML = '';
-  // the strip shows the roll this body holds: 36 cells on a 135 camera, 8 on a 6×7.
+  // the strip shows the roll this body holds: 36 cells on a 135 camera, 8 on a 6脳7.
   for (let i = 0, n = rollCapacity(); i < n; i++){
     const el = document.createElement('div');
     const f = state.frames[i];
@@ -1116,21 +1116,21 @@ function renderStrip(){
        is, the stock is named once on the instrument plate. Repeating the stock name down
        thirty-six cells was clutter, not edge print (owner review). */
     if (f && dev){
-      el.title = `${state.film?.name || 'frame'} · frame ${i + 1} — tap for its details`;
+      el.title = `${state.film?.name || 'frame'} 路 frame ${i + 1} 鈥?tap for its details`;
       el.onclick = () => openFrameDetail({ kind: 'camera', i });
     } else if (f){
-      el.title = `latent image · develop the roll to reveal`;
+      el.title = `latent image 路 develop the roll to reveal`;
       el.onclick = () => openFrameDetail({ kind: 'camera', i });
     } else if (foggedHere){
-      el.title = `frame ${i + 1} · fogged — the back door was opened before this roll was developed`;
+      el.title = `frame ${i + 1} 路 fogged 鈥?the back door was opened before this roll was developed`;
       el.onclick = () => openFrameDetail({ kind: 'camera', i });
     } else {
-      el.title = `frame ${i + 1} · not exposed`;
+      el.title = `frame ${i + 1} 路 not exposed`;
       el.onclick = () => openFrameDetail({ kind: 'camera', i });
     }
     g.appendChild(el);
   }
-  /* the frame the camera is sitting on — the newest exposure — takes the selection hairline,
+  /* the frame the camera is sitting on 鈥?the newest exposure 鈥?takes the selection hairline,
      the way a real camera knows which frame is under the gate. Tapping another cell moves it
      there until the chamber changes again. */
   if (state.frames.length) g.children[state.frames.length - 1]?.classList.add('sel');
@@ -1139,7 +1139,7 @@ function renderStrip(){
    One exposure, told completely, from the records that exist: the gear named is the gear
    recorded at the shutter (frame.meta), never whatever the camera holds now; a latent
    frame never shows its print; an unexposed cell says so. Favorite rides the ONE archive
-   mechanism — the same `fav` field on the same frame record, carried into the archive when
+   mechanism 鈥?the same `fav` field on the same frame record, carried into the archive when
    the roll develops, so the sheet and FILM ARCHIVE can never disagree. */
 let fdSrc = null;
 function openFrameDetail(src){
@@ -1156,7 +1156,7 @@ function openFrameDetail(src){
   $('fdNo').textContent = `FRAME ${String(src.i + 1).padStart(2, '0')} / ${cap}`;
   $('fdRoll').textContent = cam
     ? (state.rollId ? `ROLL ${state.rollId.toUpperCase()}` : 'NO ROLL IN CAMERA')
-    : `ROLL ${String(roll.id).toUpperCase()} · ${roll.film || 'unknown stock'}`;
+    : `ROLL ${String(roll.id).toUpperCase()} 路 ${roll.film || 'unknown stock'}`;
   const st = $('fdState'); st.textContent = state4; st.className = 'fdstate ' + state4.toLowerCase();
   /* the print itself: developed frames only, at their own aspect, never cropped */
   const wrap = $('fdPhotoWrap'), img = $('fdPhoto'), lat = $('fdLatent');
@@ -1165,16 +1165,16 @@ function openFrameDetail(src){
   if (printUrl){ img.hidden = false; img.src = safeImageURL(printUrl) || printUrl; lat.hidden = true; }
   else if (!f){ img.hidden = true; lat.hidden = true; wrap.hidden = true; }
   else { img.hidden = true; lat.hidden = false; }
-  /* metadata rows: only what was recorded. Absent means absent — never invented. */
+  /* metadata rows: only what was recorded. Absent means absent 鈥?never invented. */
   const rows = [];
   const row = (k, v) => { if (v) rows.push(`<div class="fdrow"><span class="fk">${k}</span><span class="fv">${v}</span></div>`); };
   if (m && m.ts) row('CAPTURED', new Date(m.ts).toLocaleString());
   row('CAMERA', m ? esc(m.camName || '') : (cam ? '' : esc(roll.cam || '')));
   const filmAt = m ? (m.filmName || '') : (cam ? '' : (roll.film || ''));
   const isoAt = m ? (m.iso || (f && f.iso)) : (cam ? '' : (roll.iso || (f && f.iso)));
-  row('FILM STOCK', filmAt ? esc(filmAt) + (isoAt ? ` · ISO ${isoAt}` : '') : '');
-  if (m && m.ev !== undefined) row('EXPOSURE', `EV ${m.ev > 0 ? '+' : ''}${m.ev} · FLASH ${m.flash || '—'}${m.focus ? ` · ${m.focus}` : ''}`);
-  row('ROLL', cam ? (state.loadedAt ? `LOADED ${fmtDate(state.loadedAt)}` : '') : `${roll.frames.length} frames · LOADED ${fmtDate(roll.loadedAt)} · DEVELOPED ${fmtDate(roll.developedAt)}`);
+  row('FILM STOCK', filmAt ? esc(filmAt) + (isoAt ? ` 路 ISO ${isoAt}` : '') : '');
+  if (m && m.ev !== undefined) row('EXPOSURE', `EV ${m.ev > 0 ? '+' : ''}${m.ev} 路 FLASH ${m.flash || '鈥?}${m.focus ? ` 路 ${m.focus}` : ''}`);
+  row('ROLL', cam ? (state.loadedAt ? `LOADED ${fmtDate(state.loadedAt)}` : '') : `${roll.frames.length} frames 路 LOADED ${fmtDate(roll.loadedAt)} 路 DEVELOPED ${fmtDate(roll.developedAt)}`);
   if (!rows.length) rows.push('<div class="fdrow"><span class="fk">RECORD</span><span class="fv">nothing was recorded for this frame</span></div>');
   $('fdMeta').innerHTML = rows.join('');
   /* favorite: archive frames toggle the archive record directly; a developed in-camera
@@ -1185,7 +1185,7 @@ function openFrameDetail(src){
   if (showFav){
     const on = cam ? !!f.fav : !!f.fav;
     fav.classList.toggle('on', on);
-    fav.textContent = on ? '★ FAVORITED' : '☆ FAVORITE';
+    fav.textContent = on ? '鈽?FAVORITED' : '鈽?FAVORITE';
   }
   const view = $('fdView');
   view.hidden = !(cam === false && dev && f);
@@ -1212,15 +1212,15 @@ $('fdFav').addEventListener('click', async () => {
     f.fav = !f.fav;
     await updateRoll(fdSrc.roll); renderArchive();
     $('fdFav').classList.toggle('on', f.fav);
-    $('fdFav').textContent = f.fav ? '★ FAVORITED' : '☆ FAVORITE';
-    toast(f.fav ? 'favorited · it keeps its star on the archive shelf' : 'favorite removed');
+    $('fdFav').textContent = f.fav ? '鈽?FAVORITED' : '鈽?FAVORITE';
+    toast(f.fav ? 'favorited 路 it keeps its star on the archive shelf' : 'favorite removed');
   } else {
     const f = state.frames[fdSrc.i];
     if (!f) return;
     f.fav = !f.fav;
     await queueSaveRoll();
     $('fdFav').classList.toggle('on', f.fav);
-    $('fdFav').textContent = f.fav ? '★ FAVORITED' : '☆ FAVORITE';
+    $('fdFav').textContent = f.fav ? '鈽?FAVORITED' : '鈽?FAVORITE';
   }
 });
 $('fdView').addEventListener('click', () => { if (fdSrc && fdSrc.kind === 'archive') openFrame(fdSrc.roll, fdSrc.i); });
@@ -1253,17 +1253,17 @@ function scrollStripToLast(){
    down wearing the film id currently loaded in the camera. */
 function downloadFile(url, name){
   const href = safeImageURL(url);
-  if (!href) { toast('this print cannot be downloaded · the record stays on the shelf'); return; }
+  if (!href) { toast('this print cannot be downloaded 路 the record stays on the shelf'); return; }
   const a = document.createElement('a'); a.href = href; a.download = name; a.click();
 }
 function download(url, n){
   const href = safeImageURL(url);
-  if (!href) { toast('this print cannot be downloaded · the record stays on the shelf'); return; }
+  if (!href) { toast('this print cannot be downloaded 路 the record stays on the shelf'); return; }
   const a = document.createElement('a'); a.href = href;
   a.download = `${(state.film?.id || 'frame')}_${String(n).padStart(2, '0')}.jpg`; a.click();
 }
-/* light leak: 1–2 warm red/orange seeps drawn only at exposure (never in the
-   live finder — leaks happen when light sneaks past the door seal between frames) */
+/* light leak: 1鈥? warm red/orange seeps drawn only at exposure (never in the
+   live finder 鈥?leaks happen when light sneaks past the door seal between frames) */
 /* Exposure-time prints (light leak, date stamp) live in camera/capture.js; the darkroom run
    (back door, develop tank, bell, contact sheet) lives in film/development.js. Both are
    plain scripts in the same global scope, so the UI calls them by name as before. */
@@ -1272,12 +1272,12 @@ function download(url, n){
    (the roll in the camera), storage/archive.js (developed rolls, scans, whole-roll zip) and
    storage/backup.js (export, validation, plan, restore). app.js keeps the shelf UI only. */
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-/* printed dates must not follow the browser locale — the whole app is printed in English, so
-   a Chinese browser must still read "29 Nov 2026", not 2026年11月29日. */
+/* printed dates must not follow the browser locale 鈥?the whole app is printed in English, so
+   a Chinese browser must still read "29 Nov 2026", not 2026骞?1鏈?9鏃? */
 const PRINT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function fmtDate(iso){ const d = new Date(iso); return `${d.getDate()} ${PRINT_MONTHS[d.getMonth()]} ${d.getFullYear()}`; }
-/* Every picture the shelf shows comes from data — a record on the device or a crafted backup
-   file — so its URL is validated against the formats this app writes and placed through a real
+/* Every picture the shelf shows comes from data 鈥?a record on the device or a crafted backup
+   file 鈥?so its URL is validated against the formats this app writes and placed through a real
    element. An untrusted string never becomes markup, a CSS value, or a link. */
 function imgEl(url, alt){
   const src = safeImageURL(url);
@@ -1300,14 +1300,14 @@ function renderArchive(){
   if (t2) t2.classList.toggle('on', archTab === 'frames');
   if (t3) t3.classList.toggle('on', archTab === 'scans');
   if (chip) chip.classList.toggle('on', favOnly);
-  /* A roll still in the camera is shown here too — the archive answers "what do I have",
+  /* A roll still in the camera is shown here too 鈥?the archive answers "what do I have",
      and a half-shot roll is something the user owns, not a missing photo. */
   const live = state.rollId && state.frames.length && !state.developed;
   if (live){
     const el = document.createElement('div'); el.className = 'roll-card incamera';
     el.innerHTML = `<div class="meta"><span>IN CAMERA</span>`
       + `<span class="sub">${esc(state.film ? state.film.name : 'a roll')}</span></div>`
-      + `<div class="rollmeta">${state.frames.length} FRAMES LATENT · DEVELOP IT TO ARCHIVE</div>`;
+      + `<div class="rollmeta">${state.frames.length} FRAMES LATENT 路 DEVELOP IT TO ARCHIVE</div>`;
     el.appendChild(miniStrip(state.frames, 8));
     // a roll still in the camera is resolved on the deck's left page, not in the archive
     el.onclick = () => { $('galleryModal').classList.remove('open'); openDeck('roll'); };
@@ -1316,11 +1316,11 @@ function renderArchive(){
   // an empty tab says so, but never over the roll that is still in the camera
   const note = t => { if (!live) a.insertAdjacentHTML('beforeend', `<div class="note">${t}</div>`); };
   if (archTab === 'scans') {
-    if (!state.scans.length) { note('no lab scans yet — SCAN IN PHOTO runs a photo through the loaded film'); renderStorage(); return; }
+    if (!state.scans.length) { note('no lab scans yet 鈥?SCAN IN PHOTO runs a photo through the loaded film'); renderStorage(); return; }
     state.scans.forEach((s) => {
       const el = document.createElement('div'); el.className = 'framecell';
-      el.innerHTML = `<button class="dlbtn" title="download full scan">↓</button>`
-        + `<div class="fmeta">SCAN · ${esc(s.film)}${s.iso ? ' · ISO ' + s.iso : ''} · ${fmtDate(s.date)}</div>`;
+      el.innerHTML = `<button class="dlbtn" title="download full scan">鈫?/button>`
+        + `<div class="fmeta">SCAN 路 ${esc(s.film)}${s.iso ? ' 路 ISO ' + s.iso : ''} 路 ${fmtDate(s.date)}</div>`;
       const im = imgEl(s.t || s.u, '');
       if (im) { im.onclick = () => openScan(s); el.insertBefore(im, el.firstChild); }
       el.querySelector('.dlbtn').onclick = (e) => { e.stopPropagation(); downloadFile(s.u, `scan_${s.id}.jpg`); };
@@ -1329,13 +1329,13 @@ function renderArchive(){
     renderStorage(); return;
   }
   if (archTab === 'rolls') {
-    if (!state.rolls.length) { note('no rolls developed yet — shoot a full roll, then DEVELOP it'); renderStorage(); return; }
+    if (!state.rolls.length) { note('no rolls developed yet 鈥?shoot a full roll, then DEVELOP it'); renderStorage(); return; }
     state.rolls.forEach(r => {
       const el = document.createElement('div'); el.className = 'roll-card';
       const favs = r.frames.filter(f => f.fav).length;
-      el.innerHTML = `<div class="meta"><span>${esc(r.film)} · ${r.frames.length} frames</span><span class="sub">${esc(r.cam)} · ${fmtDate(r.loadedAt)}</span>`
-        + `<button class="delbtn" title="take this roll off the shelf — its prints go with it">DELETE</button></div>`
-        + `<div class="rollmeta">LOADED ${fmtDate(r.loadedAt)} · DEVELOPED ${fmtDate(r.developedAt)} · STATUS DEVELOPED${r.iso ? ' · ISO ' + r.iso : ''}${r.format && !/135/.test(r.format) ? ' · ' + esc(r.format) : ''}${favs ? ' · ★ ' + favs : ''}${r.notes ? ' · ' + esc(r.notes) : ''}</div>`;
+      el.innerHTML = `<div class="meta"><span>${esc(r.film)} 路 ${r.frames.length} frames</span><span class="sub">${esc(r.cam)} 路 ${fmtDate(r.loadedAt)}</span>`
+        + `<button class="delbtn" title="take this roll off the shelf 鈥?its prints go with it">DELETE</button></div>`
+        + `<div class="rollmeta">LOADED ${fmtDate(r.loadedAt)} 路 DEVELOPED ${fmtDate(r.developedAt)} 路 STATUS DEVELOPED${r.iso ? ' 路 ISO ' + r.iso : ''}${r.format && !/135/.test(r.format) ? ' 路 ' + esc(r.format) : ''}${favs ? ' 路 鈽?' + favs : ''}${r.notes ? ' 路 ' + esc(r.notes) : ''}</div>`;
       el.appendChild(miniStrip(r.frames, 8));
       el.onclick = () => openRoll(r);
       /* Taking a roll off the shelf is irreversible, so the button arms on the first press and
@@ -1354,7 +1354,7 @@ function renderArchive(){
         const gone = r.frames.length;
         if (await deleteArchivedRoll(r)){
           renderArchive();
-          toast(`${r.film} removed from the shelf · ${gone} prints gone · a backup file keeps anything you exported`);
+          toast(`${r.film} removed from the shelf 路 ${gone} prints gone 路 a backup file keeps anything you exported`);
         }
       };
       a.appendChild(el);
@@ -1363,12 +1363,12 @@ function renderArchive(){
     const rows = [];
     state.rolls.forEach(r => r.frames.forEach((f, i) => rows.push({ r, f, i })));
     const list = favOnly ? rows.filter(x => x.f.fav) : rows;
-    if (!list.length) { note(favOnly ? 'no favorited frames yet — ★ marks a keeper' : 'no frames yet — develop a roll to see its prints'); renderStorage(); return; }
+    if (!list.length) { note(favOnly ? 'no favorited frames yet 鈥?鈽?marks a keeper' : 'no frames yet 鈥?develop a roll to see its prints'); renderStorage(); return; }
     list.forEach(x => {
       const el = document.createElement('div'); el.className = 'framecell';
-      el.innerHTML = `<button class="favbtn${x.f.fav ? ' on' : ''}" title="favorite">★</button>`
-        + `<button class="dlbtn" title="download full frame">↓</button>`
-        + `<div class="fmeta">${esc(x.r.film)} · FRAME ${x.i + 1} · ${fmtDate(x.r.loadedAt)}${x.f.fav ? ' · ★' : ''}</div>`;
+      el.innerHTML = `<button class="favbtn${x.f.fav ? ' on' : ''}" title="favorite">鈽?/button>`
+        + `<button class="dlbtn" title="download full frame">鈫?/button>`
+        + `<div class="fmeta">${esc(x.r.film)} 路 FRAME ${x.i + 1} 路 ${fmtDate(x.r.loadedAt)}${x.f.fav ? ' 路 鈽? : ''}</div>`;
       const im = imgEl(x.f.t || x.f.u, '');
       if (im) { im.onclick = () => openFrameDetail({ kind: 'archive', roll: x.r, i: x.i }); el.insertBefore(im, el.firstChild); }
       el.querySelector('.favbtn').onclick = async (e) => { e.stopPropagation(); x.f.fav = !x.f.fav; await updateRoll(x.r); renderArchive(); };
@@ -1379,12 +1379,12 @@ function renderArchive(){
   renderStorage();
 }
 function openScan(s){
-  $('rollTitle').textContent = `SCAN · ${s.film}`;
+  $('rollTitle').textContent = `SCAN 路 ${s.film}`;
   $('rollMeta').innerHTML = `<div class="mrow"><span>SOURCE</span><span>imported print run through the film</span></div>`
-    + `<div class="mrow"><span>FILM</span><span>${esc(s.film)}${s.iso ? ' · ISO ' + s.iso : ''}</span></div>`
+    + `<div class="mrow"><span>FILM</span><span>${esc(s.film)}${s.iso ? ' 路 ISO ' + s.iso : ''}</span></div>`
     + `<div class="mrow"><span>BODY</span><span>${esc(s.cam)}</span></div>`
     + `<div class="mrow"><span>PROCESSED</span><span>${fmtDate(s.date)}</span></div>`
-    + `<div class="mrow"><span>ROLL COUNT</span><span>not consumed — a scan is a lab print</span></div>`;
+    + `<div class="mrow"><span>ROLL COUNT</span><span>not consumed 鈥?a scan is a lab print</span></div>`;
   const n = $('rollNotes'); if (n) { n.value = ''; }
   /* a scan is a lab print, not a roll: no notebook of its own, and the notebook of the
      roll last read must not linger on a scan page */
@@ -1395,18 +1395,18 @@ function openScan(s){
   const z = $('zipBtn'); if (z) z.style.display = 'none';
   const grid = $('rollGrid'); grid.innerHTML = '';
   const img = imgEl(s.u, '');
-  if (!img) { $('rollViewer').classList.remove('open'); toast('this scan has no image the app can show · the record stays on the shelf'); return; }
+  if (!img) { $('rollViewer').classList.remove('open'); toast('this scan has no image the app can show 路 the record stays on the shelf'); return; }
   img.title = 'tap to download full-res scan';
   img.onclick = () => downloadFile(s.u, `scan_${s.id}.jpg`);
   grid.appendChild(img);
   $('rollViewer').classList.add('open');
 }
-/* Usage statistics — counted from the records this device already keeps: the
+/* Usage statistics 鈥?counted from the records this device already keeps: the
    developed rolls in the archive plus the roll still in the camera (its live
    frames), and the lab scans. Nothing is tracked; the numbers are the archive's
    own and stay on this device (license checks are the app's only network
-   calls — see the manual's WHAT LEAVES YOUR DEVICE). A frame whose record never
-   settled still counts as an exposure — the count stays honest about what it
+   calls 鈥?see the manual's WHAT LEAVES YOUR DEVICE). A frame whose record never
+   settled still counts as an exposure 鈥?the count stays honest about what it
    knows, and the body/film tallies only name what was actually recorded. */
 function usageStats(){
   const byBody = {}, byFilm = {};
@@ -1422,7 +1422,7 @@ function usageStats(){
     }
   };
   for (const r of rollList) count(r.frames);
-  /* The roll still in the camera counts from the live array — and only while it is
+  /* The roll still in the camera counts from the live array 鈥?and only while it is
      undeveloped: once it meets the developer its frames live in the archive record,
      and the strip keeps showing them. Counting both would double the shelf. */
   if (!state.developed) count(state.frames);
@@ -1439,7 +1439,7 @@ function usageStats(){
 }
 
 /* The gallery says what the device has actually shot, in the archive's own words.
-   Hidden entirely when there is nothing to count — an empty shelf says nothing. */
+   Hidden entirely when there is nothing to count 鈥?an empty shelf says nothing. */
 function renderUsage(){
   const el = $('usageNote'); if (!el) return;
   const u = usageStats();
@@ -1447,12 +1447,12 @@ function renderUsage(){
   const bodyName = (id) => { const c = (state.cameras || []).find(x => x.id === id); return c ? `${c.brand} ${c.model}` : id; };
   const filmName = (id) => { const f = (state.films || []).find(x => x.id === id); return f ? f.name : id; };
   const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
-  let txt = `ON THIS DEVICE — ${plural(u.exposures, 'exposure')} · ${plural(u.rolls, 'roll')} developed`;
-  if (u.topBody) txt += ` · most-shot body: ${bodyName(u.topBody.id)} (${u.topBody.count})`;
-  if (u.topFilm) txt += ` · most-used film: ${filmName(u.topFilm.id)} (${u.topFilm.count})`;
-  if (u.favorites) txt += ` · ${plural(u.favorites, 'favorite')}`;
-  if (u.scans) txt += ` · ${plural(u.scans, 'lab scan')}`;
-  txt += ' — counted from the archive this device keeps; nothing is tracked, the archive stays here';
+  let txt = `ON THIS DEVICE 鈥?${plural(u.exposures, 'exposure')} 路 ${plural(u.rolls, 'roll')} developed`;
+  if (u.topBody) txt += ` 路 most-shot body: ${bodyName(u.topBody.id)} (${u.topBody.count})`;
+  if (u.topFilm) txt += ` 路 most-used film: ${filmName(u.topFilm.id)} (${u.topFilm.count})`;
+  if (u.favorites) txt += ` 路 ${plural(u.favorites, 'favorite')}`;
+  if (u.scans) txt += ` 路 ${plural(u.scans, 'lab scan')}`;
+  txt += ' 鈥?counted from the archive this device keeps; nothing is tracked, the archive stays here';
   el.style.display = '';
   el.textContent = txt;
 }
@@ -1461,28 +1461,28 @@ async function renderStorage(){
   renderUsage();
   const el = $('storageNote'); if (!el) return;
   const frames = state.rolls.reduce((n, r) => n + (r.frames?.length || 0), 0);
-  const counts = `${state.rolls.length} rolls · ${frames} frames · ${state.scans.length} scans`;
-  let txt = `${counts} kept · survives refresh and offline`;
+  const counts = `${state.rolls.length} rolls 路 ${frames} frames 路 ${state.scans.length} scans`;
+  let txt = `${counts} kept 路 survives refresh and offline`;
   const est = await storageEstimate(); // null when the browser cannot answer; we do not guess
   if (est) {
     const mb = v => Math.round((v || 0) / 1048576);
     const left = Math.max(0, (est.quota || 0) - (est.usage || 0));
-    txt = `${counts} · ~${mb(est.usage)} MB used · ~${mb(left)} MB free of ~${mb(est.quota)} MB · survives refresh and offline`;
+    txt = `${counts} 路 ~${mb(est.usage)} MB used 路 ~${mb(left)} MB free of ~${mb(est.quota)} MB 路 survives refresh and offline`;
     /* Warned before the device runs out, not after: a roll that cannot be written says so
        in its own words at the shutter, and the shelf says it here first. Originals are never
-       deleted to make room — that decision belongs to the user, with a backup file in hand. */
-    if (est.quota && est.usage / est.quota > 0.85) txt += ' · device storage is getting full — export a backup from GALLERY, then prune rolls you no longer need';
+       deleted to make room 鈥?that decision belongs to the user, with a backup file in hand. */
+    if (est.quota && est.usage / est.quota > 0.85) txt += ' 路 device storage is getting full 鈥?export a backup from GALLERY, then prune rolls you no longer need';
   }
-  if (navigator.storage && navigator.storage.persist && state.persisted) txt += ' · storage marked persistent';
-  if (!db) txt += ' · device storage unavailable — export a backup to keep anything';
+  if (navigator.storage && navigator.storage.persist && state.persisted) txt += ' 路 storage marked persistent';
+  if (!db) txt += ' 路 device storage unavailable 鈥?export a backup to keep anything';
   el.textContent = txt;
 }
-/* Whole-roll zip export and the backup file are storage concerns — they live in
+/* Whole-roll zip export and the backup file are storage concerns 鈥?they live in
    storage/archive.js and storage/backup.js; this file only wires the buttons. */
 function rollMetaBlock(r){
   return `<div class="mrow"><span>CAMERA</span><span>${esc(r.cam)}</span></div>`
     + (r.format && !/135/.test(r.format) ? `<div class="mrow"><span>NEGATIVE</span><span>${esc(r.format)}</span></div>` : '')
-    + `<div class="mrow"><span>FILM</span><span>${esc(r.film)}${r.iso ? ' · ISO ' + r.iso : ''}</span></div>`
+    + `<div class="mrow"><span>FILM</span><span>${esc(r.film)}${r.iso ? ' 路 ISO ' + r.iso : ''}</span></div>`
     + `<div class="mrow"><span>FRAMES</span><span>${r.frames.length}</span></div>`
     + `<div class="mrow"><span>DATE LOADED</span><span>${fmtDate(r.loadedAt)}</span></div>`
     + `<div class="mrow"><span>DATE DEVELOPED</span><span>${fmtDate(r.developedAt)}</span></div>`
@@ -1490,19 +1490,19 @@ function rollMetaBlock(r){
 }
 /* What the shutter wrote down at this frame's instant: the body, the stock, the ISO in use,
    the timestamp, where the exposure dial stood, whether the flash fired, and how focus was
-   set. A frame keeps its own record forever — later changes of body or film never rewrite a
+   set. A frame keeps its own record forever 鈥?later changes of body or film never rewrite a
    frame that already happened. Any distance here is a setting this app was dialled into,
    never a measurement; a simulated rangefinder says so. */
 function frameMetaRows(m){
   if (!m || typeof m !== 'object') return '';
   const ev = Number.isFinite(m.ev) && m.ev ? fmtEV(Math.round(m.ev * 3)) : null;
-  return `<div class="mrow"><span>EXPOSURE COMP</span><span>${ev ? ev + ' EV' : 'NONE · meter reading'}</span></div>`
+  return `<div class="mrow"><span>EXPOSURE COMP</span><span>${ev ? ev + ' EV' : 'NONE 路 meter reading'}</span></div>`
     + `<div class="mrow"><span>FLASH</span><span>${m.flash === 'on' ? 'FIRED' : 'OFF'}</span></div>`
-    + `<div class="mrow"><span>FOCUS</span><span>${esc(m.focus || 'unspecified')}${m.focusDist ? ' · ' + esc(m.focusDist) : ''}${m.sim ? ' · SIMULATED' : ''}</span></div>`
-    + `<div class="mrow"><span>EXPOSED</span><span>${fmtDate(m.ts)}${m.iso ? ' · ISO ' + m.iso : ''}</span></div>`;
+    + `<div class="mrow"><span>FOCUS</span><span>${esc(m.focus || 'unspecified')}${m.focusDist ? ' 路 ' + esc(m.focusDist) : ''}${m.sim ? ' 路 SIMULATED' : ''}</span></div>`
+    + `<div class="mrow"><span>EXPOSED</span><span>${fmtDate(m.ts)}${m.iso ? ' 路 ISO ' + m.iso : ''}</span></div>`;
 }
 function openRoll(r){
-  $('rollTitle').textContent = `${r.film} · ${r.frames.length} frames`;
+  $('rollTitle').textContent = `${r.film} 路 ${r.frames.length} frames`;
   $('rollMeta').innerHTML = rollMetaBlock(r);
   viewerRoll = r;
   const jb = $('journalRollCtl');
@@ -1510,20 +1510,37 @@ function openRoll(r){
   const n = $('rollNotes');
   if (n) {
     n.value = r.notes || '';
-    n.placeholder = 'roll notes — e.g. "Autumn weekend"';
+    n.placeholder = 'roll notes 鈥?e.g. "Autumn weekend"';
     n.onchange = async () => { r.notes = n.value.trim(); await updateRoll(r); renderArchive(); toast('roll notes saved with the archive'); };
   }
   const z = $('zipBtn');
   if (z) { z.style.display = ''; z.onclick = async () => { downloadBytes(await rollZip(r), `roll_${r.id}.zip`); toast('roll exported as zip'); }; }
   const mb = $('metaBtn');
-  if (mb){ mb.style.display = ''; mb.onclick = () => { downloadBytes(metadataBytes(rollMetadata(r)), `roll_${r.id}_metadata.json`); toast('roll metadata exported · every frame\'s record as JSON'); }; }
+  if (mb){ mb.style.display = ''; mb.onclick = () => { downloadBytes(metadataBytes(rollMetadata(r)), `roll_${r.id}_metadata.json`); toast('roll metadata exported 路 every frame\'s record as JSON'); }; }
   const pb = $('pdfBtn');
-  if (pb){ pb.style.display = ''; pb.onclick = async () => { toast('binding the photo book…'); downloadBytes(await pdfFor(r), `roll_${r.id}.pdf`); toast('photo book exported · cover + every frame'); }; }
+  if (pb){ pb.style.display = ''; pb.onclick = async () => {
+    /* the book is the one export that can fail halfway (a frame whose bytes never
+       arrived, a blob the OS took back): it says so and keeps the roll. No silent
+       empty download, ever 鈥?and a big book reports its progress while it binds. */
+    const total = (r.frames || []).length;
+    toast(total > 8 ? `binding the photo book鈥?0/${total}` : 'binding the photo book鈥?);
+    try {
+      const bytes = await pdfFor(r, (done, tot) => {
+        if (done % 4 === 0 || done === tot) toast(`binding the photo book鈥?${done}/${tot}`);
+      });
+      if (!bytes || bytes.length < 512) throw new Error('photo book came back empty');
+      downloadBytes(bytes, `roll_${r.id}.pdf`);
+      toast('photo book exported 路 cover + every frame');
+    } catch (err) {
+      console.error('photo book export failed', err);
+      toast('photo book failed 路 the roll is untouched 路 tap PHOTO BOOK to retry');
+    }
+  }; }
   const grid = $('rollGrid'); grid.innerHTML = '';
   r.frames.forEach((f, i) => {
     const img = imgEl(f.t || f.u, '');
     if (!img) return;
-    img.title = `frame ${i + 1} · tap to download full-res print`;
+    img.title = `frame ${i + 1} 路 tap to download full-res print`;
     img.onclick = () => downloadFile(f.u, `roll_${r.id}_${i + 1}.jpg`);
     grid.appendChild(img);
   });
@@ -1531,20 +1548,20 @@ function openRoll(r){
 }
 /* The catalog facts behind a frame's record: the lens and year of the body the
    exposure names, the process the stock it ran through is developed by. Facts
-   from the material library only — a frame never carries what the library does
+   from the material library only 鈥?a frame never carries what the library does
    not say. */
 function frameCatalogRows(m){
   if (!m || typeof m !== 'object') return '';
   const cam = (state.cameras || []).find(c => c.id === m.camId);
   const film = (state.films || []).find(x => x.id === m.filmId);
   const lens = cam && cam.lens ? `${cam.lens.focal_mm}mm ${cam.lens.aperture}` : null;
-  return (lens ? `<div class="mrow"><span>LENS</span><span>${esc(lens)}${cam.year ? ' · ' + cam.year : ''}</span></div>` : '')
+  return (lens ? `<div class="mrow"><span>LENS</span><span>${esc(lens)}${cam.year ? ' 路 ' + cam.year : ''}</span></div>` : '')
     + (film && film.process ? `<div class="mrow"><span>PROCESS</span><span>${esc(film.process)}</span></div>` : '');
 }
 function openFrame(r, i){
-  $('rollTitle').textContent = `FRAME ${i + 1} · ${r.film}`;
+  $('rollTitle').textContent = `FRAME ${i + 1} 路 ${r.film}`;
   $('rollMeta').innerHTML = rollMetaBlock(r)
-    + `<div class="mrow"><span>THIS FRAME</span><span>${esc(r.cam)} · frame ${i + 1} of ${r.frames.length}</span></div>`
+    + `<div class="mrow"><span>THIS FRAME</span><span>${esc(r.cam)} 路 frame ${i + 1} of ${r.frames.length}</span></div>`
     + frameMetaRows(r.frames[i] && r.frames[i].meta)
     + frameCatalogRows(r.frames[i] && r.frames[i].meta);
   viewerRoll = r;
@@ -1552,12 +1569,12 @@ function openFrame(r, i){
   if (jb){ jb.style.display = ''; fillJournalFields(JFIELDS_VIEW, journalFor(r.id)); }
   const n = $('rollNotes'); if (n) { n.value = r.notes || ''; n.onchange = async () => { r.notes = n.value.trim(); await updateRoll(r); renderArchive(); }; }
   const mb = $('metaBtn');
-  if (mb){ mb.style.display = ''; mb.onclick = () => { downloadBytes(metadataBytes(frameSidecar(r, i)), `roll_${r.id}_frame_${i + 1}_metadata.json`); toast('frame metadata exported · the sidecar for this print'); }; }
+  if (mb){ mb.style.display = ''; mb.onclick = () => { downloadBytes(metadataBytes(frameSidecar(r, i)), `roll_${r.id}_frame_${i + 1}_metadata.json`); toast('frame metadata exported 路 the sidecar for this print'); }; }
   const pb = $('pdfBtn'); if (pb) pb.style.display = 'none';
   const z = $('zipBtn'); if (z) z.style.display = 'none';
   const grid = $('rollGrid'); grid.innerHTML = '';
   const img = imgEl(r.frames[i].u, '');
-  if (!img) { $('rollViewer').classList.remove('open'); toast('this frame has no image the app can show · the record stays on the shelf'); return; }
+  if (!img) { $('rollViewer').classList.remove('open'); toast('this frame has no image the app can show 路 the record stays on the shelf'); return; }
   img.title = 'tap to download full-res print';
   img.onclick = () => downloadFile(r.frames[i].u, `roll_${r.id}_${i + 1}.jpg`);
   grid.appendChild(img);
@@ -1572,11 +1589,11 @@ function openFrame(r, i){
    The released free web demo keeps the classic five stocks and five bodies; Pro content is
    shown but locked, and the same library unlocks IN THIS app with a purchased licence code:
    a one-time US$4.99 Payhip license key, verified online and kept working offline. Profiles
-   keep their tier, so the business model is untouched — adding content = adding a profile+tier.
+   keep their tier, so the business model is untouched 鈥?adding content = adding a profile+tier.
    One gate for both shelves: a profile is a profile. 'all' opens every finished stock and
    body in the browser so each one's colour science and operation can be tried and
-   calibrated — set it back when that calibration work is done. */
-let WEB_LICENSE = 'free'; // 'free' = production gate · 'all' = every finished profile loadable
+   calibrated 鈥?set it back when that calibration work is done. */
+let WEB_LICENSE = 'free'; // 'free' = production gate 路 'all' = every finished profile loadable
 let licenseOk = false; // a verified Payhip code unlocks this browser; cached across visits, re-checked online
 /* Entitlement is four states, not two: a free profile is free to everyone; a Pro profile is
    open only to a verified grant; an EXPANSION tier is a separate future purchase and is never
@@ -1586,14 +1603,14 @@ let licenseOk = false; // a verified Payhip code unlocks this browser; cached ac
 function entitled(item){ return WEB_LICENSE === 'all' || item.tier === 'free' || (licenseOk && item.tier === 'pro'); }
 function cameraState(c){ return entitled(c) ? 'avail' : 'lock'; }
 function proHint(){
-  toast('PRO · one-time US$4.99 — buy once on Payhip, then enter your code in ⚙ Settings');
+  toast('PRO 路 one-time US$4.99 鈥?buy once on Payhip, then enter your code in 鈿?Settings');
 }
 /* Licence UI helpers. The status line is the only place the credential state is narrated:
    expiry date when unlocked, the honest reason when it is not. */
 function setProStatus(msg){ const el = $('proStatus'); if (el) el.textContent = msg; }
-function credDate(ms){ try { return new Date(ms).toISOString().slice(0, 10); } catch { return '—'; } }
+function credDate(ms){ try { return new Date(ms).toISOString().slice(0, 10); } catch { return '鈥?; } }
 /* The online re-check behind an offline grant: refunds and device transfers surface here.
-   Only the server's OWN verdict about the purchase may revoke a standing grant —
+   Only the server's OWN verdict about the purchase may revoke a standing grant 鈥?
    LICENSE_REVOKE below. Offline, rate-limited, server-error, server-config and unknown are
    blips about our chain or about nothing; locking a legitimate buyer out because the store
    hiccuped is the failure this function exists to prevent. */
@@ -1611,23 +1628,23 @@ async function acceptServerCredential(r){
   return true;
 }
 function revokeMessage(reason){
-  return reason === 'refunded' ? 'this code was refunded · the camera is back to the free films'
-    : reason === 'device-limit' ? 'this code is activated on another device · email your receipt to pocketroll35@gmail.com to transfer it'
-    : 'that code is no longer recognised · enter the one on your receipt';
+  return reason === 'refunded' ? 'this code was refunded 路 the camera is back to the free films'
+    : reason === 'device-limit' ? 'this code is activated on another device 路 email your receipt to pocketroll35@gmail.com to transfer it'
+    : 'that code is no longer recognised 路 enter the one on your receipt';
 }
 async function licenseRecheck(key){
   const gen = licenseGen;
   const r = await licenseStatus(key);
-  if (gen !== licenseGen) return; // a newer grant or check happened while we were out — drop this verdict
+  if (gen !== licenseGen) return; // a newer grant or check happened while we were out 鈥?drop this verdict
   if (r.ok) {
     if (!await acceptServerCredential(r)) return; // refuse a credential this browser cannot verify
     licenseGen++;
     storeCredential(r); // sliding renewal: the credential in hand never goes stale while online
-    setProStatus('unlocked · valid until ' + credDate(r.expUntil) + ' · re-checked when online');
+    setProStatus('unlocked 路 valid until ' + credDate(r.expUntil) + ' 路 re-checked when online');
     return;
   }
   if (!LICENSE_REVOKE.has(r.reason)) {
-    if (licenseOk) setProStatus('unlocked · we could not confirm with the store right now · your grant stands until it can');
+    if (licenseOk) setProStatus('unlocked 路 we could not confirm with the store right now 路 your grant stands until it can');
     return; // the grant stands; nothing about the purchase was decided
   }
   licenseGen++;
@@ -1635,7 +1652,7 @@ async function licenseRecheck(key){
   setProStatus(revokeMessage(r.reason));
 }
 /* An expired credential stops granting Pro, but the purchase CODE is kept and renews itself the
-   moment we are online — the buyer never has to hunt for the receipt email again. Only a
+   moment we are online 鈥?the buyer never has to hunt for the receipt email again. Only a
    definitive server verdict clears the stored code; a blip leaves it pending. */
 async function renewStored(key){
   const gen = licenseGen;
@@ -1647,7 +1664,7 @@ async function renewStored(key){
     licenseOk = true;
     storeCredential(r);
     buildLists();
-    setProStatus('unlocked · renewed automatically · valid until ' + credDate(r.expUntil) + ' · re-checked when online');
+    setProStatus('unlocked 路 renewed automatically 路 valid until ' + credDate(r.expUntil) + ' 路 re-checked when online');
     return;
   }
   if (LICENSE_REVOKE.has(r.reason)) { licenseGen++; clearCredential(); setProStatus(revokeMessage(r.reason)); }
@@ -1668,8 +1685,8 @@ window.addEventListener('online', () => { recheckNow(true); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') recheckNow(false); });
 setInterval(() => recheckNow(false), 6 * 3600 * 1000);
 /* The local half of the licence decision, awaited BEFORE the first shelf is drawn and before
-   any gear decision (boot stock, in-camera roll restore). Only the signature check runs here —
-   milliseconds, no network — so a verified buyer's shelves and rolls all see the grant from
+   any gear decision (boot stock, in-camera roll restore). Only the signature check runs here 鈥?
+   milliseconds, no network 鈥?so a verified buyer's shelves and rolls all see the grant from
    the first frame; without the await, boot would demote their Pro roll to "waiting" on every
    reload because licenseOk resolved one microtask too late. The online re-check and the
    legacy-key migration stay in the background: offline is never a revocation. */
@@ -1679,35 +1696,35 @@ async function verifyStoredLicense(){
     const v = await verifyCredential(cred.cred);
     if (v.ok && (!v.payload.d || v.payload.d === licenseDeviceId())) {
       licenseOk = true;
-      setProStatus('unlocked · valid until ' + credDate(v.payload.exp) + ' · re-checked when online');
+      setProStatus('unlocked 路 valid until ' + credDate(v.payload.exp) + ' 路 re-checked when online');
       if (cred.key) licenseRecheck(cred.key); // background: a refund surfaces at the next online check
     } else if (v.ok) {
       // signature good, but bound to a different installation id: not this browser's grant
-      setProStatus('this license is bound to another installation · email your receipt to pocketroll35@gmail.com to move it');
+      setProStatus('this license is bound to another installation 路 email your receipt to pocketroll35@gmail.com to move it');
       if (cred.key) licenseRecheck(cred.key); // the definitive device verdict, if real, arrives there
     } else if (v.reason === 'expired') {
       // the grace window closed: Pro stops, the CODE stays and renews itself online
-      setProStatus('your Pro pass expired · we renew it automatically once you are online');
+      setProStatus('your Pro pass expired 路 we renew it automatically once you are online');
       if (cred.key) renewStored(cred.key);
     } else {
       clearCredential(); // tampered or unreadable: not a legitimate purchase, forget it
-      setProStatus('the saved license could not be verified · enter the code from your receipt');
+      setProStatus('the saved license could not be verified 路 enter the code from your receipt');
     }
   } else {
     migrateLegacyLicense().then(r => {
       if (r.migrated) {
         licenseOk = true; buildLists();
-        setProStatus('unlocked · valid until ' + credDate(r.expUntil) + ' · re-checked when online');
+        setProStatus('unlocked 路 valid until ' + credDate(r.expUntil) + ' 路 re-checked when online');
       } else if (r.cleared) {
-        setProStatus('that saved code is no longer recognised · enter the one on your receipt');
+        setProStatus('that saved code is no longer recognised 路 enter the one on your receipt');
       }
-      // pending (offline) or skipped: nothing granted, nothing deleted — the hint survives
+      // pending (offline) or skipped: nothing granted, nothing deleted 鈥?the hint survives
     });
   }
 }
 /* The shelves are the catalogue: every number the store copy prints is counted from the
    profiles themselves, so adding a stock or a body can never leave a stale figure behind.
-   Coming-soon profiles are not promised — Pro unlocks what is finished today. */
+   Coming-soon profiles are not promised 鈥?Pro unlocks what is finished today. */
 function catalogCounts(){
   const fin = (state.films || []).filter(f => f.status !== 'coming');
   const cams = (state.cameras || []).filter(c => c.status !== 'coming');
@@ -1721,24 +1738,24 @@ function catalogCounts(){
     camsPro: cams.filter(c => c.tier === 'pro').length,
   };
 }
-/* Every count this app prints about its own library comes from the profiles themselves —
+/* Every count this app prints about its own library comes from the profiles themselves 鈥?
    the settings fact line and the manual's PRO section share one source, so shelves, store
    copy and booklet can never disagree about what is in the box. */
 function fillCatalogFacts(){
   const n = catalogCounts();
   const pf = $('proFacts');
-  if (pf) pf.textContent = `the free set: ${n.filmsFree} films + ${n.camsFree} bodies · Pro adds ${n.filmsPro} finished film profiles and ${n.camsPro} camera bodies · one-time US$4.99 · no subscription · Expansion Packs sold separately`;
+  if (pf) pf.textContent = `the free set: ${n.filmsFree} films + ${n.camsFree} bodies 路 Pro adds ${n.filmsPro} finished film profiles and ${n.camsPro} camera bodies 路 one-time US$4.99 路 no subscription 路 Expansion Packs sold separately`;
   const mf = $('mkFreeSet'); if (mf) mf.textContent = `${n.filmsFree} free film profiles and ${n.camsFree} free camera bodies`;
   const mp = $('mkProFilms'); if (mp) mp.textContent = String(n.filmsPro);
   const mc = $('mkProCams'); if (mc) mc.textContent = String(n.camsPro);
 }
 /* The owner key: a personal unlock for the owner's own test instances (the GitHub line is
    one). The URL param `key` is checked against a SHA-256 hash, so the secret itself never
-   ships in served code — a visitor without it keeps the released free tier. A match opens
+   ships in served code 鈥?a visitor without it keeps the released free tier. A match opens
    every finished profile in THIS browser and is remembered across visits; it is the owner's
-   working unlock, not a store path — the product still unlocks with a Payhip licence code.
+   working unlock, not a store path 鈥?the product still unlocks with a Payhip licence code.
    THE PRODUCTION WEB HAS NO OWNER OVERRIDE: TEST_BUILD is false there, so this returns
-   false for every input — URL param, cached key, anything. The released app answers only
+   false for every input 鈥?URL param, cached key, anything. The released app answers only
    to a server-verified license credential. */
 const OWNER_KEY_HASH = '0b1a73e81b373b4606fdefef1568a80fc3ef7ef4aa2632ca0799cb34002d8184';
 async function ownerKeyOk(){
@@ -1751,12 +1768,12 @@ async function ownerKeyOk(){
     if (hex !== OWNER_KEY_HASH) return false;
     if (Q.get('key')) localStorage.setItem('pocketroll-owner-key', cand);
     return true;
-  } catch { return false; } // no crypto.subtle (insecure context) → stay gated, never guess
+  } catch { return false; } // no crypto.subtle (insecure context) 鈫?stay gated, never guess
 }
 
 /* ---------- shelf availability semantics ----------
    Three states, never mixed: AVAILABLE (usable right now) / LOCKED (finished, needs
-   the Pro code — lock icon on the right, PRO tag next to the name only) / COMING SOON
+   the Pro code 鈥?lock icon on the right, PRO tag next to the name only) / COMING SOON
    (still in development, not loadable). */
 function filmCat(f){
   // Two libraries, one shelf: CLASSIC stocks group by lab category (their real-world identity);
@@ -1771,14 +1788,14 @@ function filmState(f){
   if (f.status === 'coming') return 'soon';
   return entitled(f) ? 'avail' : 'lock';
 }
-/* cinema_original has no lab process — it is an original simulation, not a developed stock —
+/* cinema_original has no lab process 鈥?it is an original simulation, not a developed stock 鈥?
    so its tag names the collection; the shelf never prints a lab it does not have. */
 const TYPE_TAG = { bw: 'b&w', slide: 'slide', motion_negative: 'cinema neg', color_negative: 'color neg', cinema_original: 'cinema collection' };
 const canInk = (hex) => { const c = hexToRgb(hex); return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b > 0.45 ? '#241f16' : '#efe6d2'; };
 /* The label is printed INSIDE the band: font size is derived from the band width and
    textLength forces the exact run width, so long names wrap onto two lines like a real
    can instead of being clipped at the edge. Both boxes are measured inside the fixed
-   32-unit band of the 48×72 print — a long name takes smaller type, never a wider can. */
+   32-unit band of the 48脳72 print 鈥?a long name takes smaller type, never a wider can. */
 const CAN_TEXT_BOX = 28;
 const CAN_ISO_BOX = 22;
 const monoFit = (t, box, maxFs, minFs) => {
@@ -1799,16 +1816,16 @@ const canLines = (label) => {
   const cut = Math.ceil(s.length / 2);
   return [s.slice(0, cut), s.slice(cut)];
 };
-/* 35mm canister printed from the stock's own can colours — a collectible mark, not a photo
+/* 35mm canister printed from the stock's own can colours 鈥?a collectible mark, not a photo
    of the film; the actual look is shown by the engine preview below.
-   The geometry below is FIXED for every stock (one 48×72 print, cap/body/band/foot at the same
+   The geometry below is FIXED for every stock (one 48脳72 print, cap/body/band/foot at the same
    coordinates), because a shelf of collectibles only reads as a row when every can is the same
    size: a longer film name shrinks its own type, never the can, and every ISO number sits on
    the same baseline. Brand colours and lettering stay per-stock. */
 const CAN_GEO = {
-  capY: 4, capH: 7,          // cap: 4→11
-  bodyY: 11, bodyH: 52,      // body: 11→63, container 72 → identical bottom gap on every can
-  bandY: 20, bandH: 26,      // label band: 20→46, centred at 33 whether the name is 1 or 2 lines
+  capY: 4, capH: 7,          // cap: 4鈫?1
+  bodyY: 11, bodyH: 52,      // body: 11鈫?3, container 72 鈫?identical bottom gap on every can
+  bandY: 20, bandH: 26,      // label band: 20鈫?6, centred at 33 whether the name is 1 or 2 lines
   label1: 34.2, labelTop: 29.6, labelLow: 36.2, // fixed baselines for both cases
   isoY: 56.5,                // every ISO number on the same baseline
   footY: 61, footH: 2,       // the dark end of the can, inside the body
@@ -1852,16 +1869,16 @@ function canMark(f){
 /* One badge component for both shelves, so a camera card and a film card say the same words
    in the same shape. A card states its relation to the camera in exactly one place, and the
    words never contradict each other:
-   Selected (in the camera now) · Available (selectable now) · Unlocked (a Pro stock this
-   build opened) · Locked · Pro (finished, needs Pro) · Coming Soon (still being made).
-   Round 49 (typography): a status label is read, not stamped — Sentence case, medium weight,
+   Selected (in the camera now) 路 Available (selectable now) 路 Unlocked (a Pro stock this
+   build opened) 路 Locked 路 Pro (finished, needs Pro) 路 Coming Soon (still being made).
+   Round 49 (typography): a status label is read, not stamped 鈥?Sentence case, medium weight,
    quiet tracking; ALL CAPS stays for the technical identity line above it.
-   A LOCKED · PRO badge already names the tier, so a locked card never also carries the PRO
-   tag — two marks saying one thing is exactly the confusion the user ruled out. */
+   A LOCKED 路 PRO badge already names the tier, so a locked card never also carries the PRO
+   tag 鈥?two marks saying one thing is exactly the confusion the user ruled out. */
 function stateChip(st){
   if (st === 'sel') return '<span class="stchip sel">Selected</span>';
   if (st === 'unlock') return '<span class="stchip unlock">&#9679; Unlocked</span>';
-  if (st === 'lock') return '<span class="stchip lock">&#128274; Locked · Pro</span>';
+  if (st === 'lock') return '<span class="stchip lock">&#128274; Locked 路 Pro</span>';
   if (st === 'soon') return '<span class="stchip soon">Coming Soon</span>';
   return '<span class="stchip avail">Available</span>';
 }
@@ -1873,9 +1890,9 @@ function shelfState(kind, item){
   const base = kind === 'cam' ? cameraState(item) : filmState(item);
   return base === 'avail' && item.tier !== 'free' ? 'unlock' : base;
 }
-/* The body glyph: every card in the bag is drawn on the same 44×44 plate, so the bag reads
+/* The body glyph: every card in the bag is drawn on the same 44脳44 plate, so the bag reads
    as a collection of equipment rather than a table of numbers. The silhouette is derived from
-   the profile only — lens radius from the stated focal length, a rangefinder window for a
+   the profile only 鈥?lens radius from the stated focal length, a rangefinder window for a
    rangefinder, a prism hump for an SLR, a film back for a gate body, a flash housing only
    where the body really has one. Nothing is invented for a body that does not state it. */
 function camSvg(c){
@@ -1896,7 +1913,7 @@ function camSvg(c){
 }
 /* What a stock actually does to a scene, in three swatches the engine itself rendered on a
    neutral card: shadow, midtone, highlight. It is the stock's identity, not a brand colour
-   picked by hand — and the same parameters the preview meters show. Cached per stock. */
+   picked by hand 鈥?and the same parameters the preview meters show. Cached per stock. */
 const LOOK_CACHE = {};
 function lookSwatches(f){
   if (LOOK_CACHE[f.id]) return LOOK_CACHE[f.id];
@@ -1913,10 +1930,10 @@ function lookSwatches(f){
 }
 /* The card title. Some stocks carry the brand inside their own name (LomoChrome Metropolis,
    CineStill 400D, Kodacolor, Eastman Double-X), so printing brand + name says it twice and
-   pushes the real name into an ellipsis — the title states the brand once, however the profile
+   pushes the real name into an ellipsis 鈥?the title states the brand once, however the profile
    happens to be written: if any brand word already appears in the name, the name stands alone.
-   A profile may also carry display_brand — the name that was actually printed on the box
-   ("Kodak Kodacolor", "Kodak Vericolor") — when the rights holder is named differently
+   A profile may also carry display_brand 鈥?the name that was actually printed on the box
+   ("Kodak Kodacolor", "Kodak Vericolor") 鈥?when the rights holder is named differently
    ("Eastman Kodak"); the title uses the box name, the rights holder stays in the data. */
 function filmTitle(f){
   const raw = String(f.display_brand || f.brand || '');
@@ -1925,7 +1942,7 @@ function filmTitle(f){
   return `${raw} ${n}`.trim();
 }
 
-/* One short line about how the stock behaves in use — taken from the profile's own text. The
+/* One short line about how the stock behaves in use 鈥?taken from the profile's own text. The
    card gives it two wrapped lines of its own space, so the cut is sized to what those two
    lines hold at the narrowest shelf (~74 characters) and never lands mid-word: a description
    ends at a word boundary or not at all, and the browser never clips one itself. The full
@@ -1936,17 +1953,17 @@ function vibeFor(f){
   const first = s.split(/(?<=[.!?])\s/)[0] || s;
   if (first.length <= 74) return first;
   const cut = first.slice(0, 74);
-  return cut.slice(0, cut.lastIndexOf(' ')).trimEnd() + '…';
+  return cut.slice(0, cut.lastIndexOf(' ')).trimEnd() + '鈥?;
 }
 /* The card's last line: what the stock looks like (three colours the engine rendered from its
    own parameters) on the left, its relation to the camera on the right. Round 36 made the
-   badge compact metadata instead of a column of its own — the film's identity now owns the
+   badge compact metadata instead of a column of its own 鈥?the film's identity now owns the
    width of the card, and the status still has one fixed right edge in both shelves. */
 function statusLine(st, look){
   return `<div class="stline">${look || ''}${stateChip(st)}</div>`;
 }
-/* Every category already NAMES its lab — a colour negative is C-41, a slide is E-6, a cinema
-   negative is ECN-2 — so the card states the category once and never prints its lab twice.
+/* Every category already NAMES its lab 鈥?a colour negative is C-41, a slide is E-6, a cinema
+   negative is ECN-2 鈥?so the card states the category once and never prints its lab twice.
    A process is only printed when it is NOT the one the category implies: Kodachrome's retired
    D-70 lab (and its discontinued status) is the single case that adds information, and it gets
    its own dim third line so the name and the ISO stay the loudest things on the card. */
@@ -1956,14 +1973,14 @@ function labLine(f){
   const parts = [];
   if (p && p.toUpperCase() !== String(IMPLIED_LAB[f.type] || '').toUpperCase()) parts.push(p);
   if (String(f.status || '').startsWith('disc')) parts.push(f.status);
-  /* A 35mm shelf needs no format notice — every stock there is a cassette. A 120 stock
+  /* A 35mm shelf needs no format notice 鈥?every stock there is a cassette. A 120 stock
      names its roll on the card exactly as a real box does: the format is the fact that
      distinguishes it from its 35mm family, so it prints on its own dim line. */
   if (filmFormats(f).includes('120')) parts.push('120 ROLLFILM');
-  return parts.length ? `<div class="d op">${esc(parts.join(' · '))}</div>` : '';
+  return parts.length ? `<div class="d op">${esc(parts.join(' 路 '))}</div>` : '';
 }
 /* The category as the CARD prints it: caps, because the card is a shelf label, not a data
-   dump — same tokens TYPE_TAG feeds the preview, never a second table that could drift. */
+   dump 鈥?same tokens TYPE_TAG feeds the preview, never a second table that could drift. */
 function categoryCap(f){ return String(TYPE_TAG[f.type] || '').toUpperCase(); }
 
 /* ---------- film shelf: category tabs + brand caption groups ----------
@@ -1971,7 +1988,7 @@ function categoryCap(f){ return String(TYPE_TAG[f.type] || '').toUpperCase(); }
 let filmCatOn = 'all';
 /* ---------- camera bag: experience routes, not a flat list ----------
     A bag of bodies is organised by how it is used, and every item states its own
-    operation — focal length, aperture, focusing system, exposure system, the gate the
+    operation 鈥?focal length, aperture, focusing system, exposure system, the gate the
     film prints at and how many frames that gate holds. Profiles drive it all, so a
     future camera pack only needs a profile. */
 const BAG_ROUTES = [
@@ -1983,19 +2000,19 @@ function lensLine(c){
 }
 function gateLine(c){
   const g = c.gate;
-  return g ? `${g.film} · ${g.short_mm}×${g.long_mm}mm · ${c.frames} frames`
-    : `135 film · ${c.frames} frames`;
+  return g ? `${g.film} 路 ${g.short_mm}脳${g.long_mm}mm 路 ${c.frames} frames`
+    : `135 film 路 ${c.frames} frames`;
 }
 /* The body's technical sheet, printed only when it is opened: one line per system, never a
    paragraph. The character line on the card comes from the profile's own vibe; the prose
    stays out of the collection view, which is what makes the bag scannable on a phone. */
 function specLines(c){
-  const rows = [['FOCUS', `${c.focus_system}${c.focus_mode ? ` · ${c.focus_mode}` : ''}`],
+  const rows = [['FOCUS', `${c.focus_system}${c.focus_mode ? ` 路 ${c.focus_mode}` : ''}`],
     ['EXPOSURE', c.exposure_system], ['FILM', gateLine(c)]];
-  if (c.lens?.elements) rows.push(['LENS', `${lensLine(c)} · ${c.lens.elements}`]);
-  if (c.features?.length) rows.push(['NOTES', c.features.join(' · ')]);
+  if (c.lens?.elements) rows.push(['LENS', `${lensLine(c)} 路 ${c.lens.elements}`]);
+  if (c.features?.length) rows.push(['NOTES', c.features.join(' 路 ')]);
   if (c.price_usd) rows.push(['MARKET', String(c.price_usd)]);
-  return rows.map(([k, v]) => `<span>${k} · ${esc(v)}</span>`).join('');
+  return rows.map(([k, v]) => `<span>${k} 路 ${esc(v)}</span>`).join('');
 }
 function buildLists(){
   const cl = $('camList'); cl.innerHTML = '';
@@ -2007,20 +2024,20 @@ function buildLists(){
     cl.appendChild(cap);
     inRoute.forEach(c => {
       // the badge comes from the live camera (shelfState), so nothing on the card contradicts
-      // what the camera actually holds: SELECTED, AVAILABLE, UNLOCKED, LOCKED · PRO
+      // what the camera actually holds: SELECTED, AVAILABLE, UNLOCKED, LOCKED 路 PRO
       const st = shelfState('cam', c);
       const el = document.createElement('div');
       el.className = 'item camitem' + (st === 'sel' ? ' active' : '') + (st === 'lock' ? ' locked' : '');
-      /* A Pro body's tier is stated inside its one badge (LOCKED · PRO / UNLOCKED), so the
-         card carries no second tier mark — two marks saying one thing is the confusion the
+      /* A Pro body's tier is stated inside its one badge (LOCKED 路 PRO / UNLOCKED), so the
+         card carries no second tier mark 鈥?two marks saying one thing is the confusion the
          user ruled out. */
       /* What a collector scans, in the same order as a film card: the name, the year and the
-         lens, how the body behaves in hand — and its relation to the camera as a compact mark
+         lens, how the body behaves in hand 鈥?and its relation to the camera as a compact mark
          on the last line. The technical sheet stays behind a disclosure row, so the bag reads
          as equipment, not as a database. */
       el.innerHTML = `<div class="ic">${camSvg(c)}</div>`
         + `<div class="txt"><div class="t"><span class="nm">${esc(c.brand)} ${esc(c.model)}</span></div>`
-        + `<div class="d">${c.year} · ${lensLine(c)}</div>`
+        + `<div class="d">${c.year} 路 ${lensLine(c)}</div>`
         + `<div class="d vibe">${esc(c.vibe)}</div>` + statusLine(st)
         + `<div class="specrow" role="button" tabindex="0">SPECIFICATION<span>show</span></div>`
         + `<div class="spec">${specLines(c)}</div></div>`;
@@ -2033,7 +2050,7 @@ function buildLists(){
       row.onclick = e => { e.stopPropagation(); toggle(); };
       row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); toggle(); } };
       el.onclick = () => {
-        // a locked body answers with its own preview page — the same logic the film shelf
+        // a locked body answers with its own preview page 鈥?the same logic the film shelf
         // uses: see what it is, see the price, decide. It never loads by accident.
         if (st === 'lock'){ openCamPreview(c); return; }
         // a body that holds a different roll refuses the swap until the roll is resolved
@@ -2047,13 +2064,13 @@ function buildLists(){
   });
   const bagGate = $('bagGate');
   if (bagGate) bagGate.textContent = WEB_LICENSE === 'all'
-    ? 'test build · every finished body is open here so its operation can be tried. the released web keeps the free five; PRO bodies unlock with a Pro code.'
+    ? 'test build 路 every finished body is open here so its operation can be tried. the released web keeps the free five; PRO bodies unlock with a Pro code.'
     : '';
   buildFilmList();
 }
 function buildFilmList(){
   const fl = $('filmList'); fl.innerHTML = '';
-  /* A filter for a shelf with nothing in it is not a shelf fact — an empty tab would promise
+  /* A filter for a shelf with nothing in it is not a shelf fact 鈥?an empty tab would promise
      stock that does not exist. The collection tab hides until the first roll ships; the
      medium-format tab answers the body in hand: a 35mm camera cannot load a 120 stock, so
      its shelf has no medium-format page until a 120 body is in hand. A filter that stopped
@@ -2068,11 +2085,11 @@ function buildFilmList(){
   document.querySelectorAll('#filmTabs .tab').forEach(t => t.classList.toggle('on', t.dataset.cat === filmCatOn));
   /* The shelf lists what the body in hand can actually load. A 35mm body shows its 135
      stocks and the 120-only stocks stay off; a 120 body shows the 120 collection. The rule
-     is the two declared formats (filmFits) — never a guess from a name or an ISO. */
+     is the two declared formats (filmFits) 鈥?never a guess from a name or an ISO. */
   const visible = state.films.filter(f => filmFits(f, state.cam)
     && (filmCatOn === 'all'
       || (filmCatOn === 'medium' ? filmFormats(f).includes('120') : filmCat(f) === filmCatOn)));
-  /* A stock groups by its maker; a Cinema Collection roll groups by its collection — it must
+  /* A stock groups by its maker; a Cinema Collection roll groups by its collection 鈥?it must
      never sit under a Kodak or Ilford caption, because it is not that maker's film. The
      sentinel key lives only inside this function; profiles carry collection, not this string. */
   const COL_KEY = '__cinema collection__';
@@ -2082,51 +2099,51 @@ function buildFilmList(){
   const makers = groups.filter(g => g !== COL_KEY);
   const capline = $('filmBrands');
   if (capline) capline.textContent = filmCatOn === 'collection'
-    ? 'original simulations inspired by the visual language of film · no movie frames, stills, posters or grades used · not affiliated with, endorsed by, or licensed by any studio or filmmaker'
+    ? 'original simulations inspired by the visual language of film 路 no movie frames, stills, posters or grades used 路 not affiliated with, endorsed by, or licensed by any studio or filmmaker'
     : filmCatOn === 'medium'
-      ? '120 rollfilm for the medium-format bodies in CAMERA · larger negatives, each stock calibrated for the 120 format'
-      : makers.join(' · ');
+      ? '120 rollfilm for the medium-format bodies in CAMERA 路 larger negatives, each stock calibrated for the 120 format'
+      : makers.join(' 路 ');
   /* A test build has to say so: the shelf still shows which catalog tier each stock belongs
      to, so opening everything here never reads as "the web demo is the full library". */
   const gateNote = $('filmGate');
   if (gateNote) {
     /* The body's format is a shelf fact the user can see: stocks made for another roll size
-       are hidden by the filter, and the line says why — switching bodies in CAMERA is what
+       are hidden by the filter, and the line says why 鈥?switching bodies in CAMERA is what
        changes the shelf, not scrolling further down it. */
     const offShelf = state.films.filter(f => !filmFits(f, state.cam)).length;
     const fmtLine = offShelf
-      ? `this body takes ${camFilmFormat(state.cam)} rollfilm · ${offShelf} stock${offShelf === 1 ? '' : 's'} made for other roll sizes stay off this shelf — change bodies in CAMERA to see them`
+      ? `this body takes ${camFilmFormat(state.cam)} rollfilm 路 ${offShelf} stock${offShelf === 1 ? '' : 's'} made for other roll sizes stay off this shelf 鈥?change bodies in CAMERA to see them`
       : '';
     const testLine = WEB_LICENSE === 'all'
-      ? 'test build · every finished stock is open here so the science can be checked. the released web keeps the free five; PRO stocks unlock with a Pro code.'
+      ? 'test build 路 every finished stock is open here so the science can be checked. the released web keeps the free five; PRO stocks unlock with a Pro code.'
       : '';
-    gateNote.textContent = [testLine, fmtLine].filter(Boolean).join(' · ');
+    gateNote.textContent = [testLine, fmtLine].filter(Boolean).join(' 路 ');
   }
   groups.forEach(group => {
     const cap = document.createElement('div');
     cap.className = 'brandcap';
     cap.textContent = group === COL_KEY
       ? 'Cinema Collection'
-      : String(group); /* maker names are proper nouns in the data — Sentence case is their own spelling */
+      : String(group); /* maker names are proper nouns in the data 鈥?Sentence case is their own spelling */
     fl.appendChild(cap);
     byGroup[group].forEach(f => {
       /* The card leads with the film, not with its purchase status: the name is the loudest
          thing on the card, the identity line under it states ISO, the ISO label and the
          category once (see labLine, which never repeats a category), a short line describes
-         how the stock behaves, and availability — including the catalog tier a stock belongs
-         to, spelled inside the badge itself — is a compact mark on the last line beside the
+         how the stock behaves, and availability 鈥?including the catalog tier a stock belongs
+         to, spelled inside the badge itself 鈥?is a compact mark on the last line beside the
          colour swatches, not a column of its own. */
       const st = shelfState('film', f);
       const el = document.createElement('div');
       el.className = 'item filmitem' + (st === 'sel' ? ' active' : '') + (st === 'lock' ? ' locked' : '');
-      const meta = `<div class="d">${f.iso}${f.iso_sim ? ' SIM' : ' ISO'} · ${categoryCap(f)}</div>${labLine(f)}`;
+      const meta = `<div class="d">${f.iso}${f.iso_sim ? ' SIM' : ' ISO'} 路 ${categoryCap(f)}</div>${labLine(f)}`;
       const vibe = vibeFor(f);
       const look = lookSwatches(f);
       el.innerHTML = `<div class="ic">${canSvg(f)}</div>`
         + `<div class="txt"><div class="t"><span class="nm">${esc(filmTitle(f))}</span></div>${meta}`
         + (vibe ? `<div class="d vibe">${esc(vibe)}</div>` : '')
         + statusLine(st, look ? look.map(h => `<i style="background:${h}"></i>`).join('') : '') + '</div>';
-      // tapping a stock opens its preview first — never loads silently
+      // tapping a stock opens its preview first 鈥?never loads silently
       el.onclick = () => openFilmPreview(f);
       fl.appendChild(el);
     });
@@ -2135,7 +2152,7 @@ function buildFilmList(){
 
 /* ---------- film preview ----------
    Samples are rendered by this engine on a neutral body, so the colour shown is the
-   film's own science with no camera cast mixed in — no stock photos from the web. */
+   film's own science with no camera cast mixed in 鈥?no stock photos from the web. */
 const NEUTRAL_CAM = { id: 'neutral', brand: 'Neutral', model: 'neutral body', lens: { focal_mm: 35, aperture: 'f/8' }, camera_character: {} };
 const PV_CROPS = [
   { x: 0, y: 0, w: 1280, h: 960, cap: 'FULL FRAME' },
@@ -2182,32 +2199,32 @@ async function renderSamples(f){
   });
 }
 /* Loading a stock cannot quietly throw away a roll that is still exposed: the preview offers
-   what a camera actually lets you do — develop the roll, or open the back door and fog it. */
+   what a camera actually lets you do 鈥?develop the roll, or open the back door and fog it. */
 function hideSwapGate(){
   pendingFilm = null;
   const gate = $('pvSwap'); if (gate) gate.style.display = 'none';
 }
 function tryLoadFilm(f){
   /* The entitlement gate answers before any lifecycle question: a Pro stock this browser
-     has no verified code for is not "waiting on the roll" — it is locked, and the refusal
+     has no verified code for is not "waiting on the roll" 鈥?it is locked, and the refusal
      leaves the camera untouched. Without this the swap gate would offer to develop or fog
      a roll for a stock that could never be loaded anyway. */
   if (!entitled(f)){
-    toast(`${f.name} is a Pro stock · unlocks with a one-time Pro code — GET PRO in ⚙ Settings`);
+    toast(`${f.name} is a Pro stock 路 unlocks with a one-time Pro code 鈥?GET PRO in 鈿?Settings`);
     return;
   }
-  /* A stock made for another roll size offers no physical choice here — developing or
+  /* A stock made for another roll size offers no physical choice here 鈥?developing or
      fogging the current roll would not make it loadable. The refusal says the format
      fact and leaves the roll untouched. */
   if (!filmFits(f, state.cam)){
-    toast(`${f.name} is ${filmFormats(f).join('/')} film · ${state.cam?.model || 'this body'} takes ${camFilmFormat(state.cam)} rollfilm · nothing in the camera changed`);
+    toast(`${f.name} is ${filmFormats(f).join('/')} film 路 ${state.cam?.model || 'this body'} takes ${camFilmFormat(state.cam)} rollfilm 路 nothing in the camera changed`);
     return;
   }
   if (loadFilm(f)) { buildFilmList(); $('filmPreview').classList.remove('open'); hideSwapGate(); return; }
   pendingFilm = f;
   const gate = $('pvSwap');
   if (!gate) { toast('finish the roll in the camera before loading another stock'); return; }
-  $('pvSwapText').textContent = `${state.frames.length} frame${state.frames.length === 1 ? '' : 's'} still latent in the camera — choose what happens to them`;
+  $('pvSwapText').textContent = `${state.frames.length} frame${state.frames.length === 1 ? '' : 's'} still latent in the camera 鈥?choose what happens to them`;
   gate.style.display = '';
 }
 async function swapDevelop(){
@@ -2235,25 +2252,25 @@ async function openFilmPreview(f){
   hideSwapGate();
   $('pvTitle').textContent = filmTitle(f);
   /* The preview must say exactly what the shelf chip says. A finished Pro stock is not
-     "in production" — that phrasing reads as unfinished, which is the confusion the user
-     ruled out: Locked · Pro means finished and unlocked by buying Pro, Coming Soon means still
-     being made. In a test build a Pro stock is open, and the line says exactly that —
+     "in production" 鈥?that phrasing reads as unfinished, which is the confusion the user
+     ruled out: Locked 路 Pro means finished and unlocked by buying Pro, Coming Soon means still
+     being made. In a test build a Pro stock is open, and the line says exactly that 鈥?
      opening it here does not claim the free web demo owns it permanently. */
   let statusLine;
   /* status is optional on profiles that are still manufactured (Double-X 5222 still ships as
-     Kodak's X-ray film) — never read it unguarded. */
+     Kodak's X-ray film) 鈥?never read it unguarded. */
   const disc = String(f.status || '').startsWith('disc');
   if (st === 'sel') statusLine = 'In the camera now';
   else if (st === 'soon') statusLine = 'In development';
-  else if (st === 'lock') statusLine = disc ? 'Discontinued Pro stock · unlocks with your Pro code' : 'Pro stock · unlocks with your Pro code';
-  else if (st === 'unlock') statusLine = disc ? 'Discontinued Pro stock · open for testing here' : 'Pro stock · open for testing here';
+  else if (st === 'lock') statusLine = disc ? 'Discontinued Pro stock 路 unlocks with your Pro code' : 'Pro stock 路 unlocks with your Pro code';
+  else if (st === 'unlock') statusLine = disc ? 'Discontinued Pro stock 路 open for testing here' : 'Pro stock 路 open for testing here';
   else statusLine = 'Available now';
   // the lab process belongs with the stock's identity, not buried in a footnote
-  $('pvMeta').textContent = `${f.iso_sim ? `${f.iso} · SIMULATED ISO` : `${f.iso}`} · ${TYPE_TAG[f.type]}${filmFormats(f).includes('120') ? ' · 120 ROLLFILM' : ''} · ${statusLine}${f.process ? ` · PROCESS ${f.process}` : ''} · samples rendered by the POCKETROLL engine on a neutral body`;
-  /* A Cinema Collection roll names what inspired it and what we do not use — no footage, no
+  $('pvMeta').textContent = `${f.iso_sim ? `${f.iso} 路 SIMULATED ISO` : `${f.iso}`} 路 ${TYPE_TAG[f.type]}${filmFormats(f).includes('120') ? ' 路 120 ROLLFILM' : ''} 路 ${statusLine}${f.process ? ` 路 PROCESS ${f.process}` : ''} 路 samples rendered by the POCKETROLL engine on a neutral body`;
+  /* A Cinema Collection roll names what inspired it and what we do not use 鈥?no footage, no
      grade, no affiliation. Real stocks have no inspiration line; the empty note stays hidden. */
   $('pvInsp').textContent = f.collection === 'cinema' && f.inspiration
-    ? `Inspiration · ${f.inspiration} · an original POCKETROLL simulation of its visual language — no frames, stills, posters or grades from the film are used · not affiliated with, endorsed by or licensed by the film, its makers or any studio`
+    ? `Inspiration 路 ${f.inspiration} 路 an original POCKETROLL simulation of its visual language 鈥?no frames, stills, posters or grades from the film are used 路 not affiliated with, endorsed by or licensed by the film, its makers or any studio`
     : '';
   $('pvStory').textContent = f.story || '';
   renderParamBars(f);
@@ -2261,51 +2278,51 @@ async function openFilmPreview(f){
      any samples: opening a stock never threads anything into the camera. */
   const fits = filmFits(f, state.cam);
   $('pvNote').textContent = st === 'sel'
-    ? 'Already loaded · this page loads nothing. The roll in the camera is untouched by opening it.'
+    ? 'Already loaded 路 this page loads nothing. The roll in the camera is untouched by opening it.'
     : !fits
-      ? 'Preview only · this page loads nothing. This stock is made for a different roll size than the body in hand takes.'
-      : 'Preview only · this page loads nothing. LOAD FILM below threads a fresh roll into the camera.';
+      ? 'Preview only 路 this page loads nothing. This stock is made for a different roll size than the body in hand takes.'
+      : 'Preview only 路 this page loads nothing. LOAD FILM below threads a fresh roll into the camera.';
   const btn = $('pvLoad');
   btn.classList.toggle('locked', st === 'lock' && fits);
   /* A stock made for another roll size cannot be threaded into the body in hand; the page
-     says so plainly and loads nothing — this refusal never touches the current roll or its
+     says so plainly and loads nothing 鈥?this refusal never touches the current roll or its
      exposed frames. Compatibility is the two declared formats, never a guess. */
   if (!fits){
     btn.textContent = 'NOT FOR THIS BODY'; btn.disabled = true; btn.onclick = null;
-    $('pvHint').textContent = `${f.name} is made for ${filmFormats(f).join(' or ')} rollfilm · ${state.cam?.model || 'this body'} takes ${camFilmFormat(state.cam)} — load a stock this gate takes, or change bodies in CAMERA`;
+    $('pvHint').textContent = `${f.name} is made for ${filmFormats(f).join(' or ')} rollfilm 路 ${state.cam?.model || 'this body'} takes ${camFilmFormat(state.cam)} 鈥?load a stock this gate takes, or change bodies in CAMERA`;
   } else if (st === 'sel'){
     // a stock already threaded cannot be "loaded" again; the roll it holds is the real state
     btn.textContent = 'ALREADY IN THE CAMERA'; btn.disabled = true; btn.onclick = null;
-    $('pvHint').textContent = `threaded in ${state.cam?.model || 'this body'} · ${state.shotsLeft} frames left · develop or resolve the roll to change it`;
+    $('pvHint').textContent = `threaded in ${state.cam?.model || 'this body'} 路 ${state.shotsLeft} frames left 路 develop or resolve the roll to change it`;
   } else if (st === 'avail' || st === 'unlock'){
     btn.textContent = 'LOAD FILM'; btn.disabled = false;
     btn.onclick = () => tryLoadFilm(f);
     $('pvHint').textContent = disc
-      ? 'historical stock · its original lab process no longer exists, so this is an approximation — open here for testing'
+      ? 'historical stock 路 its original lab process no longer exists, so this is an approximation 鈥?open here for testing'
       : f.tier !== 'free'
-      ? 'test build: open here so the science can be checked · in the released web this stock unlocks with a Pro code'
-      : `loads a fresh roll in this body · ${rollCapacity()} frames · swapping bodies never resets it`;
+      ? 'test build: open here so the science can be checked 路 in the released web this stock unlocks with a Pro code'
+      : `loads a fresh roll in this body 路 ${rollCapacity()} frames 路 swapping bodies never resets it`;
   } else if (st === 'lock'){
     /* The locked preview is the purchase decision point, not a dead end: the samples above
        are what the engine renders with this stock, and the button states the price and opens
        the store directly. The code line stays for buyers who already hold a code. */
-    btn.textContent = 'UNLOCK PRO — US$4.99'; btn.disabled = false;
+    btn.textContent = 'UNLOCK PRO 鈥?US$4.99'; btn.disabled = false;
     btn.onclick = () => { window.open(PAYHIP_STORE_URL, '_blank', 'noopener'); };
     /* a discontinued stock must say what the rendering IS, on both states of the page: the
-       original lab process no longer exists, so what the engine draws is an approximation —
+       original lab process no longer exists, so what the engine draws is an approximation 鈥?
        the same statement the historical-stock convention asks for in docs/architecture.md. */
     $('pvHint').textContent = disc
-      ? 'discontinued stock · its original lab process no longer exists, so the rendering here is an approximation · unlocks with a one-time Pro code · already bought? enter your code in ⚙ Settings'
-      : 'finished stock · unlocks with a one-time Pro code · already bought? enter your code in ⚙ Settings';
+      ? 'discontinued stock 路 its original lab process no longer exists, so the rendering here is an approximation 路 unlocks with a one-time Pro code 路 already bought? enter your code in 鈿?Settings'
+      : 'finished stock 路 unlocks with a one-time Pro code 路 already bought? enter your code in 鈿?Settings';
   } else {
     btn.textContent = 'COMING SOON'; btn.disabled = true; btn.onclick = null;
-    $('pvHint').textContent = 'preview of the current tuned version · not loadable yet';
+    $('pvHint').textContent = 'preview of the current tuned version 路 not loadable yet';
   }
   $('filmPreview').classList.add('open');
   await renderSamples(f);
 }
 
-/* The body preview — the bag's answer to "what is this body, and what does it take to
+/* The body preview 鈥?the bag's answer to "what is this body, and what does it take to
    carry it." The same logic the film shelf uses: the body's own drawing, its spec sheet,
    its character line, and when it is Pro, the price and the store, plainly. Opening it
    loads nothing; the camera in hand does not move. */
@@ -2313,20 +2330,20 @@ function openCamPreview(c){
   const st = shelfState('cam', c);
   $('cpTitle').textContent = `${c.brand} ${c.model}`;
   $('cpDraw').innerHTML = camSvg(c);
-  $('cpMeta').textContent = `${c.year} · ${lensLine(c)} · ${gateLine(c)} · ${c.focus_system}${c.focus_mode ? ` · ${c.focus_mode}` : ''} · ${st === 'lock' ? 'LOCKED · PRO BODY' : 'IN THE FREE SET'}`;
+  $('cpMeta').textContent = `${c.year} 路 ${lensLine(c)} 路 ${gateLine(c)} 路 ${c.focus_system}${c.focus_mode ? ` 路 ${c.focus_mode}` : ''} 路 ${st === 'lock' ? 'LOCKED 路 PRO BODY' : 'IN THE FREE SET'}`;
   $('cpVibe').textContent = c.vibe || '';
   $('cpSpec').innerHTML = specLines(c);
   const buy = $('cpBuy'), close = $('cpClose');
   if (st === 'lock'){
     buy.style.display = ''; close.style.display = 'none';
     buy.onclick = () => { window.open(PAYHIP_STORE_URL, '_blank', 'noopener'); };
-    $('cpHint').textContent = 'this body unlocks with a one-time Pro code · US$4.99, no subscription · already bought? enter your code in ⚙ Settings';
+    $('cpHint').textContent = 'this body unlocks with a one-time Pro code 路 US$4.99, no subscription 路 already bought? enter your code in 鈿?Settings';
   } else {
     buy.style.display = 'none'; close.style.display = '';
     close.onclick = () => $('camPreview').classList.remove('open');
     $('cpHint').textContent = st === 'unlock'
-      ? 'test build: open here so the body can be tried · in the released web this body unlocks with a Pro code'
-      : 'this body is in the free set · close this page and pick it from the bag';
+      ? 'test build: open here so the body can be tried 路 in the released web this body unlocks with a Pro code'
+      : 'this body is in the free set 路 close this page and pick it from the bag';
   }
   $('camPreview').classList.add('open');
 }
@@ -2334,15 +2351,15 @@ function openCamPreview(c){
 /* ---------- the user manual ----------
    The booklet itself is print in index.html, not code; only its edition number is written
    here, in one place. Bump it when the camera bag, the film shelf, or the workflows the
-   booklet describes change materially — updating a number needs no redesign. */
+   booklet describes change materially 鈥?updating a number needs no redesign. */
 const MANUAL_EDITION = '05';
 
 /* ---------- build notice ----------
    CACHE in sw.js is bumped on every deploy. The page compares it with the build it was
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
-   behind — the user reloads on purpose rather than serving old code forever. BUILD and
+   behind 鈥?the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.4.1';
+const BUILD = 'pocketroll-v4.4.2';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -2352,11 +2369,11 @@ async function checkNewVersion(){
     if (!m || m[1] === BUILD) return;
     const bar = $('updateBar');
     if (!bar) return;
-    bar.textContent = 'NEW VERSION AVAILABLE · RELOAD';
+    bar.textContent = 'NEW VERSION AVAILABLE 路 RELOAD';
     bar.style.display = '';
     bar.onclick = async () => {
-      /* Only the registration that owns THIS page is unregistered. On a shared origin — the
-         GitHub preview lines all live under huckn1900.github.io — unregistering every
+      /* Only the registration that owns THIS page is unregistered. On a shared origin 鈥?the
+         GitHub preview lines all live under huckn1900.github.io 鈥?unregistering every
          registration would take the other lines' workers down with this one's. */
       try {
         const base = location.pathname.endsWith('/') ? location.pathname : location.pathname.replace(/[^/]*$/, '');
@@ -2371,7 +2388,7 @@ async function checkNewVersion(){
 
 /* ---------- the leader screen ----------
    A film leader, not a spinner. The app has no picture to show before the sensor answers, and
-   drawing a stand-in scene would claim the camera is working when it is not — so the first
+   drawing a stand-in scene would claim the camera is working when it is not 鈥?so the first
    screen says what it is waiting for, quietly. It leaves once the camera has answered either
    way: a feed, or an honest blocked. The page then opens straight into the camera, ready to
    press the shutter. */
@@ -2390,7 +2407,7 @@ function bootHide(){
 async function openCamera(){
   await initCamera();
   const live = await waitForFeed();
-  bootSay(live ? 'camera ready · roll in chamber' : 'camera blocked · SETTINGS → RETRY CAMERA', live ? 'ready' : 'blocked');
+  bootSay(live ? 'camera ready 路 roll in chamber' : 'camera blocked 路 SETTINGS 鈫?RETRY CAMERA', live ? 'ready' : 'blocked');
   setTimeout(bootHide, live ? 420 : 950);
   return live;
 }
@@ -2407,12 +2424,12 @@ async function boot(){
     toast('assets load failed: ' + (e && e.message ? e.message : String(e)));
     return;
   }
-  /* The owner key (test builds only — production returns false for every input) opens this
+  /* The owner key (test builds only 鈥?production returns false for every input) opens this
      browser before the first shelf is drawn; visitors without it keep seeing the released
      free tier, and a cached key is re-checked by hash. */
   if (await ownerKeyOk()) WEB_LICENSE = 'all';
   const HOOKS_OK = LOCAL_HOST || HOOK_STORE || await ownerKeyOk();
-  await verifyStoredLicense(); // local signature check first — shelves, boot stock and the restored roll all see the grant
+  await verifyStoredLicense(); // local signature check first 鈥?shelves, boot stock and the restored roll all see the grant
   buildLists();
   fillCatalogFacts();
   /* Nothing stands in for the sensor. The finder waits for the feed, and the leader screen
@@ -2424,7 +2441,7 @@ async function boot(){
      into different gear. The free default stays Gold 200 for every 35mm body. */
   const reqFilm = state.films.find(f => f.id === Q.get('film'));
   if (reqFilm && !filmFits(reqFilm, cam))
-    toast(`${reqFilm.name} is ${filmFormats(reqFilm).join('/')} film · ${cam.model} takes ${camFilmFormat(cam)} rollfilm · a stock made for this body was loaded instead`);
+    toast(`${reqFilm.name} is ${filmFormats(reqFilm).join('/')} film 路 ${cam.model} takes ${camFilmFormat(cam)} rollfilm 路 a stock made for this body was loaded instead`);
   /* The boot stock is chosen from what this browser may actually thread: a requested or
      default stock that is Pro without a verified code is never picked, so boot never
      trips the load gate and leaves the chamber empty. */
@@ -2441,7 +2458,7 @@ async function boot(){
   renderCamState();
   await loadArchives();
   /* A half-shot roll belongs in the camera, not in the archive: reopening the app puts the
-     same roll back with the same frames and the same counter — the ritual survives a refresh.
+     same roll back with the same frames and the same counter 鈥?the ritual survives a refresh.
      Test hooks that name gear explicitly (?cam/?film/?autoshot/?dev/?fresh) start clean so
      checks stay deterministic. The roll in the camera is never replaced by a fresh one: a
      restore must not leave a second empty roll on record behind it. Waiting rolls (pending)
@@ -2451,7 +2468,7 @@ async function boot(){
   if (!freshIntent && state.chamber) {
     const rec = state.chamber; state.chamber = null;
     if (restoreCurrentRoll(rec)) {
-      if (state.waiting.length) toast(`${state.waiting.length} undeveloped roll${state.waiting.length === 1 ? '' : 's'} waiting · they load on the ROLL page once this one resolves`);
+      if (state.waiting.length) toast(`${state.waiting.length} undeveloped roll${state.waiting.length === 1 ? '' : 's'} waiting 路 they load on the ROLL page once this one resolves`);
     } else {
       rec.pending = true; state.waiting = [...waitingRolls(), rec];
       try { await idbPut(rec); } catch {}
@@ -2468,14 +2485,14 @@ async function boot(){
   renderArchive();
   // ask the browser to keep our data; best effort, and the result is stated in the storage note
   if (navigator.storage && navigator.storage.persist) { try { state.persisted = await navigator.storage.persist(); } catch {} }
-  /* The last exposure must not die with the page: when the document is going away — refresh,
-     close, tab switch — the persist queue is given a bounded moment to drain. Frames stay in
+  /* The last exposure must not die with the page: when the document is going away 鈥?refresh,
+     close, tab switch 鈥?the persist queue is given a bounded moment to drain. Frames stay in
      memory meanwhile, so a write that cannot finish is never silently lost either. */
   addEventListener('pagehide', () => { flushRollQueue(1200); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushRollQueue(800); });
   checkNewVersion();
   /* The licence decision already ran at the top of boot (verifyStoredLicense, awaited before
-     the first shelf and every gear choice) — a verified buyer's shelves and in-camera roll see
+     the first shelf and every gear choice) 鈥?a verified buyer's shelves and in-camera roll see
      the grant from the first frame. What is left here is only the pagehide/visibility plumbing
      and the control hooks below. */
   // the finder sleeps when the page goes to the background and wakes on foreground:
@@ -2483,7 +2500,7 @@ async function boot(){
   wireCameraLifecycle();
   loop();
   /* Test hooks for the body's own controls (?ev=<stops>, ?timer=2|10, ?focus=<detent>):
-     they pass through the same capability gate a tap does — a body without a dial, a lever
+     they pass through the same capability gate a tap does 鈥?a body without a dial, a lever
      or a focus knob ignores them, exactly as it has no such control. */
   const qev = Number(Q.get('ev')); if (HOOKS_OK && Number.isFinite(qev)) applyEV(qev * 3);
   const qtm = Number(Q.get('timer')); if (HOOKS_OK && (qtm === 2 || qtm === 10)) selectTimer(qtm);
@@ -2501,7 +2518,7 @@ async function boot(){
 
   /* The shutter is the release, not a button with a feature menu behind it. Pressing it with
      the delay lever set starts the camera's countdown (the exposure comes only when the
-     countdown finishes — a press never becomes a frame early). Pressing again while it counts
+     countdown finishes 鈥?a press never becomes a frame early). Pressing again while it counts
      cancels it, exactly as a real camera: no photo was taken, the lever stays where it was,
      pressing once more starts a fresh countdown. Bodies without a timer never take this path. */
   const pressRelease = () => {
@@ -2510,9 +2527,9 @@ async function boot(){
     capture();
   };
   $('shutter').onclick = pressRelease;
-  /* The body's own controls, wired to the dials in the deck — not generic settings:
+  /* The body's own controls, wired to the dials in the deck 鈥?not generic settings:
      the compensation dial turns in one-third stops, the delay lever moves through its
-     detents OFF → 2 s → 10 s, and the focus knob only answers on bodies whose profile
+     detents OFF 鈫?2 s 鈫?10 s, and the focus knob only answers on bodies whose profile
      says it had one. Everything here passes through the same gating renderCamControls shows. */
   const evDown = $('evDown'), evUp = $('evUp');
   if (evDown) evDown.onclick = () => applyEV(state.ev - evGrad());
@@ -2525,7 +2542,7 @@ async function boot(){
   const focusIdx = () => state.focusSel == null ? (state.cam?.focus_sys?.marks.length || 1) - 1 : state.focusSel;
   if (focusPrev) focusPrev.onclick = () => selectFocus(focusIdx() - 1);
   if (focusNext) focusNext.onclick = () => selectFocus(focusIdx() + 1);
-  /* Half-press: holding the shutter lights the body's own focus answer for that moment —
+  /* Half-press: holding the shutter lights the body's own focus answer for that moment 鈥?
      an AF body locks its confirmation aids (the merged green state of a real AF), and a
      body whose display answers the half-press (Minolta TC-1's manual says exactly this)
      lights its readout. Released or cancelled, they go dark again; the flash at the
@@ -2544,7 +2561,7 @@ async function boot(){
   window.addEventListener('pointercancel', clearPress);
   /* one island, one hand: BACKROOM prepares, the shutter releases, DARKROOM develops.
      The two sides open compact sheets; the entries inside reuse the deck, the archive and
-     the settings page exactly as they were — moved, not rewritten. */
+     the settings page exactly as they were 鈥?moved, not rewritten. */
   function openSheet(id){
     for (const m of ['deckModal','galleryModal','settingsModal','manualModal',
                      'backroomModal','darkroomModal','developModal']) $(m)?.classList.remove('open');
@@ -2562,8 +2579,8 @@ async function boot(){
   $('deckCamTab').onclick = () => deckShow('camera');
   $('deckTrack').addEventListener('scroll', deckSync, { passive: true });
   // the journals: the deck's notebook writes to the roll in the camera; the archive page's
-  // notebook writes to the roll being read — both stay editable after development.
-  wireJournalForm(JFIELDS, () => state.rollId, 'journalSave', 'written in the journal · kept with this roll');
+  // notebook writes to the roll being read 鈥?both stay editable after development.
+  wireJournalForm(JFIELDS, () => state.rollId, 'journalSave', 'written in the journal 路 kept with this roll');
   wireJournalForm(JFIELDS_VIEW, () => viewerRoll && viewerRoll.id, 'jRollSave', 'journal saved with the roll record');
   // v4 entries: the island's two sides carry the archive and the sections; the quick row
   // flips what the body in hand really offers.
@@ -2578,7 +2595,7 @@ async function boot(){
   };
   $('qFlash').onclick = () => {
     /* the quick row flips the real control and nothing else: a body with no flash stays
-       inert — it does not open somewhere unrelated */
+       inert 鈥?it does not open somewhere unrelated */
     if (state.cam?.hud?.flash === 'on') $('optFlash').click();
   };
   $('qFocus').onclick = () => {
@@ -2599,46 +2616,46 @@ async function boot(){
   // it replaces the settings page rather than stacking over it, so closing it lands on the camera.
   $('openManual').onclick = () => { $('settingsModal').classList.remove('open'); $('manualModal').classList.add('open'); };
   const ed = $('manualEdition');
-  if (ed) ed.textContent = 'POCKETROLL 35 · USER MANUAL · EDITION ' + MANUAL_EDITION;
+  if (ed) ed.textContent = 'POCKETROLL 35 路 USER MANUAL 路 EDITION ' + MANUAL_EDITION;
   /* Pro access, live from here: GET PRO opens the Payhip product (the code arrives with the
-     receipt); CHECK CODE verifies against Payhip — ok unlocks this browser and remembers the
+     receipt); CHECK CODE verifies against Payhip 鈥?ok unlocks this browser and remembers the
      code; unknown says so; a refunded code locks again; offline keeps a cached unlock. */
   $('getPro').onclick = () => {
-    if (!PAYHIP_STORE_URL) { toast('the store opens soon · codes arrive with receipts'); return; }
+    if (!PAYHIP_STORE_URL) { toast('the store opens soon 路 codes arrive with receipts'); return; }
     window.open(PAYHIP_STORE_URL, '_blank', 'noopener');
   };
   $('verifyCode').onclick = async () => {
     const code = ($('proCode').value || '').trim();
     const ps = $('proStatus');
     if (!code) { ps.textContent = 'type the code from your receipt'; return; }
-    ps.textContent = 'checking…';
+    ps.textContent = 'checking鈥?;
     /* The code is verified by our own license service, which checks it with Payhip and,
        if it is good, signs a dated credential for this device. The browser never talks to
        Payhip and never sees a store secret. */
     const r = await licenseActivate(code);
     if (r.ok) {
       if (!await acceptServerCredential(r)) {
-        ps.textContent = 'the license service returned a credential this browser could not verify · try again later';
+        ps.textContent = 'the license service returned a credential this browser could not verify 路 try again later';
         return;
       }
       licenseGen++;
       licenseOk = true; storeCredential(r); buildLists();
-      ps.textContent = 'unlocked · every finished film and body is yours · valid until ' + credDate(r.expUntil);
+      ps.textContent = 'unlocked 路 every finished film and body is yours 路 valid until ' + credDate(r.expUntil);
       toast('pro unlocked');
     } else if (r.reason === 'unknown') {
-      ps.textContent = 'no such code · check it against your receipt';
+      ps.textContent = 'no such code 路 check it against your receipt';
     } else if (r.reason === 'refunded') {
       licenseGen++;
       licenseOk = false; clearCredential(); buildLists();
-      ps.textContent = 'this code was refunded · the camera is back to the free films';
+      ps.textContent = 'this code was refunded 路 the camera is back to the free films';
     } else if (r.reason === 'device-limit') {
-      ps.textContent = 'this code is activated on another device · email your receipt to pocketroll35@gmail.com to transfer it';
+      ps.textContent = 'this code is activated on another device 路 email your receipt to pocketroll35@gmail.com to transfer it';
     } else if (r.reason === 'offline' || r.reason === 'server-offline') {
-      ps.textContent = 'no network right now · codes are checked online — try again when connected';
+      ps.textContent = 'no network right now 路 codes are checked online 鈥?try again when connected';
     } else if (r.reason === 'rate-limited') {
-      ps.textContent = 'too many checks from this device today · try again tomorrow';
+      ps.textContent = 'too many checks from this device today 路 try again tomorrow';
     } else {
-      ps.textContent = 'the store could not check codes right now · try again later';
+      ps.textContent = 'the store could not check codes right now 路 try again later';
     }
   };
   $('doorBtn').onclick = backDoor;
@@ -2647,14 +2664,14 @@ async function boot(){
   const wl = $('waitingLoad'); if (wl) wl.onclick = loadWaitingRoll;
   $('developRoll').onclick = developRoll;
   $('developMain').onclick = () => openSheet('developModal');
-  /* the sheet on the deck belongs to the roll most recently developed — that
+  /* the sheet on the deck belongs to the roll most recently developed 鈥?that
      record is what names the download, never the film id in the camera now */
   $('sheetBtn').onclick = () => { if (!state.sheet){ toast('develop a roll first'); return; } const r0 = state.rolls[0]; downloadFile(state.sheet, r0 ? `roll_${r0.id}_contact_sheet.jpg` : 'pocketroll_contact_sheet.jpg'); };
-  $('optDate').onclick = () => { state.opts.date = !state.opts.date; saveOpts(); renderOpts(); toast(state.opts.date ? "date stamp on · prints stamped at exposure" : 'date stamp off'); };
+  $('optDate').onclick = () => { state.opts.date = !state.opts.date; saveOpts(); renderOpts(); toast(state.opts.date ? "date stamp on 路 prints stamped at exposure" : 'date stamp off'); };
   $('optFlash').onclick = () => {
     if (!state.cam || state.cam.hud?.flash !== 'on'){ toast('this body has no built-in flash'); return; }
     state.opts.flash = !state.opts.flash; saveOpts(); renderHud(); renderOpts();
-    toast(state.opts.flash ? 'flash on · fires at the shutter' : 'flash off');
+    toast(state.opts.flash ? 'flash on 路 fires at the shutter' : 'flash off');
   };
   $('loadPhoto').onclick = () => $('fileInput').click();
   $('fileInput').onchange = (e) => { const f = e.target.files && e.target.files[0]; if (f) importPhoto(f); e.target.value = ''; };
@@ -2681,7 +2698,7 @@ async function boot(){
     state.opts.facing = state.opts.facing === 'user' ? 'environment' : 'user';
     saveOpts();
     await initCamera(); renderCamState();
-    toast(state.opts.facing === 'user' ? 'front sensor · self-portraits' : 'rear sensor · point and shoot');
+    toast(state.opts.facing === 'user' ? 'front sensor 路 self-portraits' : 'rear sensor 路 point and shoot');
   };
   // roll lifecycle: the preview asks what happens to latent frames before switching stock
   const sd = $('swapDevelop'); if (sd) sd.onclick = swapDevelop;
@@ -2689,7 +2706,7 @@ async function boot(){
   const sc = $('swapCancel'); if (sc) sc.onclick = () => { hideSwapGate(); toast('roll kept in the camera'); };
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { hideSwapGate(); b.closest('.modal').classList.remove('open'); v4TabsSync(); });
   // test hook: ?page=roll|gallery|settings|bag|manual opens that page directly
-  // (roll and bag are the two pages of the camera deck — bag lands on the right page)
+  // (roll and bag are the two pages of the camera deck 鈥?bag lands on the right page)
   const page = Q.get('page');
   if (page === 'roll') openDeck('roll');
   if (page === 'gallery') $('galleryModal').classList.add('open');
@@ -2722,7 +2739,7 @@ async function boot(){
       inCamera: { id: 'roll-demo-cam', status: 'shooting', filmId: 'gold200', cameraId: 'trip35', shotsLeft: 34, loadedAt: 4, frames: [{ u: px, t: px }] } };
     restoreFile(new File([JSON.stringify(demo)], 'pocketroll-backup.json', { type: 'application/json' }), { preview: true });
   }
-  // spacebar is the shutter — but never while a page (roll/gallery/settings) is open
+  // spacebar is the shutter 鈥?but never while a page (roll/gallery/settings) is open
   document.addEventListener('keydown', (e) => { if (e.code === 'Space' && !document.querySelector('.modal.open')) { e.preventDefault(); pressRelease(); } });
 }
 window.FilmEngine = FilmEngine;

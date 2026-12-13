@@ -1,4 +1,4 @@
-POCKETROLL 35 — V4.1 PREVIEW · HOW TO RUN
+﻿POCKETROLL 35 鈥?V4.1 PREVIEW 路 HOW TO RUN
 ==========================================
 
 WHAT THIS IS
@@ -6,7 +6,7 @@ WHAT THIS IS
   screen (finder card, unified roll instrument, vertical 35mm strip, quick
   controls, thumb/shutter/body row, tab bar) on top of the untouched master
   business logic. Branch: pocketroll-v4-preview. Build identifier:
-  BUILD == sw.js CACHE == "pocketroll-v4.4.1".
+  BUILD == sw.js CACHE == "pocketroll-v4.4.2".
 
 RUN IT (one of three)
   1. Double-click start.cmd          (Windows; needs Node.js on PATH)
@@ -22,7 +22,7 @@ RUN IT (one of three)
 WHAT YOU ARE LOOKING AT
   Main screen      finder card with ISO / settings / exposure-lock chips; the
                    instrument panel (body, stock, frames left, shot count, roll
-                   capacity, progress bar) beside the roll's own strip — a real
+                   capacity, progress bar) beside the roll's own strip 鈥?a real
                    cut of 35mm, sprocket rails and all; FLASH / FOCUS / TIMER
                    quick row; last-frame thumb, shutter, BODY; Camera / Darkroom
                    / Archive tabs.
@@ -39,7 +39,7 @@ WHAT YOU ARE LOOKING AT
 TESTING NOTES
   Automation hooks (?autoshot=1, ?shots=N, ?dev=1, ?fresh, ?feed=, ?ev=, ?timer=,
   ?focus=, ?date=1) fire ONLY on localhost / LAN dev hosts, or in a browser the
-  owner key has unlocked. On a public preview they do nothing — the camera stays
+  owner key has unlocked. On a public preview they do nothing 鈥?the camera stays
   a camera. The controls themselves are never gated.
   Owner key: append ?key=<key> once; it is hashed, stored, and re-checked.
   The preview shares no data with production: production lives on its own origin
