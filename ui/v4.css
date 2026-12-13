@@ -11,6 +11,7 @@
   --v4-sub:#6E655C;
   --v4-line:rgba(36,31,26,.14);
   --v4-accent:#C2571F;
+  --v4-accent-soft:#E08549;
   --v4-chip:rgba(18,14,10,.68);
   --v4-chip-ink:#F4EFE7;
 }
@@ -168,7 +169,7 @@ button.v4chip{pointer-events:auto;cursor:pointer}
    else, and it never pretends. A control that is set wears the rust family. */
 .v4q.off{opacity:.34;cursor:default}
 .v4q.off:active{background:none}
-.v4q.on .qi,.v4q.on .qv{color:#E08549}
+.v4q.on .qi,.v4q.on .qv{color:var(--v4-accent-soft)}
 /* the film in the chamber, stated once, at the row's right hand */
 .v4qiso{
   display:flex;align-items:center;padding:0 10px;min-width:74px;justify-content:flex-end;
@@ -320,3 +321,49 @@ button.v4chip{pointer-events:auto;cursor:pointer}
   body{overflow-y:auto}
   #v4col{height:auto;min-height:100dvh}
 }
+/* ── APPEARANCE: NIGHT ─────────────────────────────────────────────────────────────
+   One attribute on <html> flips one token set; every screen reads the same tokens, so
+   there is no second stylesheet and no invert filter. Photographic surfaces stay as
+   they are in both themes: the viewfinder glass (#0d0b09 bezel), the film strip, the
+   latent and fogged marks, the prints themselves — the engine never sees the theme. */
+[data-theme="night"]{
+  --v4-bg:#191B1C; --v4-card:#282B2D; --v4-ink:#E8E5DB; --v4-sub:#A9ABA7;
+  --v4-line:#414547; --v4-accent:#DD925A; --v4-accent-soft:#DD925A;
+  --cream:#282B2D; --dark:#34383A; --ink:#E8E5DB; --sub:#A9ABA7;
+  --hair:#414547; --on-dark:#E8E5DB; --on-dark2:#A9ABA7; --edge:#414547;
+  --inp:#34383A; --done:#8F9591;
+  color-scheme:dark;
+}
+/* on the night accent the ink flips dark: #E8E5DB-on-#DD925A would sit under 3:1 */
+[data-theme="night"] .segopt.on{ color:#191B1C; }
+[data-theme="night"] .v4chip.on{ color:#191B1C; }
+
+/* ── FRAME DETAIL sheet ── the same compact bottom-sheet language as BACKROOM and
+   DARKROOM: grabber, one column, scrolls inside; the print keeps its own aspect. */
+[hidden]{ display:none !important; }
+.fdsheet{ padding-top:12px; }
+.fdhead{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin:2px 2px 10px; }
+.fdno{ font-family:'PC Cond',sans-serif; font-weight:700; font-size:17px; letter-spacing:.06em; color:var(--v4-ink); }
+.fdroll{ font-family:'PC Mono',ui-monospace,monospace; font-size:10px; letter-spacing:.08em; color:var(--v4-sub); margin-top:3px; }
+.fdstate{ flex:0 0 auto; font-family:'PC Mono',ui-monospace,monospace; font-size:10px; letter-spacing:.1em; border:1px solid var(--v4-line); border-radius:999px; padding:4px 10px; color:var(--v4-sub); }
+.fdstate.developed{ color:var(--v4-accent); border-color:var(--v4-accent); }
+.fdstate.latent{ color:var(--v4-sub); }
+.fdstate.fogged{ color:var(--v4-sub); border-style:dashed; }
+.fdphoto{ position:relative; border-radius:12px; overflow:hidden; background:#0d0b09; margin:0 0 12px; }
+.fdphoto img{ display:block; width:100%; height:auto; max-height:46vh; object-fit:contain; background:#0d0b09; }
+.fdlatent{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:26px 18px; background:linear-gradient(160deg,#7c4a26,#452a18); }
+.fdln{ font-family:'PC Cond',sans-serif; font-weight:700; font-size:13px; letter-spacing:.14em; color:#e8dcc9; }
+.fdld{ font-size:11px; line-height:1.5; color:#cfc5b4; text-align:center; }
+.fdmeta{ display:flex; flex-direction:column; gap:7px; margin:0 2px 14px; }
+.fdrow{ display:flex; gap:10px; align-items:baseline; }
+.fk{ flex:0 0 88px; font-family:'PC Mono',ui-monospace,monospace; font-size:9px; letter-spacing:.1em; color:var(--v4-sub); }
+.fv{ font-size:12px; line-height:1.5; color:var(--v4-ink); min-width:0; word-break:break-word; }
+.fdfacts{ display:flex; gap:8px; align-items:stretch; }
+.fdfav,.fdview{ flex:1; min-height:44px; border:1px solid var(--v4-line); border-radius:12px; background:var(--v4-card); color:var(--v4-ink); font-family:'PC Cond',sans-serif; font-weight:700; font-size:11px; letter-spacing:.08em; cursor:pointer; }
+.fdfav.on{ border-color:var(--v4-accent); color:var(--v4-accent); }
+.fdok{ flex:1; min-height:44px; }
+
+/* ── APPEARANCE segmented control (Settings) ── */
+.seg{ display:grid; grid-template-columns:1fr 1fr; gap:4px; border:1px solid var(--v4-line); border-radius:12px; padding:4px; background:var(--v4-card); }
+.segopt{ min-height:40px; border:0; border-radius:9px; background:transparent; color:var(--v4-sub); font-family:'PC Cond',sans-serif; font-weight:700; font-size:11px; letter-spacing:.12em; cursor:pointer; }
+.segopt.on{ background:var(--v4-accent); color:#fff7ef; }

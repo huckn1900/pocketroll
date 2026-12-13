@@ -115,7 +115,7 @@ async function archiveRoll(){
   await Promise.all(state.frames.map(frameReady));
   const frames = [];
   for (const f of state.frames){
-    const rf = { u: f.url, t: f.t || await thumbOf(f.url), fav: false, ...(f.meta ? { meta: f.meta } : {}) };
+    const rf = { u: f.url, t: f.t || await thumbOf(f.url), fav: !!f.fav, ...(f.meta ? { meta: f.meta } : {}) };
     /* The encoded Blobs ride along as hidden handles — not record data: the next write stores
        the image again from them, and no serialization of a record ever sees a Blob or a URL. */
     if (f.blob instanceof Blob) Object.defineProperty(rf, 'blob', { value: f.blob, enumerable: false });

@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#D8C9A9">
+<meta name="theme-color" id="metaTheme" content="#D8C9A9">
 <title>PocketRoll 35</title>
+<script>/* the appearance is read before the first paint: a night preference must never
+   flash a cream page on launch. The settings write the same key. */
+try{ if(localStorage.getItem('pocketroll-appearance')==='night') document.documentElement.setAttribute('data-theme','night'); }catch(e){}</script>
 <!-- the installed app's label: this title and the manifest name/short_name must read alike -->
 <meta name="apple-mobile-web-app-title" content="PocketRoll 35">
 <link rel="manifest" href="manifest.webmanifest">
@@ -17,7 +20,7 @@
    --sub on cream is a warm dark grey that passes 4.5:1 for small print, and every
    secondary line on a dark card uses --dim (#a99a82) instead of #8a8072. */
 :root{
-  --cream:#D8C9A9; --dark:#24211D; --ink:#39342D; --sub:#574f45; --red:#D94B37;
+  --cream:#D8C9A9; --dark:#24211D; --ink:#39342D; --sub:#574f45; --red:#D94B37; --hair:#B8A88F; --on-dark:#E8DCC9; --on-dark2:#CFC5B4; --edge:#4A4238; --inp:#2E2822; --done:#6D6455; color-scheme:light;
   --led:#ff5138; --latent:#2b2013; --dim:#a99a82; --dimmer:#998f7d;
   /* The counter plate owns a fixed, responsive width and its number is derived from that
      width (see .counter .num) — the digits scale with the panel and can never overflow it.
@@ -68,7 +71,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .leader::before{top:2px}.leader::after{bottom:2px}
 /* the wordmark is the header's, printed larger on the dark ground; the format number is the
    accent here too, exactly as in the app header */
-.leader .mark{font-size:19px;font-weight:700;letter-spacing:.06em;color:#e8dcc9;text-align:center}
+.leader .mark{font-size:19px;font-weight:700;letter-spacing:.06em;color:var(--on-dark);text-align:center}
 .leader .mark .num{color:var(--red)}
 .bootline{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;
   font-family:'PC Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.14em;color:var(--dim)}
@@ -93,7 +96,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .head .right{display:flex;align-items:baseline;gap:12px}
 .head .tag{font-size:9px;letter-spacing:.16em;color:var(--sub)}
 /* one labelled entry instead of a glyph nobody knows: settings lives in the header */
-.headbtn{background:none;border:1px solid #b8a88f;color:var(--ink);border-radius:8px;padding:6px 10px;
+.headbtn{background:none;border:1px solid var(--hair);color:var(--ink);border-radius:8px;padding:6px 10px;
   font-family:'PC Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.16em;cursor:pointer}
 .headbtn:active{background:#c8b795}
 
@@ -250,7 +253,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .vf-warnzone{right:0;bottom:-2px;width:12%;height:3px;opacity:.35;
   background:repeating-linear-gradient(45deg,rgba(255,120,90,.85) 0 2px,transparent 2px 5px)}
 .vf-needle.warn .vf-warnzone{opacity:1}
-.vf-mtick{right:0;bottom:-15px;font-family:'PC Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.08em;color:#cfc5b4}
+.vf-mtick{right:0;bottom:-15px;font-family:'PC Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.08em;color:var(--on-dark2)}
 /* zone-focus indicators printed inside the glass (Trip 35, LC-A, AF35M): the icon shapes are
    undocumented, so they are drawn as plain zone ticks and the ACTIVE one follows the knob —
    a marker that answers the setting the body actually has, never an invented pictograph */
@@ -266,7 +269,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .vf-ticks{left:0;right:0;bottom:-13px;display:flex;justify-content:space-between;
   font-family:'PC Mono',ui-monospace,monospace;font-size:7px;letter-spacing:.04em;color:rgba(233,223,205,.55)}
 .vf-led{left:8%;bottom:7%;display:flex;gap:12px;font-family:'PC Mono',ui-monospace,monospace;
-  font-size:9px;letter-spacing:.08em;color:#cfc5b4}
+  font-size:9px;letter-spacing:.08em;color:var(--on-dark2)}
 /* the GR1's shutter digits ride the LEFT EDGE of the finder, not a bottom row (review verbatim) */
 .vf-led.edge{left:4%;top:12%;bottom:auto;flex-direction:column;gap:1px}
 .vf-num.blink{animation:vfblink .55s steps(2,end) infinite}
@@ -284,7 +287,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .vf-overlay .full-only{opacity:0;transition:opacity .18s}
 .vf-stage.full .vf-overlay .full-only{opacity:1}
 .battbar{width:44px;height:5px;border:1px solid #8a8072;border-radius:2px;display:inline-block;vertical-align:middle}
-.battbar i{display:block;height:100%;background:#cfc5b4;border-radius:1px}
+.battbar i{display:block;height:100%;background:var(--on-dark2);border-radius:1px}
 /* glass: a finder is optics, not a screen — restrained vignette and a faint reflection,
    no scanlines (none of these bodies has a display panel to line-scan), and the ground
    screen gets its own grain from .vf-screen */
@@ -322,7 +325,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .shotpeek.on b{opacity:1}
 /* shutter press: the dome travels and the iris flashes — feedback at the finger, not a dialog */
 @keyframes fired{from{transform:scale(.94);
-  box-shadow:inset 0 0 20px rgba(255,255,255,.5), 0 0 0 4px #efe6d3, 0 0 0 8px rgba(57,52,45,.12)}
+  box-shadow:inset 0 0 20px rgba(255,255,255,.5), 0 0 0 4px var(--v4-bg), 0 0 0 8px rgba(57,52,45,.12)}
   to{transform:none}}
 .shutter.fired{animation:fired .26s}
 /* the counter answers the shutter: one short LED blink, then back to its resting tone */
@@ -349,8 +352,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .counter .foot{display:flex;justify-content:space-between;align-items:baseline;gap:4px;
   font-family:'PC Mono',ui-monospace,monospace;font-size:8px;letter-spacing:.13em;color:var(--dim)}
 /* a finished roll reads empty on purpose: 00 is a state, not a broken number */
-.counter.done .num{color:#6d6455}
-.counter.done .foot{color:#6d6455}
+.counter.done .num{color:var(--done)}
+.counter.done .foot{color:var(--done)}
 /* The nameplate matches the counter plate's height and its own edges, and it prints like an
    instrument, not a column of loosely pinned text: the label sits at the top on the same line
    as FRAMES LEFT, the model prints directly under it, and the loaded film row pins to the
@@ -359,7 +362,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
    the model drift away from its label and turned three printed lines into a floating stack. */
 .plate{background:var(--dark);border-radius:12px;padding:9px 11px;display:flex;flex-direction:column}
 .plate .lbl{font-family:'PC Mono',ui-monospace,monospace;font-size:8px;letter-spacing:.18em;color:var(--dim);line-height:1.1}
-.plate .model{font-family:'PC Cond',sans-serif;font-size:14px;font-weight:700;letter-spacing:.05em;color:#efe6d3;line-height:1.1;margin-top:6px}
+.plate .model{font-family:'PC Cond',sans-serif;font-size:14px;font-weight:700;letter-spacing:.05em;color:var(--on-dark);line-height:1.1;margin-top:6px}
 /* the film row is the plate's bottom edge: the film name and its ISO print on one shared
    baseline (not centred against each other's boxes), the can glyph floats centred against that
    line, and a long name ellipsises inside its own column so the ISO — a fixed readout — is
@@ -388,14 +391,14 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
    a small travel plus a deeper inner shadow, no offset drop shadow that reads as off-centre */
 .shutter{width:84px;height:84px;border-radius:50%;border:none;background:var(--red);color:#fff;cursor:pointer;
   box-shadow:inset 0 2px 5px rgba(255,255,255,.26), inset 0 -3px 7px rgba(120,40,28,.3),
-             0 0 0 4px #efe6d3, 0 0 0 8px rgba(57,52,45,.12)}
+             0 0 0 4px var(--v4-bg), 0 0 0 8px rgba(57,52,45,.12)}
 .shutter:active{transform:translateY(2px);
-  box-shadow:inset 0 2px 7px rgba(120,40,28,.35), 0 0 0 4px #efe6d3, 0 0 0 8px rgba(57,52,45,.12)}
+  box-shadow:inset 0 2px 7px rgba(120,40,28,.35), 0 0 0 4px var(--v4-bg), 0 0 0 8px rgba(57,52,45,.12)}
 .shutter svg{width:34px;height:34px;display:block;margin:0 auto}
 /* both side entries are the same square and carry no words — the row is read by its glyphs,
    not by labels. Identical width and height by construction; each one still centres in its own
    half column, so the shutter keeps its exact midpoint between them. */
-.sidebtn{background:var(--dark);color:#e8dcc9;border:1px solid #4a4238;border-radius:12px;
+.sidebtn{background:var(--dark);color:var(--on-dark);border:1px solid var(--edge);border-radius:12px;
   width:56px;height:56px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .sidebtn svg{width:22px;height:22px;display:block}
 /* the deck entry is a two-glyph mark (a body plus the brand's film can), so its art is wider
@@ -423,7 +426,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .strip::before{top:1px}.strip::after{bottom:1px}
 .frames{display:flex;gap:7px;overflow-x:auto;scroll-behavior:smooth;padding:5px 0}
 .frames::-webkit-scrollbar{height:3px}
-.frames::-webkit-scrollbar-thumb{background:#4a4238}
+.frames::-webkit-scrollbar-thumb{background:var(--edge)}
 .frame{width:96px;height:58px;flex:none;border-radius:3px;background:#17120d;position:relative;cursor:pointer}
 .frame.latent{background:linear-gradient(160deg,#2b2013,#221a12);box-shadow:inset 0 0 24px rgba(255,140,60,.08)}
 .frame.developed{background-size:cover;background-position:center}
@@ -482,16 +485,16 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 #deckRollPage h2{font-size:var(--fs-head);letter-spacing:.03em;margin:0 0 8px;text-wrap:balance}
 #filmPreview h2{font-size:25px;letter-spacing:.02em;margin:0 0 8px;text-wrap:balance}
 .closebtn{float:right;background:none;border:none;color:var(--sub);font-size:16px;cursor:pointer}
-.divide{border-top:1px solid #b8a88f;margin:16px 0}
-.darkbtn{width:100%;background:var(--dark);color:#e8dcc9;border:1px solid #4a4238;border-radius:10px;
+.divide{border-top:1px solid var(--hair);margin:16px 0}
+.darkbtn{width:100%;background:var(--dark);color:var(--on-dark);border:1px solid var(--edge);border-radius:10px;
   padding:12px;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.14em;cursor:pointer;margin-top:6px}
 .darkbtn.ready{border-color:var(--red);color:#ffd9c2}
 .darkbtn.small{font-size:10px;padding:9px;color:var(--dim)}
-.item{background:var(--dark);color:#cfc5b4;border-radius:10px;padding:10px 12px;margin-top:7px;display:flex;justify-content:space-between;gap:8px;cursor:pointer}
+.item{background:var(--dark);color:var(--on-dark2);border-radius:10px;padding:10px 12px;margin-top:7px;display:flex;justify-content:space-between;gap:8px;cursor:pointer}
 /* the item in the camera is not merely outlined: it reads as the one in use — a red rail,
    a warmer panel, and its badge says Selected */
 .item.active{border-left:3px solid var(--red);background:#2b2620}
-.item .t{font-size:12px;font-weight:700;letter-spacing:.06em;color:#e8dcc9}
+.item .t{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--on-dark)}
 .item .d{font-size:10px;color:var(--dim);margin-top:2px;font-family:'PC Mono',ui-monospace,monospace}
 /* a third, quieter line exists only when it adds information (a lab the category does not
    imply, a retired stock) — dimmer, so the name stays the loudest thing in the list */
@@ -528,7 +531,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
   background:repeating-linear-gradient(90deg,var(--red) 0 11px,transparent 11px 19px);opacity:.4}
 .manualcover::before{top:3px}.manualcover::after{bottom:3px}
 .manualcover .kick{font-family:'PC Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.2em;color:var(--dim)}
-.manualcover .mk{font-size:17px;font-weight:700;letter-spacing:.06em;color:#e8dcc9;text-align:center;margin-top:9px}
+.manualcover .mk{font-size:17px;font-weight:700;letter-spacing:.06em;color:var(--on-dark);text-align:center;margin-top:9px}
 .manualcover .mk .num{color:var(--red)}
 .manualcover .sub{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.12em;
   color:var(--dim);text-align:center;margin-top:10px;line-height:1.7}
@@ -539,7 +542,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .mkrow .b,.mkbody p,.mkdef .v,.mkclosing{font-size:11px;font-weight:700;line-height:1.75;color:var(--ink)}
 .mkbody p{margin:0 0 9px}
 /* the control table: the term in mono, its line under it, divided like a printed spec sheet */
-.mkdef{border-top:1px solid #b8a88f;padding:9px 0 7px}
+.mkdef{border-top:1px solid var(--hair);padding:9px 0 7px}
 .mkdef .k{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.14em;color:var(--ink)}
 .mkdef .v{margin-top:4px;color:var(--sub)}
 .mkclosing{margin:0 0 9px}
@@ -554,13 +557,13 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .roll-card.incamera{border-left:3px solid var(--red)}
 /* switching stock asks what happens to latent frames — a camera offers two answers:
    develop the roll, or open the back door. Nothing is discarded silently. */
-.swapgate,.restoreplan{background:#2f2924;border:1px solid #4a4238;border-radius:10px;padding:10px;margin-top:8px}
+.swapgate,.restoreplan{background:#2f2924;border:1px solid var(--edge);border-radius:10px;padding:10px;margin-top:8px}
 .swapgate .note,.restoreplan .note{margin:0 0 8px;color:var(--dim)}
 /* a system notice, not a feature entry: the app says a newer build exists, and reloading is
    the user's own choice */
 .updatebar{position:fixed;top:0;left:0;right:0;display:none;background:var(--dark);color:#ffd9c2;
   font-family:'PC Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.12em;text-align:center;
-  padding:8px;cursor:pointer;z-index:60;border-bottom:1px solid #4a4238}
+  padding:8px;cursor:pointer;z-index:60;border-bottom:1px solid var(--edge)}
 /* One badge component for cameras and films alike — a card states its relation to the camera
    in exactly one place, and the words never contradict each other:
    Selected (in the camera now · red) · Available (selectable now · green) ·
@@ -570,13 +573,13 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
    Round 36: the badge is compact metadata, not a column. It sizes to its own words, sits on
    the card's last line flush right, and gives the film's own information the width instead. */
 .stchip{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;font-weight:500;letter-spacing:.04em;
-  padding:4px 7px;border-radius:5px;border:1px solid #4a4238;color:var(--dim);
+  padding:4px 7px;border-radius:5px;border:1px solid var(--edge);color:var(--dim);
   white-space:nowrap;flex:none;margin-left:auto}
 .stchip.avail{color:#93b87c;border-color:#4d6b3f}
 .stchip.unlock{color:#93b87c;border-color:#4d6b3f;background:#232b20}
 .stchip.sel{color:#ffd9c2;border-color:var(--red);background:#3d2820}
 .stchip.lock{color:#c9a45a;border-color:#7a5a3a;background:#33291d}
-.stchip.soon{color:var(--dim);border-color:#4a4238;background:#2e2822}
+.stchip.soon{color:var(--dim);border-color:#4a4238;background:var(--inp)}
 /* the last line of a card: the stock's colour identity on the left, its relation to the camera
    on the right. One line, both shelves, the same right edge — the identity line above it is
    never squeezed by it. */
@@ -603,7 +606,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 /* the description is prose, so it wraps to two lines rather than cutting words mid-sentence;
    #cfc5b4 is the body tone on a dark panel — same tone as a small button's own label */
 .item.filmitem .d.vibe,.item.camitem .d.vibe{font-size:12px;letter-spacing:0;line-height:1.5;
-  margin-top:6px;color:#cfc5b4;font-family:var(--prose);font-weight:400;white-space:normal;
+  margin-top:6px;color:var(--on-dark2);font-family:var(--prose);font-weight:400;white-space:normal;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* narrow phones: the rails shrink together and the description still wraps — nothing scrolls
    horizontally, no status is ever cut off, and the name keeps the widest track */
@@ -649,7 +652,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
    tracking, ink (it carries information on a cream page). */
 .brandline{font-family:var(--prose),sans-serif;font-size:13px;letter-spacing:0;color:var(--sub);margin:2px 0 8px}
 .brandcap{font-family:'PC Cond',sans-serif;font-weight:700;font-size:17px;letter-spacing:.03em;color:var(--ink);
-  margin:14px 0 1px;border-top:1px solid #b8a88f;padding-top:8px}
+  margin:14px 0 1px;border-top:1px solid var(--hair);padding-top:8px}
 .brandcap:first-child{border-top:none;padding-top:0;margin-top:4px}
 /* film preview page: samples come from the POCKETROLL engine on a neutral body */
 .pvsamples{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
@@ -723,7 +726,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
    never pushes the delete off the card, and every delete ends at the same right edge as the
    text blocks below it. */
 .roll-card .meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;
-  font-size:11px;color:#cfc5b4}
+  font-size:11px;color:var(--on-dark2)}
 .roll-card .meta>span:first-child{grid-column:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .roll-card .sub{font-family:'PC Mono',ui-monospace,monospace;font-size:9px;color:var(--dim);
   grid-column:1;justify-self:start;white-space:normal}
@@ -736,8 +739,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
    box sits at the card's right content edge like every other block in this record. */
 .delbtn{grid-column:2;grid-row:1;justify-self:end;min-width:62px;text-align:center;
   font-family:'PC Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.1em;
-  background:none;border:1px solid #4a4238;color:var(--dim);padding:4px 7px;border-radius:6px;cursor:pointer}
-.delbtn.armed{background:#cfc5b4;color:var(--dark);border-color:#cfc5b4}
+  background:none;border:1px solid var(--edge);color:var(--dim);padding:4px 7px;border-radius:6px;cursor:pointer}
+.delbtn.armed{background:var(--on-dark2);color:var(--dark);border-color:var(--on-dark2)}
 .roll-card .mini{display:flex;gap:4px;margin-top:7px;overflow:hidden}
 .roll-card .mini img{width:52px;height:34px;object-fit:cover;border-radius:2px}
 .roll-card .rollmeta{font-family:'PC Mono',ui-monospace,monospace;font-size:9px;color:var(--dim);margin-top:6px;letter-spacing:.03em}
@@ -745,8 +748,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
    its own two-tab row — the equal-column grid below belongs to the archive sheet only. */
 .tabs{display:flex;gap:6px;margin:10px 0 4px}
 .tab{font-family:'PC Cond',sans-serif;font-size:10px;letter-spacing:.12em;padding:8px 12px;border-radius:8px;
-  background:#2e2822;border:1px solid #4a4238;color:var(--dim);cursor:pointer;text-align:center}
-.tab.on{background:var(--dark);border-color:#cfc5b4;color:#e8dcc9}
+  background:var(--inp);border:1px solid var(--edge);color:var(--dim);cursor:pointer;text-align:center}
+.tab.on{background:var(--dark);border-color:var(--on-dark2);color:var(--on-dark)}
 /* the film shelf carries six tabs — All Films · Color · B&W · Medium · Cine Neg · Collection.
    Round 49 (typography): category names are Sentence case — a filter is read, not stamped;
    the condensed face stays, tracking goes quiet. At phone width they flow to a second line
@@ -760,14 +763,14 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 #galleryModal .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #galleryModal .tab{width:100%}
 .chip{grid-column:1;font-family:'PC Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.1em;
-  padding:8px 10px;border-radius:8px;background:#2e2822;border:1px solid #4a4238;color:var(--dim);
+  padding:8px 10px;border-radius:8px;background:var(--inp);border:1px solid var(--edge);color:var(--dim);
   cursor:pointer;text-align:center}
 .chip.on{border-color:var(--red);color:#ffd9c2}
 /* flattened frame grid (ALL FRAMES) */
 .framecell{position:relative;background:var(--dark);border-radius:8px;margin-top:8px;overflow:hidden}
 .framecell img{width:100%;display:block;cursor:zoom-in}
 .favbtn,.dlbtn{position:absolute;top:10px;font-size:13px;width:30px;height:30px;border-radius:8px;
-  background:rgba(36,33,29,.82);border:1px solid #4a4238;color:var(--dim);cursor:pointer;font-family:'PC Mono',monospace}
+  background:rgba(36,33,29,.82);border:1px solid var(--edge);color:var(--dim);cursor:pointer;font-family:'PC Mono',monospace}
 /* both controls sit on the same inset as the caption text below, so a frame's boxes line up */
 .favbtn{right:10px}.dlbtn{right:44px}
 .favbtn.on{border-color:var(--red);color:#ffd9c2}
@@ -775,31 +778,31 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 /* roll record fields */
 .rollmeta{margin:8px 0 10px;border:1px solid #3a332b;border-radius:10px;padding:6px 10px;background:var(--dark)}
 .rollmeta .mrow{display:flex;justify-content:space-between;font-family:'PC Mono',ui-monospace,monospace;
-  font-size:10px;color:#cfc5b4;padding:3px 0;letter-spacing:.04em}
+  font-size:10px;color:var(--on-dark2);padding:3px 0;letter-spacing:.04em}
 .rollmeta .mrow span:first-child{color:var(--dim)}
-.rollnotes{width:100%;background:#2e2822;border:1px solid #4a4238;border-radius:10px;color:#e8dcc9;
+.rollnotes{width:100%;background:var(--inp);border:1px solid var(--edge);border-radius:10px;color:var(--on-dark);
   font-family:'PC Mono',ui-monospace,monospace;font-size:11px;padding:9px 10px;margin:0 0 10px}
-.rollnotes:focus{border-color:#cfc5b4;outline:none}
+.rollnotes:focus{border-color:var(--on-dark2);outline:none}
 /* ---------- controls of the body in hand ----------
    Physical parts, not generic settings: a rotary dial with a needle, a lever with detents,
    a knob that clicks through stops. They appear ONLY on bodies whose profile declares them
    (cameras.json ev_comp / self_timer / focus_sys) — a body that never had one offers nothing.
    Cream-on-dark deck parts; the needle is cream because red belongs to the shutter alone. */
-.ctlblock{border-top:1px solid #4a4238;margin-top:14px;padding-top:12px}
+.ctlblock{border-top:1px solid var(--edge);margin-top:14px;padding-top:12px}
 .ctlhead{font-family:'PC Cond','Roboto Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.16em;color:var(--cream)}
 .ctlrow{display:flex;align-items:center;gap:12px;margin:12px 0 6px}
 .ctlnote{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;color:var(--dim);letter-spacing:.05em;line-height:1.7}
-.evdial{width:56px;height:56px;border-radius:50%;background:#2e2822;border:2px solid #7a6f5e;position:relative;flex:0 0 auto}
-.evdial i{position:absolute;left:50%;top:7px;bottom:50%;width:2px;background:#e8dcc9;border-radius:2px;
+.evdial{width:56px;height:56px;border-radius:50%;background:var(--inp);border:2px solid #7a6f5e;position:relative;flex:0 0 auto}
+.evdial i{position:absolute;left:50%;top:7px;bottom:50%;width:2px;background:var(--on-dark);border-radius:2px;
   transform:translateX(-50%) rotate(var(--ang,0deg));transform-origin:bottom center}
-.ctlbtn{width:34px;height:34px;border-radius:50%;background:#2e2822;border:1px solid #4a4238;
-  color:#cfc5b4;font-family:'PC Mono',ui-monospace,monospace;font-size:14px}
+.ctlbtn{width:34px;height:34px;border-radius:50%;background:var(--inp);border:1px solid var(--edge);
+  color:var(--on-dark2);font-family:'PC Mono',ui-monospace,monospace;font-size:14px}
 .ctlbtn[disabled]{opacity:.4}
-.ctlval{font-family:'PC Mono',ui-monospace,monospace;font-size:17px;color:#e8dcc9;letter-spacing:.06em}
-.ctllever{min-width:92px;background:#2e2822;border:1px solid #4a4238;border-radius:14px;color:#cfc5b4;
+.ctlval{font-family:'PC Mono',ui-monospace,monospace;font-size:17px;color:var(--on-dark);letter-spacing:.06em}
+.ctllever{min-width:92px;background:var(--inp);border:1px solid var(--edge);border-radius:14px;color:var(--on-dark2);
   font-family:'PC Mono',ui-monospace,monospace;font-size:12px;padding:11px 14px;letter-spacing:.12em}
-.ctllever.set{border-color:#cfc5b4;color:#e8dcc9}
-.ctlchip{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.1em;color:#cfc5b4}
+.ctllever.set{border-color:var(--on-dark2);color:var(--on-dark)}
+.ctlchip{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.1em;color:var(--on-dark2)}
 /* ---------- the shooting journal ----------
    A paper card on the dark deck: the notebook belongs to the roll, not to the app. Same ink
    fields the record sheets use; no new colors, no new tokens.
@@ -812,11 +815,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .journalcard .jhint{font-family:var(--prose);font-size:12px;color:var(--sub);margin:6px 0 10px;line-height:1.5}
 .jrow{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px;align-items:baseline;margin-bottom:10px}
 .jrow span{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;color:var(--sub);letter-spacing:.12em}
-.jrow input,.jrow textarea{width:100%;background:#2e2822;border:1px solid #4a4238;border-radius:10px;
-  color:#e8dcc9;padding:9px;font-family:var(--prose);font-size:13px;line-height:1.4}
+.jrow input,.jrow textarea{width:100%;background:var(--inp);border:1px solid var(--edge);border-radius:10px;
+  color:var(--on-dark);padding:9px;font-family:var(--prose);font-size:13px;line-height:1.4}
 .jrow input::placeholder,.jrow textarea::placeholder{color:#7c7263}
 .jrow textarea{min-height:64px;resize:vertical;line-height:1.5}
-.jrow input:focus,.jrow textarea:focus{border-color:#cfc5b4;outline:none}
+.jrow input:focus,.jrow textarea:focus{border-color:var(--on-dark2);outline:none}
 .journalcard .darkbtn{margin-top:8px}
 /* ---------- self-timer feedback ----------
    The delay belongs to the pressed shutter, so its lamp and remaining seconds sit on the
@@ -839,7 +842,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .rollcount{display:flex;align-items:baseline;gap:10px;font-family:'PC Mono',ui-monospace,monospace;
   font-size:10px;letter-spacing:.12em;color:var(--dim);margin:6px 0 10px}
 .rollcount b{font-size:26px;font-weight:400;color:var(--led)}
-.rollcount.done b{color:#6d6455}
+.rollcount.done b{color:var(--done)}
 /* one sentence before the tank runs: what the roll goes through, and that it cannot be undone */
 .devnote{font-family:'PC Mono',ui-monospace,monospace;font-size:10px;line-height:1.6;
   color:var(--dimmer);margin:4px 0 10px}
@@ -854,7 +857,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
    centred under their own swatch, in the readable ink, not pushed against the left edge. */
 .legend{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 2px}
 .legend div{text-align:center}
-.legend i{display:block;height:22px;border-radius:3px;border:1px solid #4a4238;margin-bottom:5px}
+.legend i{display:block;height:22px;border-radius:3px;border:1px solid var(--edge);margin-bottom:5px}
 .legend .un{background:#0d0b09}
 .legend .lat{background:linear-gradient(160deg,#7c4a26,#452a18);box-shadow:inset 0 0 14px rgba(255,140,60,.18)}
 .legend .dev{background:#5d8355}
@@ -863,9 +866,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .legend div{font-family:'PC Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.1em;color:var(--sub)}
 .optsw{display:flex;align-items:center;gap:10px;background:var(--dark);color:var(--dim);border-radius:10px;
   padding:10px 12px;margin-top:7px;font-size:11px;letter-spacing:.12em;cursor:pointer}
-.optsw.on{color:#e8dcc9}
+.optsw.on{color:var(--on-dark)}
 .optsw.disabled{opacity:.45}
-.sw{width:34px;height:16px;border-radius:8px;background:#4a4238;position:relative;flex:none}
+.sw{width:34px;height:16px;border-radius:8px;background:var(--edge);position:relative;flex:none}
 .sw::after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#8a8072;transition:.15s}
 .optsw.on .sw{background:#6b4a35}.optsw.on .sw::after{left:20px;background:#ffd9c2}
 
@@ -877,7 +880,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .devbar i{display:block;height:100%;width:0;background:#ff8a3d;border-radius:3px;transition:.6s}
 
 /* toast — above the dock so it never covers the shutter */
-.toast{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);background:#24211d;color:#e8dcc9;
+.toast{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);background:#24211d;color:var(--on-dark);
   font-family:'PC Mono',ui-monospace,monospace;font-size:11px;padding:9px 16px;border-radius:8px;
   opacity:0;pointer-events:none;transition:.25s;z-index:60;letter-spacing:.06em;max-width:90vw}
 .toast.show{opacity:1}
@@ -950,7 +953,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .closebtn{font-size:22px;padding:2px 4px}
 .divide{margin:18px 0}
 .darkbtn{font-size:var(--fs-head);padding:14px;letter-spacing:.12em;margin-top:var(--dgap)}
-.darkbtn.small{font-size:var(--fs-meta);padding:11px;letter-spacing:.08em;color:#cfc5b4}
+.darkbtn.small{font-size:var(--fs-meta);padding:11px;letter-spacing:.08em;color:var(--on-dark2)}
 .rowbtns{gap:10px}
 .item{padding:12px;margin-top:10px}
 .item .t{font-size:var(--fs-body)}
@@ -966,7 +969,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 /* a physical choice shown on a dark panel: the line is body text in the light tone, never the
    caption tone — it has to be read before a button that cannot be undone */
 .swapgate .note,.restoreplan .note{font-family:var(--prose);font-size:var(--fs-meta);font-weight:400;
-  line-height:var(--lh-prose);letter-spacing:0;color:#cfc5b4;margin:0 0 8px}
+  line-height:var(--lh-prose);letter-spacing:0;color:var(--on-dark2);margin:0 0 8px}
 
 /* ── the camera deck ── tabs are thumb-sized buttons; the roll's numbers stay the loudest
    thing on its page; instructions are prose. Blocks sit on one scale, so the page reads as
@@ -1004,7 +1007,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .item.filmitem .d{font-size:var(--fs-label)} /* film identity line is compact technical metadata */
 .item.filmitem .d.op,.item.camitem .d.op{font-size:var(--fs-micro);color:var(--dimmer)}
 .item.filmitem .d.vibe,.item.camitem .d.vibe{font-family:var(--prose);font-size:var(--fs-label);
-  font-weight:400;line-height:var(--lh-prose);letter-spacing:0;margin-top:6px;color:#cfc5b4}
+  font-weight:400;line-height:var(--lh-prose);letter-spacing:0;margin-top:6px;color:var(--on-dark2)}
 .stline{margin-top:10px}
 .stline i{width:14px;height:10px;border-radius:2px}
 .specrow{font-size:var(--fs-label);margin-top:10px;padding-top:10px;letter-spacing:.1em;color:var(--dim)}
@@ -1022,7 +1025,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 /* ── settings ── a switch is a control, so its label is readable body text on a panel that
    stays legible in both states; its track is thumb-sized */
 .optsw{font-family:var(--prose);font-size:var(--fs-body);font-weight:400;letter-spacing:.02em;
-  padding:13px 14px;margin-top:10px;color:#cfc5b4}
+  padding:13px 14px;margin-top:10px;color:var(--on-dark2)}
 .sw{width:40px;height:18px;border-radius:9px}
 .sw::after{width:14px;height:14px;top:2px;left:2px}
 .optsw.on .sw::after{left:24px}
@@ -1058,7 +1061,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 .manualcover .kick{font-size:var(--fs-label);letter-spacing:.2em;color:var(--dim)}
 .manualcover .mk{font-size:24px;margin-top:12px}
 .manualcover .sub{font-family:var(--prose);font-size:var(--fs-meta);font-weight:400;
-  line-height:var(--lh-prose);letter-spacing:0;color:#cfc5b4;margin-top:10px}
+  line-height:var(--lh-prose);letter-spacing:0;color:var(--on-dark2);margin-top:10px}
 .mkbody{margin:6px 0}
 .mkbody p{font-family:var(--prose);font-size:var(--fs-body);font-weight:400;
   line-height:var(--lh-prose);letter-spacing:0;margin:0 0 10px;color:var(--ink)}
@@ -1488,11 +1491,45 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 </div>
 
 <!-- ── SETTINGS page: print options + license ── -->
+<!-- ── FRAME DETAIL: one exposure, told completely. Opens from the film strip (or the
+     archive's prints) and says only what was actually recorded — a latent frame never
+     shows its print, an unexposed cell never pretends, and the gear named is the gear
+     that was in hand at the shutter, not whatever is selected now. ── -->
+<div class="modal" id="frameModal">
+  <div class="sheet navsheet fdsheet">
+    <button class="closebtn" data-close aria-label="close frame details">✕</button>
+    <div class="fdhead">
+      <div>
+        <div class="fdno" id="fdNo">FRAME 00</div>
+        <div class="fdroll" id="fdRoll">—</div>
+      </div>
+      <span class="fdstate" id="fdState">—</span>
+    </div>
+    <div class="fdphoto" id="fdPhotoWrap" hidden>
+      <img id="fdPhoto" alt="developed frame print">
+      <div class="fdlatent" id="fdLatent" hidden><span class="fdln">LATENT</span><span class="fdld">the exposure is on the roll · develop it to reveal the print</span></div>
+    </div>
+    <div class="fdmeta" id="fdMeta"></div>
+    <div class="fdfacts">
+      <button class="fdfav" id="fdFav" hidden>☆ FAVORITE</button>
+      <button class="fdview" id="fdView" hidden>VIEW FULL FRAME</button>
+      <button class="darkbtn fdok" id="fdDone">DONE</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="settingsModal">
   <div class="sheet">
     <button class="closebtn" data-close>✕</button>
     <h2>SETTINGS</h2>
     <div class="note">how the prints come out · licence and pro access</div>
+    <h2>APPEARANCE</h2>
+    <div class="seg" id="segTheme" role="radiogroup" aria-label="appearance">
+      <button class="segopt on" data-th="day" role="radio" aria-checked="true">DAY</button>
+      <button class="segopt" data-th="night" role="radio" aria-checked="false">NIGHT</button>
+    </div>
+    <div class="note">day is the workshop light · night is the darkroom — the camera and every print are untouched by either</div>
+    <div class="divide"></div>
     <h2>PRINT OPTIONS</h2>
     <div class="optsw" id="optDate"><span class="sw"></span>DATE STAMP</div>
     <div class="optsw" id="optFlash"><span class="sw"></span>ON-CAMERA FLASH</div>

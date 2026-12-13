@@ -106,7 +106,7 @@ for (let i = 0; i < TESTS.length; i++) {
   // iPhone home indicator / notch, Android 3-button bar; a page must reserve them.
   await send('Emulation.setSafeAreaInsetsOverride', { insets: insetsFor(d) }).catch(() => {});
   exceptions.length = 0;
-  await send('Page.navigate', { url: `${base}?cam=trip35&film=gold200&autoshot=1&shots=3&date=1&dev=1&_cb=${i}` });
+  await send('Page.navigate', { url: `${base}?cam=trip35&film=gold200&autoshot=1&shots=3&date=1&dev=1&_cb=${i}${process.env.MATRIX_THEME === 'night' ? '&night=1' : ''}` });
   await new Promise(r => setTimeout(r, waitMs));
   const r = await send('Runtime.evaluate', { expression: expr.replace('__INSETS__', JSON.stringify(insetsFor(d))), returnByValue: true, awaitPromise: true });
   const ex = r.result && r.result.exceptionDetails;

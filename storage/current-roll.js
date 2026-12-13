@@ -149,6 +149,7 @@ function restoreCurrentRoll(rec){
     return { url: ub ? trackObjectURL(fr.u) : (fr.u ?? null),
       t: tb ? trackObjectURL(fr.t) : (fr.t || fr.u || null),
       blob: ub ? fr.u : undefined, tblob: tb ? fr.t : undefined,
+      ...(fr.fav ? { fav: true } : {}),
       ...(fr.meta ? { meta: fr.meta } : {}) };
   });
   const cap = Number(rec.capacity) || rollCapacity();

@@ -1116,18 +1116,17 @@ function renderStrip(){
        is, the stock is named once on the instrument plate. Repeating the stock name down
        thirty-six cells was clutter, not edge print (owner review). */
     if (f && dev){
-      el.style.backgroundImage = cssUrl(f.url);
-      el.title = `${state.film?.name || 'frame'} · frame ${i + 1} — tap to print`;
-      el.onclick = () => download(f.url, i + 1);
+      el.title = `${state.film?.name || 'frame'} · frame ${i + 1} — tap for its details`;
+      el.onclick = () => openFrameDetail({ kind: 'camera', i });
     } else if (f){
-      el.title = 'latent image · develop the roll to reveal';
-      // a frame whose original is still encoding previews through its thumbnail — the
-      // exposure happened; the loupe shows what exists this instant
-      el.onclick = () => previewFrame(el, f.url || f.t);
+      el.title = `latent image · develop the roll to reveal`;
+      el.onclick = () => openFrameDetail({ kind: 'camera', i });
     } else if (foggedHere){
       el.title = `frame ${i + 1} · fogged — the back door was opened before this roll was developed`;
+      el.onclick = () => openFrameDetail({ kind: 'camera', i });
     } else {
       el.title = `frame ${i + 1} · not exposed`;
+      el.onclick = () => openFrameDetail({ kind: 'camera', i });
     }
     g.appendChild(el);
   }
@@ -1136,16 +1135,116 @@ function renderStrip(){
      there until the chamber changes again. */
   if (state.frames.length) g.children[state.frames.length - 1]?.classList.add('sel');
 }
-function previewFrame(el, url){
-  /* one frame is under the loupe at a time: the selection hairline moves to the cell you
-     asked for, and renderStrip() drops it when the chamber changes. */
-  for (const s of $('stripFrames').querySelectorAll('.frame.sel')) s.classList.remove('sel');
-  el.classList.add('sel');
-  el.style.backgroundImage = cssUrl(url);
-  el.classList.add('preview');
-  toast('latent preview · develop the roll to reveal');
-  setTimeout(() => { el.classList.remove('preview'); el.style.backgroundImage = ''; }, 1250);
+/* ---------- FRAME DETAIL ----------
+   One exposure, told completely, from the records that exist: the gear named is the gear
+   recorded at the shutter (frame.meta), never whatever the camera holds now; a latent
+   frame never shows its print; an unexposed cell says so. Favorite rides the ONE archive
+   mechanism — the same `fav` field on the same frame record, carried into the archive when
+   the roll develops, so the sheet and FILM ARCHIVE can never disagree. */
+let fdSrc = null;
+function openFrameDetail(src){
+  fdSrc = src;
+  const cam = src.kind === 'camera';
+  const roll = cam ? null : src.roll;
+  const frames = cam ? state.frames : roll.frames;
+  const f = frames[src.i];
+  const cap = cam ? rollCapacity() : roll.frames.length;
+  const dev = cam ? !!(f && (f.developed || state.developed)) : true;
+  const fogged = cam && !f && state.fogged > src.i;
+  const m = (f && f.meta) || null;
+  const state4 = !f ? (fogged ? 'FOGGED' : 'UNEXPOSED') : dev ? 'DEVELOPED' : 'LATENT';
+  $('fdNo').textContent = `FRAME ${String(src.i + 1).padStart(2, '0')} / ${cap}`;
+  $('fdRoll').textContent = cam
+    ? (state.rollId ? `ROLL ${state.rollId.toUpperCase()}` : 'NO ROLL IN CAMERA')
+    : `ROLL ${String(roll.id).toUpperCase()} · ${roll.film || 'unknown stock'}`;
+  const st = $('fdState'); st.textContent = state4; st.className = 'fdstate ' + state4.toLowerCase();
+  /* the print itself: developed frames only, at their own aspect, never cropped */
+  const wrap = $('fdPhotoWrap'), img = $('fdPhoto'), lat = $('fdLatent');
+  wrap.hidden = false;
+  const printUrl = dev ? (cam ? f.url : (f.u || f.url)) : null;
+  if (printUrl){ img.hidden = false; img.src = safeImageURL(printUrl) || printUrl; lat.hidden = true; }
+  else if (!f){ img.hidden = true; lat.hidden = true; wrap.hidden = true; }
+  else { img.hidden = true; lat.hidden = false; }
+  /* metadata rows: only what was recorded. Absent means absent — never invented. */
+  const rows = [];
+  const row = (k, v) => { if (v) rows.push(`<div class="fdrow"><span class="fk">${k}</span><span class="fv">${v}</span></div>`); };
+  if (m && m.ts) row('CAPTURED', new Date(m.ts).toLocaleString());
+  row('CAMERA', m ? esc(m.camName || '') : (cam ? '' : esc(roll.cam || '')));
+  const filmAt = m ? (m.filmName || '') : (cam ? '' : (roll.film || ''));
+  const isoAt = m ? (m.iso || (f && f.iso)) : (cam ? '' : (roll.iso || (f && f.iso)));
+  row('FILM STOCK', filmAt ? esc(filmAt) + (isoAt ? ` · ISO ${isoAt}` : '') : '');
+  if (m && m.ev !== undefined) row('EXPOSURE', `EV ${m.ev > 0 ? '+' : ''}${m.ev} · FLASH ${m.flash || '—'}${m.focus ? ` · ${m.focus}` : ''}`);
+  row('ROLL', cam ? (state.loadedAt ? `LOADED ${fmtDate(state.loadedAt)}` : '') : `${roll.frames.length} frames · LOADED ${fmtDate(roll.loadedAt)} · DEVELOPED ${fmtDate(roll.developedAt)}`);
+  if (!rows.length) rows.push('<div class="fdrow"><span class="fk">RECORD</span><span class="fv">nothing was recorded for this frame</span></div>');
+  $('fdMeta').innerHTML = rows.join('');
+  /* favorite: archive frames toggle the archive record directly; a developed in-camera
+     frame toggles the roll record (carried into the archive at develop time) */
+  const fav = $('fdFav');
+  const showFav = dev && !!f;
+  fav.hidden = !showFav;
+  if (showFav){
+    const on = cam ? !!f.fav : !!f.fav;
+    fav.classList.toggle('on', on);
+    fav.textContent = on ? '★ FAVORITED' : '☆ FAVORITE';
+  }
+  const view = $('fdView');
+  view.hidden = !(cam === false && dev && f);
+  /* same one-sheet-at-a-time rule as the island sheets (openSheet lives in the wiring
+     closure; the frame sheet predates it and says the rule itself) */
+  for (const m of ['deckModal','galleryModal','settingsModal','manualModal',
+                   'backroomModal','darkroomModal','developModal','frameModal']) $(m)?.classList.remove('open');
+  $('frameModal').classList.add('open');
+  /* Android back closes the sheet before it leaves the page */
+  try { history.pushState({ fd: 1 }, ''); } catch {}
 }
+function closeFrameDetail(){
+  const open = $('frameModal').classList.contains('open');
+  closeSheetById('frameModal');
+  fdSrc = null;
+  return open;
+}
+function closeSheetById(id){ const el = $(id); if (el) el.classList.remove('open'); }
+$('fdDone').addEventListener('click', () => closeFrameDetail());
+$('fdFav').addEventListener('click', async () => {
+  if (!fdSrc) return;
+  if (fdSrc.kind === 'archive'){
+    const f = fdSrc.roll.frames[fdSrc.i];
+    f.fav = !f.fav;
+    await updateRoll(fdSrc.roll); renderArchive();
+    $('fdFav').classList.toggle('on', f.fav);
+    $('fdFav').textContent = f.fav ? '★ FAVORITED' : '☆ FAVORITE';
+    toast(f.fav ? 'favorited · it keeps its star on the archive shelf' : 'favorite removed');
+  } else {
+    const f = state.frames[fdSrc.i];
+    if (!f) return;
+    f.fav = !f.fav;
+    await queueSaveRoll();
+    $('fdFav').classList.toggle('on', f.fav);
+    $('fdFav').textContent = f.fav ? '★ FAVORITED' : '☆ FAVORITE';
+  }
+});
+$('fdView').addEventListener('click', () => { if (fdSrc && fdSrc.kind === 'archive') openFrame(fdSrc.roll, fdSrc.i); });
+window.addEventListener('popstate', () => { if ($('frameModal').classList.contains('open')) closeFrameDetail(); });
+
+/* ---------- APPEARANCE (day / night) ----------
+   One attribute on <html>, one token set; the head script restores it before first paint.
+   The engine, the viewfinder glass and every print are untouched by either theme. */
+const THEME_KEY = 'pocketroll-appearance';
+function applyTheme(t, persist){
+  const night = t === 'night';
+  document.documentElement.setAttribute('data-theme', night ? 'night' : 'day');
+  const meta = $('metaTheme'); if (meta) meta.content = night ? '#191B1C' : '#D8C9A9';
+  document.querySelectorAll('#segTheme .segopt').forEach(b => {
+    const on = b.dataset.th === (night ? 'night' : 'day');
+    b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+  if (persist !== false) { try { localStorage.setItem(THEME_KEY, night ? 'night' : 'day'); } catch {} }
+}
+document.querySelectorAll('#segTheme .segopt').forEach(b => {
+  b.addEventListener('click', () => applyTheme(b.dataset.th));
+});
+applyTheme(document.documentElement.getAttribute('data-theme') === 'night' ? 'night' : 'day', false);
+if (new URLSearchParams(location.search).get('night') === '1') applyTheme('night', false);
 function scrollStripToLast(){
   const el = $('stripFrames').children[state.frames.length - 1];
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
@@ -1271,7 +1370,7 @@ function renderArchive(){
         + `<button class="dlbtn" title="download full frame">↓</button>`
         + `<div class="fmeta">${esc(x.r.film)} · FRAME ${x.i + 1} · ${fmtDate(x.r.loadedAt)}${x.f.fav ? ' · ★' : ''}</div>`;
       const im = imgEl(x.f.t || x.f.u, '');
-      if (im) { im.onclick = () => openFrame(x.r, x.i); el.insertBefore(im, el.firstChild); }
+      if (im) { im.onclick = () => openFrameDetail({ kind: 'archive', roll: x.r, i: x.i }); el.insertBefore(im, el.firstChild); }
       el.querySelector('.favbtn').onclick = async (e) => { e.stopPropagation(); x.f.fav = !x.f.fav; await updateRoll(x.r); renderArchive(); };
       el.querySelector('.dlbtn').onclick = (e) => { e.stopPropagation(); downloadFile(x.f.u, `roll_${x.r.id}_frame_${x.i + 1}.jpg`); };
       a.appendChild(el);
@@ -2243,7 +2342,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.3.1';
+const BUILD = 'pocketroll-v4.4';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
