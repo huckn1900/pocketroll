@@ -38,7 +38,10 @@ body{
 .vfcard{
   position:relative;flex:1 1 auto;min-height:0;border-radius:16px;overflow:hidden;background:#0d0b09;
   box-shadow:0 10px 26px rgba(36,31,26,.12), 0 1px 0 rgba(255,255,255,.55);
-  display:flex;flex-direction:column;align-items:stretch;justify-content:center;
+  /* v4.5.7: one coherent frame — the glass sits flush under the card's own top corners
+     (the card clips it), so there is no second rounded edge and no dead void above the
+     image; the surplus of the allocation becomes housing below the control chin */
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
 }
 .vfcard .vf-stage{width:100%;display:block}
 .v4chip{
