@@ -1307,6 +1307,63 @@ function closeFrameDetail(){
 function closeSheetById(id){ const el = $(id); if (el) el.classList.remove('open'); }
 $('fdDone').addEventListener('click', () => closeFrameDetail());
 $('fdClose').addEventListener('click', () => closeFrameDetail());
+
+/* ---------- native interaction guards (v4.5.8) ----------
+   A camera app does not offer browser menus, page magnification or text selection on
+   its chrome. The guards below are scoped: editable fields, the manual and the viewer's
+   own magnifier keep every legitimate gesture, and vertical scrolling is never touched. */
+const EDITABLE_SEL = 'input, textarea, [contenteditable="true"], #manualModal';
+document.addEventListener('contextmenu', (e) => {
+  if (e.target.closest && e.target.closest(EDITABLE_SEL)) return; // text editing keeps its menu
+  e.preventDefault();
+});
+/* iOS Safari fires gesturestart for pinch; the page must not magnify, but the fields and
+   the manual keep their OS behaviour and OS accessibility zoom is a user setting we honour */
+document.addEventListener('gesturestart', (e) => {
+  if (e.target.closest && e.target.closest(EDITABLE_SEL)) return;
+  e.preventDefault();
+});
+/* the full-frame viewer's own magnifier: pinch and double-tap on the print scale and pan
+   it — the app's zoom, kept separate from the browser page zoom the viewport now forbids.
+   A clean tap still means "download the print", exactly as before. */
+(() => {
+  let scale = 1, tx = 0, ty = 0, startD = 0, startS = 1, panning = false, px = 0, py = 0, moved = 0, lastTap = 0, onImg = false;
+  const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const apply = (img) => { img.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`; };
+  const reset = (img) => { scale = 1; tx = 0; ty = 0; if (img) img.style.transform = ''; };
+  document.addEventListener('touchstart', (e) => {
+    const img = e.target.closest && e.target.closest('#rollGrid img');
+    onImg = !!img;
+    if (!img) return;
+    if (e.touches.length === 2){ startD = dist(e.touches); startS = scale; e.preventDefault(); }
+    else if (e.touches.length === 1){
+      panning = true; px = e.touches[0].clientX; py = e.touches[0].clientY; moved = 0;
+      const now = Date.now();
+      if (now - lastTap < 320){ // double tap: toggle the magnifier on the print itself
+        lastTap = 0;
+        if (scale > 1) reset(img);
+        else { scale = 2.5; apply(img); }
+        e.preventDefault();
+      } else lastTap = now;
+    }
+  }, { passive: false });
+  document.addEventListener('touchmove', (e) => {
+    if (!onImg) return;
+    const img = e.target.closest && e.target.closest('#rollGrid img');
+    if (!img) return;
+    if (e.touches.length === 2 && startD > 0){
+      scale = Math.min(4, Math.max(1, startS * (dist(e.touches) / startD)));
+      apply(img); e.preventDefault();
+    } else if (e.touches.length === 1 && panning && scale > 1){
+      const dx = e.touches[0].clientX - px, dy = e.touches[0].clientY - py;
+      moved += Math.abs(dx) + Math.abs(dy);
+      px = e.touches[0].clientX; py = e.touches[0].clientY;
+      tx += dx; ty += dy;
+      apply(img); e.preventDefault();
+    }
+  }, { passive: false });
+  document.addEventListener('touchend', () => { panning = false; startD = 0; onImg = false; });
+})();
 $('fdFav').addEventListener('click', async () => {
   if (!fdSrc) return;
   if (fdSrc.kind === 'archive'){
@@ -1392,6 +1449,7 @@ function imgEl(url, alt){
   const src = safeImageURL(url);
   if (!src) return null;
   const img = document.createElement('img'); img.src = src; img.alt = alt || '';
+  img.draggable = false; // interface images never drag; the print manages itself by tap
   return img;
 }
 /* The strip of contact prints at the bottom of a record: prints that cannot be shown are left
@@ -2500,7 +2558,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.5.7';
+const BUILD = 'pocketroll-v4.5.8';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW

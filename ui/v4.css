@@ -523,3 +523,26 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 #settingsModal .closebtn{color:var(--on-dark)}
 /* the segmented track sits on the page tone, not a floating white card */
 #settingsModal .seg{background:var(--v4-bg)}
+
+/* ── NATIVE INTERACTION (v4.5.8): a camera app does not behave like a page. Selection,
+   tap highlight, long-press callouts and image dragging belong to the OS, not to the
+   interface; editable fields, the manual and the viewer's own magnifier keep theirs. ── */
+body{
+  -webkit-user-select:none; user-select:none;
+  -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
+}
+/* editable and copyable content stays fully selectable, keyboard and OS included */
+input, textarea, [contenteditable="true"], #manualModal, #manualModal *{
+  -webkit-user-select:text; user-select:text; -webkit-touch-callout:default;
+}
+/* interface images never drag out of the sheet they live in */
+img{ -webkit-user-drag:none; user-drag:none; }
+/* camera surfaces and controls: one tap, one action — no double-tap magnification,
+   panning and scrolling stay untouched */
+.vfcard, .v4band, .v4island, .v4qrow, .v4stripwrap, .v4frames,
+button, .v4btn, .v4q, .sidebtn, .frame, .segopt, .sact, .swx, .v4chip{
+  touch-action:manipulation;
+}
+/* the full-frame viewer owns its own magnifier: the browser must not steal the gesture */
+#rollGrid{ touch-action:none; }
+#rollGrid img{ touch-action:none; -webkit-user-select:none; user-select:none; transform-origin:center center; }
