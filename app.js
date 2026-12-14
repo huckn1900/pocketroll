@@ -1207,16 +1207,27 @@ function openFrameDetail(src){
   const fogged = cam && !f && state.fogged > src.i;
   const m = (f && f.meta) || null;
   const state4 = !f ? (fogged ? 'FOGGED' : 'UNEXPOSED') : dev ? 'DEVELOPED' : 'LATENT';
-  $('fdNo').textContent = `FRAME ${String(src.i + 1).padStart(2, '0')} / ${cap}`;
-  $('fdRoll').textContent = cam
-    ? (state.rollId ? `ROLL ${state.rollId.toUpperCase()}` : 'NO ROLL IN CAMERA')
-    : `ROLL ${String(roll.id).toUpperCase()} · ${roll.film || 'unknown stock'}`;
+  /* the header speaks in human terms — stock and loaded date — while the internal roll id
+     stays in the data structure where it belongs; the title is the frame, nothing else */
+  const hm = (f && f.meta) || null;
+  const filmName = cam ? (state.film && (state.film.name || state.film.brand)) : (roll.film || '');
+  const loadedAt = cam ? state.loadedAt : roll.loadedAt;
+  $('fdKick').textContent = !cam
+    ? `${(roll.film || 'UNKNOWN STOCK').toUpperCase()} · LOADED ${roll.loadedAt ? fmtDate(roll.loadedAt) : '—'}`
+    : (state.rollId
+      ? `${(filmName || 'UNKNOWN STOCK').toUpperCase()} · LOADED ${loadedAt ? fmtDate(loadedAt) : '—'}`
+      /* the roll has left the camera but the frame still knows its spool and its date */
+      : ((hm && hm.ts)
+        ? `${(hm.filmName || filmName || 'UNKNOWN STOCK').toUpperCase()} · EXPOSED ${fmtDate(hm.ts)}`
+        : 'NO ROLL IN CAMERA'));
+  $('fdNo').textContent = `Frame ${String(src.i + 1).padStart(2, '0')} / ${cap}`;
   const st = $('fdState'); st.textContent = state4; st.className = 'fdstate ' + state4.toLowerCase();
   /* the frame preview itself: every exposed frame carries its thumb the moment the shutter
      lands, so a latent frame shows its preview under the latent wash — the exposure is real,
      the print simply is not revealed yet; unexposed and fogged frames keep an honest empty */
-  const wrap = $('fdPhotoWrap'), img = $('fdPhoto'), note = $('fdNote');
+  const wrap = $('fdPhotoWrap'), img = $('fdPhoto'), note = $('fdNote'), capEl = $('fdCap');
   const previewUrl = f ? (cam ? (f.url || f.t) : (f.u || f.url || f.t)) : null;
+  wrap.classList.toggle('fog', state4 === 'FOGGED');
   if (previewUrl){
     wrap.hidden = false;
     img.hidden = false;
@@ -1224,25 +1235,43 @@ function openFrameDetail(src){
     const lat = !dev;
     img.classList.toggle('fdlat', lat);
     wrap.classList.toggle('fdlat', lat);
-    note.hidden = !lat;
+    capEl.hidden = !lat;
+    note.hidden = true;
+  } else if (state4 === 'FOGGED'){
+    /* the honest damaged-state presentation: the hatch plate, never an invented photograph */
+    wrap.hidden = false; img.hidden = true; capEl.hidden = true;
+    note.hidden = false;
+    note.textContent = 'exposed, then fogged by an open back · this frame is lost';
   } else if (!f){
-    wrap.hidden = true; img.hidden = true; note.hidden = true;
+    wrap.hidden = true; img.hidden = true; capEl.hidden = true;
+    note.hidden = false;
+    note.textContent = 'no exposure on this frame yet';
   } else {
     /* the exposure happened but nothing could be written — an honest mark, no pretence */
-    wrap.hidden = false; img.hidden = true; wrap.classList.remove('fdlat'); note.hidden = false;
+    wrap.hidden = false; img.hidden = true; wrap.classList.remove('fdlat'); capEl.hidden = true;
+    note.hidden = false;
+    note.textContent = 'preview unavailable · the exposure was recorded';
   }
-  /* metadata rows: only what was recorded. Absent means absent — never invented. */
-  const rows = [];
-  const row = (k, v) => { if (v) rows.push(`<div class="fdrow"><span class="fk">${k}</span><span class="fv">${v}</span></div>`); };
-  if (m && m.ts) row('CAPTURED', new Date(m.ts).toLocaleString());
-  row('CAMERA', m ? esc(m.camName || '') : (cam ? '' : esc(roll.cam || '')));
-  const filmAt = m ? (m.filmName || '') : (cam ? '' : (roll.film || ''));
-  const isoAt = m ? (m.iso || (f && f.iso)) : (cam ? '' : (roll.iso || (f && f.iso)));
-  row('FILM STOCK', filmAt ? esc(filmAt) + (isoAt ? ` · ISO ${isoAt}` : '') : '');
-  if (m && m.ev !== undefined) row('EXPOSURE', `EV ${m.ev > 0 ? '+' : ''}${m.ev} · FLASH ${m.flash || '—'}${m.focus ? ` · ${m.focus}` : ''}`);
-  row('ROLL', cam ? (state.loadedAt ? `LOADED ${fmtDate(state.loadedAt)}` : '') : `${roll.frames.length} frames · LOADED ${fmtDate(roll.loadedAt)} · DEVELOPED ${fmtDate(roll.developedAt)}`);
-  if (!rows.length) rows.push('<div class="fdrow"><span class="fk">RECORD</span><span class="fv">nothing was recorded for this frame</span></div>');
-  $('fdMeta').innerHTML = rows.join('');
+  /* precision grid: only what this frame recorded at the shutter — never the camera's or
+     the shelf's current settings; a missing field simply does not print a cell */
+  const cell = (k, v, wide) => v ? `<div class="fdcell${wide ? ' wide' : ''}"><span class="fk">${k}</span><span class="fv">${v}</span></div>` : '';
+  const stockAt = hm ? (hm.filmName || '') : (cam ? '' : (roll.film || ''));
+  const isoAt = hm ? (hm.iso || (f && f.iso)) : (cam ? '' : (roll.iso || (f && f.iso)));
+  const cells = [
+    cell('CAMERA', hm ? esc(hm.camName || '') : (cam ? '' : esc(roll.cam || ''))),
+    cell('FILM STOCK', stockAt ? esc(stockAt) : ''),
+    cell('ISO', isoAt ? String(isoAt) : ''),
+    cell('EXPOSURE', hm && hm.ev !== undefined ? `EV ${hm.ev > 0 ? '+' : ''}${hm.ev}` : ''),
+    cell('FLASH', hm ? (hm.flash || '—') : ''),
+    cell('FOCUS', hm ? (hm.focus || '') : ''),
+    cell('CAPTURED', hm && hm.ts ? esc(new Date(hm.ts).toLocaleString()) : '', true),
+    cell('ROLL', cam
+      ? (state.loadedAt ? `LOADED ${fmtDate(state.loadedAt)} · ${state.frames.length} EXPOSED` : '')
+      : `${roll.frames.length} FRAMES · LOADED ${fmtDate(roll.loadedAt)}${roll.developedAt ? ` · DEVELOPED ${fmtDate(roll.developedAt)}` : ''}`, true),
+  ].filter(Boolean);
+  $('fdMeta').innerHTML = cells.length
+    ? `<div class="fdgrid">${cells.join('')}</div>`
+    : '<div class="fdgrid"><div class="fdcell wide"><span class="fk">RECORD</span><span class="fv">nothing was recorded for this frame</span></div></div>';
   /* favorite: archive frames toggle the archive record directly; a developed in-camera
      frame toggles the roll record (carried into the archive at develop time) */
   const fav = $('fdFav');
@@ -1277,6 +1306,7 @@ function closeFrameDetail(){
 }
 function closeSheetById(id){ const el = $(id); if (el) el.classList.remove('open'); }
 $('fdDone').addEventListener('click', () => closeFrameDetail());
+$('fdClose').addEventListener('click', () => closeFrameDetail());
 $('fdFav').addEventListener('click', async () => {
   if (!fdSrc) return;
   if (fdSrc.kind === 'archive'){
@@ -2470,7 +2500,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.5.5';
+const BUILD = 'pocketroll-v4.5.6';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW

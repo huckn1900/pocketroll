@@ -1512,25 +1512,33 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
      that was in hand at the shutter, not whatever is selected now. ── -->
 <div class="modal" id="frameModal">
   <div class="sheet navsheet fdsheet">
-    <button class="closebtn" data-close aria-label="close frame details">✕</button>
     <div class="fdhead">
       <div>
-        <div class="fdno" id="fdNo">FRAME 00</div>
-        <div class="fdroll" id="fdRoll">—</div>
+        <div class="fdkick" id="fdKick">—</div>
+        <div class="fdno" id="fdNo">Frame 00</div>
       </div>
-      <span class="fdstate" id="fdState">—</span>
+      <div class="fdhr">
+        <span class="fdstate" id="fdState">—</span>
+        <button class="closebtn" data-close aria-label="close frame details">✕</button>
+      </div>
     </div>
     <div class="fdphoto" id="fdPhotoWrap" hidden>
       <img id="fdPhoto" alt="frame preview">
+      <span class="fdcap" id="fdCap" hidden>Preview · Undeveloped</span>
     </div>
-    <!-- v4.5.5: the latent state speaks in one quiet line under the preview instead of a
-         heavy message block; the header chip still names the state -->
-    <div class="fdnote" id="fdNote" hidden>exposed on the roll · develop it to reveal the print</div>
+    <!-- v4.5.6: the caption on the preview names an undeveloped frame where the eye lands;
+         the quiet line under it covers unexposed, fogged and unavailable states -->
+    <div class="fdnote" id="fdNote" hidden></div>
     <div class="fdmeta" id="fdMeta"></div>
     <div class="fdfacts">
-      <button class="fdfav" id="fdFav" hidden>☆ FAVORITE</button>
-      <button class="fdview" id="fdView" hidden>VIEW FULL FRAME</button>
-      <button class="darkbtn fdok" id="fdDone">DONE</button>
+      <div class="fdfl">
+        <button class="v4btn ghost" id="fdFav" hidden>☆ FAVORITE</button>
+        <button class="v4btn ghost" id="fdView" hidden>VIEW FULL FRAME</button>
+      </div>
+      <div class="fdfr">
+        <button class="v4btn ghost" id="fdClose">CLOSE</button>
+        <button class="v4btn primary" id="fdDone">DONE</button>
+      </div>
     </div>
   </div>
 </div>

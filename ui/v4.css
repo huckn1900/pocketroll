@@ -390,28 +390,40 @@ button.v4chip{pointer-events:auto;cursor:pointer}
    DARKROOM: grabber, one column, scrolls inside; the print keeps its own aspect. */
 [hidden]{ display:none !important; }
 .fdsheet{ padding-top:12px; }
-.fdhead{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin:2px 2px 10px; }
-.fdno{ font-family:'PC Cond',sans-serif; font-weight:700; font-size:17px; letter-spacing:.06em; color:var(--v4-ink); }
-.fdroll{ font-family:'PC Mono',ui-monospace,monospace; font-size:10px; letter-spacing:.08em; color:var(--v4-sub); margin-top:3px; }
+/* v4.5.6: compact editorial header — human roll kicker, frame title, badge + close right */
+#frameModal .closebtn{ position:static; top:auto; right:auto; }
+.fdhead{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin:2px 2px 12px; }
+.fdkick{ font-family:'PC Mono',ui-monospace,monospace; font-size:10px; letter-spacing:.1em; color:var(--v4-sub); }
+.fdno{ font-family:'PC Cond',sans-serif; font-weight:700; font-size:21px; letter-spacing:.04em; color:var(--v4-ink); margin-top:3px; }
+.fdhr{ display:flex; align-items:center; gap:8px; flex:0 0 auto; }
 .fdstate{ flex:0 0 auto; font-family:'PC Mono',ui-monospace,monospace; font-size:10px; letter-spacing:.1em; border:1px solid var(--v4-line); border-radius:999px; padding:4px 10px; color:var(--v4-sub); }
 .fdstate.developed{ color:var(--v4-accent); border-color:var(--v4-accent); }
 .fdstate.latent{ color:var(--v4-sub); }
 .fdstate.fogged{ color:var(--v4-sub); border-style:dashed; }
-.fdphoto{ position:relative; border-radius:12px; overflow:hidden; background:#0d0b09; margin:0 0 12px; }
-.fdphoto img{ display:block; width:100%; height:auto; max-height:46vh; object-fit:contain; background:#0d0b09; }
+/* photograph first: natural aspect, centred, no letterbox, nothing framed around it */
+.fdphoto{ position:relative; border-radius:12px; overflow:hidden; background:#0d0b09; margin:0 0 10px; display:flex; justify-content:center; }
+.fdphoto img{ display:block; width:auto; max-width:100%; height:auto; max-height:46vh; background:#0d0b09; }
+/* fogged: the damaged-state plate from the strip's own vocabulary — hatch, no invention */
+.fdphoto.fog{ background:#7d7364; min-height:120px; align-items:center; }
+.fdphoto.fog::after{ content:''; position:absolute; inset:0; background:repeating-linear-gradient(45deg, rgba(232,220,201,.22) 0 6px, transparent 6px 14px); }
 /* the latent frame keeps its own warmth — the same colour temperature the strip's latent
    cells and the legend use — dimmed, never presented as a finished print */
 .fdphoto.fdlat img{ filter:brightness(.68) saturate(.8) contrast(.97) sepia(.12); }
 .fdphoto.fdlat::after{ content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(160deg,rgba(124,74,38,.26),rgba(69,42,24,.32)); }
-.fdnote{ font-size:11px; line-height:1.5; color:var(--v4-sub); margin:-4px 0 12px; }
-.fdmeta{ display:flex; flex-direction:column; gap:7px; margin:0 2px 14px; }
-.fdrow{ display:flex; gap:10px; align-items:baseline; }
-.fk{ flex:0 0 88px; font-family:'PC Mono',ui-monospace,monospace; font-size:9px; letter-spacing:.1em; color:var(--v4-sub); }
-.fv{ font-size:12px; line-height:1.5; color:var(--v4-ink); min-width:0; word-break:break-word; }
-.fdfacts{ display:flex; gap:8px; align-items:stretch; }
-.fdfav,.fdview{ flex:1; min-height:44px; border:1px solid var(--v4-line); border-radius:12px; background:var(--v4-card); color:var(--v4-ink); font-family:'PC Cond',sans-serif; font-weight:700; font-size:11px; letter-spacing:.08em; cursor:pointer; }
-.fdfav.on{ border-color:var(--v4-accent); color:var(--v4-accent); }
-.fdok{ flex:1; min-height:44px; }
+.fdcap{ position:absolute; left:8px; bottom:8px; font-family:'PC Mono',ui-monospace,monospace; font-size:9px; letter-spacing:.12em; color:#e8dcc9; background:rgba(13,11,9,.72); border-radius:999px; padding:4px 9px; }
+.fdnote{ font-size:11px; line-height:1.5; color:var(--v4-sub); margin:-2px 0 12px; }
+/* precision metadata grid: equal columns, hairline separators, values wrap in place */
+.fdmeta{ margin:0 2px 14px; }
+.fdgrid{ display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--v4-line); border:1px solid var(--v4-line); border-radius:10px; overflow:hidden; }
+.fdcell{ background:var(--v4-card); padding:9px 12px 10px; min-width:0; }
+.fdcell.wide{ grid-column:1 / -1; }
+.fdcell .fk{ display:block; font-family:'PC Mono',ui-monospace,monospace; font-size:9px; letter-spacing:.1em; color:var(--v4-sub); margin-bottom:3px; }
+.fdcell .fv{ font-size:12px; line-height:1.45; color:var(--v4-ink); overflow-wrap:anywhere; }
+/* proportionate actions in the shared V4 button language — no full-width slab */
+.fdfacts{ display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.fdfacts .fdfl,.fdfacts .fdfr{ display:flex; gap:8px; }
+#frameModal .v4btn{ min-height:40px; padding:0 14px; font-size:10px; }
+#frameModal .v4btn.on{ border-color:var(--v4-accent); color:var(--v4-accent); }
 
 /* ── APPEARANCE segmented control (Settings) ── */
 .seg{ display:grid; grid-template-columns:1fr 1fr; gap:4px; border:1px solid var(--v4-line); border-radius:12px; padding:4px; background:var(--v4-card); }
