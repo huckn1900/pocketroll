@@ -318,6 +318,24 @@ button.v4chip{pointer-events:auto;cursor:pointer}
   .v4side{min-height:44px;min-width:72px}
   .v4side svg{width:18px;height:18px}
 }
+/* v4.5 §2: the narrowest phones (360-369px) give each instrument column ~55px of value width;
+   at 14px a stock name like GOLD 200 needs 57 and clips. The value steps down a notch
+   exactly where the column does — same reading, one size smaller. */
+@media (orientation:portrait) and (max-width:380px){
+  .v4row .v{font-size:12px}
+}
+
+/* 320-class phones: the instrument panel shares the band with the strip, so its two
+   columns start near 67px. Tightening the panel padding and the column gap buys the
+   stock name its two missing pixels back without touching any region geometry. */
+@media (orientation:portrait) and (max-width:340px){
+  .v4instr{padding:4px 8px 6px}
+  .v4rows{column-gap:8px}
+  .v4row .v{font-size:11px}
+  .v4row .rv{gap:5px}
+  .v4row svg{width:10px;height:10px}
+}
+
 /* ── the deliberate fallback: on a viewport too short to hold glass floor + instrument
    content + island, the page scrolls instead of letting the regions overlap. This is a
    safety valve, not a layout: no shipping phone should ever see it. ── */
@@ -325,6 +343,10 @@ button.v4chip{pointer-events:auto;cursor:pointer}
   html,body{height:auto;min-height:100%}
   body{overflow-y:auto}
   #v4col{height:auto;min-height:100dvh}
+  /* the valve only works if the instrument band takes its content height when the page is
+     allowed to scroll: a fixed band under a scaled font clips the reading instead of
+     pushing the page into its safety valve */
+  .v4band{min-height:max-content}
 }
 /* ── APPEARANCE: NIGHT ─────────────────────────────────────────────────────────────
    One attribute on <html> flips one token set; every screen reads the same tokens, so
@@ -342,6 +364,27 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 /* on the night accent the ink flips dark: #E8E5DB-on-#DD925A would sit under 3:1 */
 [data-theme="night"] .segopt.on{ color:#191B1C; }
 [data-theme="night"] .v4chip.on{ color:#191B1C; }
+/* v4.5 §2 legacy-colour audit: the day sheet is cream, so its dark-on-cream pairings
+   (muted story text, active cards, inputs, ghost buttons, meta blocks) sit on a dark
+   night sheet and lose their separation or fall under contrast. These are the audited
+   rules that name a literal hex on a theme-dependent surface — remapped to night
+   tokens here, not inverted blindly. Photography faces (viewfinder glass, film strip,
+   latent/fogged marks, samples, toasts, brand reds, status hues) stay theme-invariant
+   on purpose and are NOT listed. */
+[data-theme="night"] .pvstory{ color:var(--v4-sub); }
+[data-theme="night"] .item.active{ background:var(--dark); border-color:var(--v4-accent); }
+[data-theme="night"] .coderow input{ background:var(--inp); color:var(--ink); border-color:var(--hair); }
+[data-theme="night"] .coderow input::placeholder{ color:var(--on-dark2); }
+[data-theme="night"] .darkbtn.ghost{ background:var(--dark); border-color:var(--hair); color:var(--ink); }
+[data-theme="night"] .stline i{ background:var(--hair); }
+[data-theme="night"] .pvbar .track{ background:var(--hair); }
+[data-theme="night"] .item.camitem .ic{ background:var(--dark); }
+[data-theme="night"] .headbtn:active{ color:var(--ink); }
+[data-theme="night"] .rollmeta{ background:var(--dark); }
+/* status badges keep their hue vocabulary on both themes; only their surface follows
+   the sheet, except SELECTED which stays the bright cream inversion both themes share */
+[data-theme="night"] .stchip{ background:var(--dark); border-color:var(--hair); }
+[data-theme="night"] .stchip.sel{ background:#ffd9c2; color:#3d2820; border-color:#ffd9c2; }
 
 /* ── FRAME DETAIL sheet ── the same compact bottom-sheet language as BACKROOM and
    DARKROOM: grabber, one column, scrolls inside; the print keeps its own aspect. */
