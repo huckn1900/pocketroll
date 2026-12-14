@@ -6,7 +6,7 @@ WHAT THIS IS
   screen (finder card, unified roll instrument, vertical 35mm strip, quick
   controls, thumb/shutter/body row, tab bar) on top of the untouched master
   business logic. Branch: pocketroll-v4-preview. Build identifier:
-  BUILD == sw.js CACHE == "pocketroll-v4.5.3".
+  BUILD == sw.js CACHE == "pocketroll-v4.5.4".
 
 RUN IT (one of three)
   1. Double-click start.cmd          (Windows; needs Node.js on PATH)

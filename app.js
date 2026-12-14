@@ -2458,7 +2458,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.5.3';
+const BUILD = 'pocketroll-v4.5.4';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -2724,6 +2724,15 @@ async function boot(){
   // the manual is a page, not a feature: opening it changes nothing about camera or roll.
   // it replaces the settings page rather than stacking over it, so closing it lands on the camera.
   $('openManual').onclick = () => { $('settingsModal').classList.remove('open'); $('manualModal').classList.add('open'); };
+  /* v4.5.4: the about/legal rows are the manual's own chapters — one route, no second copy */
+  const toChapter = (id) => () => {
+    $('settingsModal').classList.remove('open');
+    $('manualModal').classList.add('open');
+    const h = $(id); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const av = $('aboutView'); if (av) av.onclick = toChapter('mAbout');
+  const lv = $('legalView'); if (lv) lv.onclick = toChapter('mLegal');
+  const sv = $('sVersion'); if (sv) sv.textContent = BUILD;
   const ed = $('manualEdition');
   if (ed) ed.textContent = 'POCKETROLL 35 · USER MANUAL · EDITION ' + MANUAL_EDITION;
   /* Pro access, live from here: GET PRO opens the Payhip product (the code arrives with the

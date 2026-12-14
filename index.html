@@ -1536,34 +1536,89 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 <div class="modal" id="settingsModal">
   <div class="sheet">
     <button class="closebtn" data-close>✕</button>
-    <h2>SETTINGS</h2>
-    <div class="note">how the prints come out · licence and pro access</div>
-    <div class="v4seclab">APPEARANCE</div>
-    <div class="seg" id="segTheme" role="radiogroup" aria-label="appearance">
-      <button class="segopt on" data-th="day" role="radio" aria-checked="true">DAY</button>
-      <button class="segopt" data-th="night" role="radio" aria-checked="false">NIGHT</button>
+    <!-- v4.5.4: the editorial settings page — a solid title block, rectangular group
+         containers, one row grid with a fixed control column, and a single switch
+         component. Scoped to this sheet so no other surface inherits any of it. -->
+    <div class="shead">
+      <div class="skick">PREFERENCES</div>
+      <div class="stitle">SETTINGS</div>
+      <div class="ssub">Configure your photographic experience.</div>
     </div>
-    <div class="note">day is the workshop light · night is the darkroom — the camera and every print are untouched by either</div>
-    <div class="v4seclab">CAMERA</div>
-    <div class="optsw" id="optCamFlip" role="switch" aria-checked="false" tabindex="0"><span class="sw"></span>FRONT SENSOR (SELF-PORTRAITS)</div>
-    <button class="darkbtn small" id="optCamRetry">RETRY CAMERA — if the browser blocked it, allow camera access, then tap this</button>
-    <div class="prohint" id="camState">camera: live feed</div>
-    <div class="v4seclab">PRINT OPTIONS</div>
-    <div class="optsw" id="optDate" role="switch" aria-checked="false" tabindex="0"><span class="sw"></span>DATE STAMP</div>
-    <div class="optsw" id="optFlash" role="switch" aria-checked="false" tabindex="0"><span class="sw"></span>ON-CAMERA FLASH</div>
-    <div class="note" style="margin-top:10px">light leaks follow the film stock · grain follows ISO</div>
-    <div class="v4seclab">PRO &amp; LICENSE</div>
-    <button class="getpro" id="getPro">GET PRO · US$4.99 ONE-TIME</button>
-    <div class="coderow"><input id="proCode" placeholder="ENTER YOUR PRO CODE" autocomplete="off"><button class="darkbtn small" id="verifyCode">CHECK CODE</button></div>
-    <div class="prohint" id="proStatus">buy once · your code arrives with the receipt · enter it here to unlock every finished film and camera</div>
-    <div class="prohint" id="proFacts"></div>
-    <!-- the detailed licence story lives in the manual's PRO ACCESS chapter; settings carries
-         the entitlement, the purchase entry and the activation field — nothing else -->
-    <button class="v4btn ghost" id="proDetails">HOW THE LICENSE WORKS — FULL DETAILS IN THE USER MANUAL</button>
-    <div class="v4seclab">ABOUT &amp; SUPPORT</div>
-    <button class="darkbtn small" id="openManual">USER MANUAL — the full booklet: load, shoot, develop, keep</button>
-    <div class="prohint">POCKETROLL is an independent emulation · not affiliated with or endorsed by Kodak, Fujifilm, Ilford or any film or camera maker · the film and camera names here identify the products our engine models after and are trademarks of their owners · full notice in the USER MANUAL</div>
-    <div class="prohint" style="margin-top:14px">A SIMPLE CAMERA FOR STORING MEMORIES</div>
+
+    <div class="sgroup">
+      <div class="sghead">APPEARANCE</div>
+      <div class="srow seg-row">
+        <div class="stx"><div class="slb">Day / Night</div><div class="sds">The workshop light or the darkroom — the camera and every print stay untouched by either.</div></div>
+        <div class="seg" id="segTheme" role="radiogroup" aria-label="appearance">
+          <button class="segopt on" data-th="day" role="radio" aria-checked="true">DAY</button>
+          <button class="segopt" data-th="night" role="radio" aria-checked="false">NIGHT</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sgroup">
+      <div class="sghead">VIEWFINDER &amp; CAMERA</div>
+      <div class="srow sw-row">
+        <div class="stx"><div class="slb">Front sensor</div><div class="sds">Turn the finder and capture feed toward yourself for self-portraits.</div></div>
+        <button class="swx" id="optCamFlip" role="switch" aria-checked="false" tabindex="0"><span class="tr"><i></i></span></button>
+      </div>
+      <div class="srow">
+        <div class="stx"><div class="slb">Camera connection</div><div class="sds" id="camState">camera: live feed</div></div>
+      </div>
+      <div class="srow">
+        <div class="stx"><div class="slb">Recovery</div><div class="sds">If the browser blocked the camera, allow access and then retry.</div></div>
+        <button class="sact" id="optCamRetry">RETRY</button>
+      </div>
+    </div>
+
+    <div class="sgroup">
+      <div class="sghead">CAPTURE PREFERENCES</div>
+      <div class="srow sw-row">
+        <div class="stx"><div class="slb">Date stamp</div><div class="sds">Stamp every print with the date the frame was exposed.</div></div>
+        <button class="swx" id="optDate" role="switch" aria-checked="false" tabindex="0"><span class="tr"><i></i></span></button>
+      </div>
+      <div class="srow sw-row">
+        <div class="stx"><div class="slb">On-camera flash</div><div class="sds">Fires only on bodies that really had one; the switch stays dim where it cannot.</div></div>
+        <button class="swx" id="optFlash" role="switch" aria-checked="false" tabindex="0"><span class="tr"><i></i></span></button>
+      </div>
+    </div>
+
+    <div class="sgroup">
+      <div class="sghead">ACCOUNT &amp; ACCESS</div>
+      <div class="srow">
+        <div class="stx"><div class="slb">Pocketroll Pro</div><div class="sds" id="proStatus">buy once · your code arrives with the receipt</div></div>
+        <button class="sact accent" id="getPro">BUY · US$4.99</button>
+      </div>
+      <div class="srow">
+        <div class="stx"><div class="slb">License status</div><div class="sds" id="proFacts"></div></div>
+        <button class="sact" id="proDetails">VIEW</button>
+      </div>
+      <div class="srow wide">
+        <div class="stx"><div class="slb">Activate a Pro code</div><div class="sds">The code arrives with your receipt and unlocks every finished film and camera in this browser.</div></div>
+        <div class="coderow"><input id="proCode" placeholder="ENTER YOUR PRO CODE" autocomplete="off"><button class="sact" id="verifyCode">CHECK</button></div>
+      </div>
+    </div>
+
+    <div class="sgroup">
+      <div class="sghead">ABOUT &amp; SUPPORT</div>
+      <div class="srow">
+        <div class="stx"><div class="slb">User manual</div><div class="sds">Load, shoot, develop, keep — the full booklet.</div></div>
+        <button class="sact" id="openManual">VIEW</button>
+      </div>
+      <div class="srow">
+        <div class="stx"><div class="slb">About Pocketroll 35</div><div class="sds">A simple camera for storing memories — an independent emulation.</div></div>
+        <button class="sact" id="aboutView">VIEW</button>
+      </div>
+      <div class="srow">
+        <div class="stx"><div class="slb">Trademarks &amp; legal</div><div class="sds">Brand names identify the products our engine models after.</div></div>
+        <button class="sact" id="legalView">VIEW</button>
+      </div>
+      <div class="srow">
+        <div class="stx"><div class="slb">Version</div></div>
+        <div class="sver" id="sVersion">—</div>
+      </div>
+    </div>
+    <div class="prohint snote">POCKETROLL is an independent emulation · not affiliated with or endorsed by any film or camera maker · full notice in the USER MANUAL</div>
   </div>
 </div>
 
