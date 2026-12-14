@@ -7,7 +7,7 @@
 <title>PocketRoll 35</title>
 <script>/* the appearance is read before the first paint: a night preference must never
    flash a cream page on launch. The settings write the same key. */
-try{ if(localStorage.getItem('pocketroll-appearance')==='night') document.documentElement.setAttribute('data-theme','night'); }catch(e){}</script>
+try{ const t=localStorage.getItem('pocketroll-appearance'); if(t==='night'||t==='retro') document.documentElement.setAttribute('data-theme',t); }catch(e){}</script>
 <!-- the installed app's label: this title and the manifest name/short_name must read alike -->
 <meta name="apple-mobile-web-app-title" content="PocketRoll 35">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1117,6 +1117,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
    had, and its arithmetic row keeps the 7px gauge print above — the row must not wrap there. */
 </style>
 <link rel="stylesheet" href="ui/v4.css">
+<link rel="stylesheet" href="ui/retro.css">
 </head>
 <body>
 
@@ -1187,10 +1188,13 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span>
       </button>
       </div>
+      <div class="retro-reading">
+      <button class="retro-dial" id="retroEV" type="button" aria-label="Exposure compensation"><span class="dial-scale">−&nbsp; 0 &nbsp;+</span><span class="dial-knob"><i></i></span><span class="dial-value" id="retroEVValue">EV 0</span></button>
       <div class="v4count">
         <span class="num" id="counter">36</span>
         <span class="cmeta"><span class="k">FRAMES LEFT</span>
           <span class="cnum"><span id="expTotal">OF 36 EXP</span><span id="shotDone">SHOT 00</span></span></span>
+      </div>
       </div>
     </div>
     <div class="v4stripwrap" aria-label="the roll on its strip"><div class="frames v4frames" id="stripFrames"></div></div>
@@ -1558,10 +1562,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     <div class="sgroup">
       <div class="sghead">APPEARANCE</div>
       <div class="srow seg-row">
-        <div class="stx"><div class="slb">Day / Night</div><div class="sds">The workshop light or the darkroom — the camera and every print stay untouched by either.</div></div>
+        <div class="stx"><div class="slb">Day / Night / Retro</div><div class="sds">Workshop light, darkroom, or the black retro body — appearance only; the camera and every print stay untouched.</div></div>
         <div class="seg" id="segTheme" role="radiogroup" aria-label="appearance">
           <button class="segopt on" data-th="day" role="radio" aria-checked="true">DAY</button>
           <button class="segopt" data-th="night" role="radio" aria-checked="false">NIGHT</button>
+      <button class="segopt" data-th="retro" role="radio" aria-checked="false">RETRO</button>
         </div>
       </div>
     </div>
@@ -1982,6 +1987,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 <!-- newer build available: the app never stays on stale cache without saying so -->
 <div class="updatebar" id="updateBar" style="display:none"></div>
 
+<div class="modal" id="retroEVModal"><div class="sheet navsheet"><button class="closebtn" data-close aria-label="Close">✕</button><h2>EXPOSURE COMPENSATION</h2><div class="note">Adjust the current camera’s supported exposure range. The dial belongs to the body; a body without compensation offers nothing here.</div><div class="retro-ev-actions"><button id="retroMinus" aria-label="Decrease exposure">−</button><output id="retroEVReadout">0.0</output><button id="retroPlus" aria-label="Increase exposure">+</button></div><button class="darkbtn" data-close>DONE</button></div></div>
 <div class="toast" id="toast"></div>
 <!-- Modules are plain scripts sharing one global scope (no bundler on purpose: the web demo
      ships as files, and the service worker serves them network-first). Storage and camera

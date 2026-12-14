@@ -691,6 +691,20 @@ function renderCamControls(){
       $('evUp').disabled = state.ev >= lim;
     }
   }
+  /* the retro theme puts the body's own compensation dial on the instrument row; the
+     same gating rules as the bag control — a body without ev_comp shows a disabled dial */
+  const rd = $('retroEV');
+  if (rd){
+    const has = !!cam?.ev_comp;
+    const lim = has ? (cam.ev_comp.range || 2) * 3 : 0;
+    rd.disabled = !has;
+    rd.title = has ? 'Adjust exposure compensation' : 'This camera has no exposure compensation';
+    rd.style.setProperty('--dial-angle', (has && lim ? state.ev / lim * 115 : 0) + 'deg');
+    $('retroEVValue').textContent = has ? 'EV ' + fmtEV(state.ev) : 'EV —';
+    $('retroEVReadout').textContent = has ? fmtEV(state.ev) : '—';
+    $('retroMinus').disabled = !has || state.ev <= -lim;
+    $('retroPlus').disabled = !has || state.ev >= lim;
+  }
   const aeCtl = $('aeCtl');
   if (aeCtl){
     const has = !!cam?.ae_lock;
@@ -1397,20 +1411,22 @@ window.addEventListener('popstate', () => {
    The engine, the viewfinder glass and every print are untouched by either theme. */
 const THEME_KEY = 'pocketroll-appearance';
 function applyTheme(t, persist){
-  const night = t === 'night';
-  document.documentElement.setAttribute('data-theme', night ? 'night' : 'day');
-  const meta = $('metaTheme'); if (meta) meta.content = night ? '#191B1C' : '#D8C9A9';
+  const theme = ['day', 'night', 'retro'].includes(t) ? t : 'day';
+  document.documentElement.setAttribute('data-theme', theme);
+  const meta = $('metaTheme'); if (meta) meta.content = { day: '#D8C9A9', night: '#191B1C', retro: '#171613' }[theme];
   document.querySelectorAll('#segTheme .segopt').forEach(b => {
-    const on = b.dataset.th === (night ? 'night' : 'day');
+    const on = b.dataset.th === theme;
     b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
   });
-  if (persist !== false) { try { localStorage.setItem(THEME_KEY, night ? 'night' : 'day'); } catch {} }
+  if (persist !== false) { try { localStorage.setItem(THEME_KEY, theme); } catch {} }
 }
 document.querySelectorAll('#segTheme .segopt').forEach(b => {
   b.addEventListener('click', () => applyTheme(b.dataset.th));
 });
-applyTheme(document.documentElement.getAttribute('data-theme') === 'night' ? 'night' : 'day', false);
-if (new URLSearchParams(location.search).get('night') === '1') applyTheme('night', false);
+applyTheme(document.documentElement.getAttribute('data-theme') || 'day', false);
+const QPARAMS = new URLSearchParams(location.search);
+if (QPARAMS.get('night') === '1') applyTheme('night', false);
+if (QPARAMS.get('retro') === '1') applyTheme('retro', false);
 function scrollStripToLast(){
   const el = $('stripFrames').children[state.frames.length - 1];
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
@@ -2558,7 +2574,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.5.8';
+const BUILD = 'pocketroll-v4.6.0';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -2733,6 +2749,11 @@ async function boot(){
   const evDown = $('evDown'), evUp = $('evUp');
   if (evDown) evDown.onclick = () => applyEV(state.ev - evGrad());
   if (evUp) evUp.onclick = () => applyEV(state.ev + evGrad());
+  const retroEV = $('retroEV');
+  if (retroEV) retroEV.onclick = () => { if (state.cam?.ev_comp) $('retroEVModal').classList.add('open'); };
+  const retroMinus = $('retroMinus'), retroPlus = $('retroPlus');
+  if (retroMinus) retroMinus.onclick = () => applyEV(state.ev - evGrad());
+  if (retroPlus) retroPlus.onclick = () => applyEV(state.ev + evGrad());
   const aeLever = $('aeLever');
   if (aeLever) aeLever.onclick = toggleAeLock;   // only a body whose profile declares ae_lock answers
   const lever = $('timerLever');
