@@ -546,3 +546,16 @@ button, .v4btn, .v4q, .sidebtn, .frame, .segopt, .sact, .swx, .v4chip{
 /* the full-frame viewer owns its own magnifier: the browser must not steal the gesture */
 #rollGrid{ touch-action:none; }
 #rollGrid img{ touch-action:none; -webkit-user-select:none; user-select:none; transform-origin:center center; }
+
+/* ── Appearance selector (v4.6.1 §3): full-width three-column with compact previews.
+   Equal columns, 64px targets, preview swatch per theme; the rest of the approved
+   Settings design is untouched. ── */
+#settingsModal .srow.seg-row{ grid-template-columns:minmax(0,1fr); }
+#settingsModal .srow.seg-row .stx{ margin-bottom:8px; }
+#settingsModal #segTheme{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; width:100%; }
+#settingsModal #segTheme .segopt{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:64px; padding:8px 4px; font-size:10px; letter-spacing:.08em; }
+#settingsModal #segTheme .segopt .pv{ width:100%; height:20px; border-radius:6px; border:1px solid var(--v4-line); }
+#segTheme .segopt[data-th="day"] .pv{ background:linear-gradient(135deg,#D8C9A9,#f0e4cd); }
+#segTheme .segopt[data-th="night"] .pv{ background:linear-gradient(135deg,#191B1C,#34383A); }
+#segTheme .segopt[data-th="retro"] .pv{ background:radial-gradient(circle at 72% 50%, #d75b17 0 4px, transparent 5px), linear-gradient(135deg,#2b2823,#171613); }
+#settingsModal #segTheme .segopt.on{ outline:2px solid var(--v4-accent); outline-offset:1px; }

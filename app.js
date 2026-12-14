@@ -1725,15 +1725,26 @@ function openRoll(r){
   const pb = $('pdfBtn');
   if (pb){ pb.style.display = ''; pb.onclick = async () => {
     /* the book is the one export that can fail halfway (a frame whose bytes never
-       arrived, a blob the OS took back): it says so and keeps the roll. No silent
-       empty download, ever — and a big book reports its progress while it binds. */
+       arrived, a blob the OS took back): pdfFor answers with the bytes plus their
+       manifest — embedded / intended / missing — and a book that bound fewer photos
+       than the roll carries is refused here, by the count. Of the two things the
+       contract allows (refuse, or confirm a partial export) refusing is the simpler
+       robust one: a confirmed partial book is still a book that misstates the roll,
+       and the roll itself is untouched either way. No silent download, ever — and a
+       big book reports its progress while it binds. */
     const total = (r.frames || []).length;
     toast(total > 8 ? `binding the photo book… 0/${total}` : 'binding the photo book…');
     try {
-      const bytes = await pdfFor(r, (done, tot) => {
+      const res = await pdfFor(r, (done, tot) => {
         if (done % 4 === 0 || done === tot) toast(`binding the photo book… ${done}/${tot}`);
       });
+      const bytes = res.bytes || res; // the manifest rides on the bytes themselves
       if (!bytes || bytes.length < 512) throw new Error('photo book came back empty');
+      if (res.missing && res.missing.length){
+        const who = res.missing.map(i => i + 1).join(', ');
+        toast(`photo book refused · ${res.missing.length} of ${res.intended} frames have no image to print (frame ${who}) · the roll is untouched · retry once those frames are back`);
+        return;
+      }
       downloadBytes(bytes, `roll_${r.id}.pdf`);
       toast('photo book exported · cover + every frame');
     } catch (err) {
@@ -2574,7 +2585,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.6.0';
+const BUILD = 'pocketroll-v4.6.1';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -2750,7 +2761,32 @@ async function boot(){
   if (evDown) evDown.onclick = () => applyEV(state.ev - evGrad());
   if (evUp) evUp.onclick = () => applyEV(state.ev + evGrad());
   const retroEV = $('retroEV');
-  if (retroEV) retroEV.onclick = () => { if (state.cam?.ev_comp) $('retroEVModal').classList.add('open'); };
+  let dragMoved = 0;
+  if (retroEV){
+    /* direct mechanical input: horizontal drag turns the knob through the same
+       applyEV mechanism (camera range and graduation respected); the modal stays
+       the precise mechanism. A drag never counts as a tap. */
+    retroEV.addEventListener('pointerdown', (e) => {
+      if (retroEV.disabled) return;
+      dragMoved = 0;
+      retroEV.dataset.dragEv = String(state.ev);
+      retroEV.dataset.dragX = String(e.clientX);
+      try { retroEV.setPointerCapture(e.pointerId); } catch {}
+    });
+    retroEV.addEventListener('pointermove', (e) => {
+      if (retroEV.disabled || retroEV.dataset.dragEv === undefined) return;
+      const dx = e.clientX - Number(retroEV.dataset.dragX);
+      dragMoved = Math.max(dragMoved, Math.abs(dx));
+      if (dragMoved > 6){ e.preventDefault(); applyEV(Number(retroEV.dataset.dragEv) + Math.round(dx / 14) * evGrad()); }
+    });
+    const endDrag = () => { retroEV.dataset.dragEv = undefined; };
+    retroEV.addEventListener('pointerup', endDrag);
+    retroEV.addEventListener('pointercancel', endDrag);
+    retroEV.onclick = () => {
+      if (dragMoved > 6){ dragMoved = 0; return; } // the gesture was a turn, not a tap
+      if (state.cam?.ev_comp) $('retroEVModal').classList.add('open');
+    };
+  }
   const retroMinus = $('retroMinus'), retroPlus = $('retroPlus');
   if (retroMinus) retroMinus.onclick = () => applyEV(state.ev - evGrad());
   if (retroPlus) retroPlus.onclick = () => applyEV(state.ev + evGrad());

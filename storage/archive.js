@@ -341,9 +341,21 @@ function pdfJpeg(bytes){
 }
 async function pdfFor(r, onPage){
   const enc = new TextEncoder();
-  const pages = []; // { w, h, jpeg } for every frame whose image exists
-  for (const f of r.frames){
-    const jpeg = f.u ? pdfJpeg(new Uint8Array(await blobOf(f.u))) : null;
+  const pages = [];   // { w, h, jpeg } for every frame whose image exists
+  const missing = []; // 0-based indexes of frames that produced no printable jpeg
+  /* V4.6.1 §5 photo book reliability: a frame whose bytes never arrived (a blob
+     the OS took back, a url that no longer resolves — fetch throws here, and a
+     throw used to sink the whole book) or whose image never settles is no longer
+     fatal, and no longer silent either: it is counted in `missing`, and the
+     manifest travels with the bytes so the caller can refuse the book or name
+     the partial one. The book never claims to hold what it does not hold. */
+  for (let i = 0; i < r.frames.length; i++){
+    const f = r.frames[i];
+    let jpeg = null;
+    if (f.u){
+      try { jpeg = pdfJpeg(new Uint8Array(await blobOf(f.u))); }
+      catch { jpeg = null; }
+    }
     let dim = null;
     if (jpeg){
       dim = await new Promise(res => {
@@ -353,6 +365,7 @@ async function pdfFor(r, onPage){
       });
     }
     if (jpeg && dim && dim.w > 0 && dim.h > 0) pages.push({ w: dim.w, h: dim.h, jpeg });
+    else missing.push(i);
     if (onPage) onPage(pages.length, r.frames.length);
   }
   const offs = [0];            // offs[n] = byte offset of object n
@@ -413,5 +426,18 @@ async function pdfFor(r, onPage){
   push(enc.encode(`trailer\n<< /Size ${offs.length} /Root 1 0 R >>\nstartxref\n${xrefOff}\n%%EOF\n`));
   const total = new Uint8Array(off);
   let q = 0; for (const b of parts){ total.set(b, q); q += b.length; }
+  /* The resolved value is the PDF bytes themselves — a Uint8Array, so byte-level
+     callers (test/zip-pdf-check.mjs reads the result as bytes) keep working
+     untouched — carrying the export manifest as properties: bytes (this same
+     array), embedded (photos actually bound), intended (frames the roll
+     carries), missing (0-based frame indexes that produced no jpeg). A caller
+     that ships these bytes without reading the manifest ships a partial book as
+     if it were complete; app.js's PHOTO BOOK handler refuses on missing. */
+  Object.defineProperties(total, {
+    bytes: { value: total },
+    embedded: { value: pages.length },
+    intended: { value: r.frames.length },
+    missing: { value: missing },
+  });
   return total;
 }
