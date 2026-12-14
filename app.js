@@ -1212,13 +1212,25 @@ function openFrameDetail(src){
     ? (state.rollId ? `ROLL ${state.rollId.toUpperCase()}` : 'NO ROLL IN CAMERA')
     : `ROLL ${String(roll.id).toUpperCase()} · ${roll.film || 'unknown stock'}`;
   const st = $('fdState'); st.textContent = state4; st.className = 'fdstate ' + state4.toLowerCase();
-  /* the print itself: developed frames only, at their own aspect, never cropped */
-  const wrap = $('fdPhotoWrap'), img = $('fdPhoto'), lat = $('fdLatent');
-  wrap.hidden = false;
-  const printUrl = dev ? (cam ? f.url : (f.u || f.url)) : null;
-  if (printUrl){ img.hidden = false; img.src = safeImageURL(printUrl) || printUrl; lat.hidden = true; }
-  else if (!f){ img.hidden = true; lat.hidden = true; wrap.hidden = true; }
-  else { img.hidden = true; lat.hidden = false; }
+  /* the frame preview itself: every exposed frame carries its thumb the moment the shutter
+     lands, so a latent frame shows its preview under the latent wash — the exposure is real,
+     the print simply is not revealed yet; unexposed and fogged frames keep an honest empty */
+  const wrap = $('fdPhotoWrap'), img = $('fdPhoto'), note = $('fdNote');
+  const previewUrl = f ? (cam ? (f.url || f.t) : (f.u || f.url || f.t)) : null;
+  if (previewUrl){
+    wrap.hidden = false;
+    img.hidden = false;
+    img.src = safeImageURL(previewUrl) || previewUrl;
+    const lat = !dev;
+    img.classList.toggle('fdlat', lat);
+    wrap.classList.toggle('fdlat', lat);
+    note.hidden = !lat;
+  } else if (!f){
+    wrap.hidden = true; img.hidden = true; note.hidden = true;
+  } else {
+    /* the exposure happened but nothing could be written — an honest mark, no pretence */
+    wrap.hidden = false; img.hidden = true; wrap.classList.remove('fdlat'); note.hidden = false;
+  }
   /* metadata rows: only what was recorded. Absent means absent — never invented. */
   const rows = [];
   const row = (k, v) => { if (v) rows.push(`<div class="fdrow"><span class="fk">${k}</span><span class="fv">${v}</span></div>`); };
@@ -2458,7 +2470,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v4.5.4';
+const BUILD = 'pocketroll-v4.5.5';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW

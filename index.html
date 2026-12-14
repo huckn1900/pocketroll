@@ -1521,9 +1521,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       <span class="fdstate" id="fdState">—</span>
     </div>
     <div class="fdphoto" id="fdPhotoWrap" hidden>
-      <img id="fdPhoto" alt="developed frame print">
-      <div class="fdlatent" id="fdLatent" hidden><span class="fdln">LATENT</span><span class="fdld">the exposure is on the roll · develop it to reveal the print</span></div>
+      <img id="fdPhoto" alt="frame preview">
     </div>
+    <!-- v4.5.5: the latent state speaks in one quiet line under the preview instead of a
+         heavy message block; the header chip still names the state -->
+    <div class="fdnote" id="fdNote" hidden>exposed on the roll · develop it to reveal the print</div>
     <div class="fdmeta" id="fdMeta"></div>
     <div class="fdfacts">
       <button class="fdfav" id="fdFav" hidden>☆ FAVORITE</button>

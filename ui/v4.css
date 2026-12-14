@@ -399,9 +399,11 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 .fdstate.fogged{ color:var(--v4-sub); border-style:dashed; }
 .fdphoto{ position:relative; border-radius:12px; overflow:hidden; background:#0d0b09; margin:0 0 12px; }
 .fdphoto img{ display:block; width:100%; height:auto; max-height:46vh; object-fit:contain; background:#0d0b09; }
-.fdlatent{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:26px 18px; background:linear-gradient(160deg,#7c4a26,#452a18); }
-.fdln{ font-family:'PC Cond',sans-serif; font-weight:700; font-size:13px; letter-spacing:.14em; color:#e8dcc9; }
-.fdld{ font-size:11px; line-height:1.5; color:#cfc5b4; text-align:center; }
+/* the latent frame keeps its own warmth — the same colour temperature the strip's latent
+   cells and the legend use — dimmed, never presented as a finished print */
+.fdphoto.fdlat img{ filter:brightness(.68) saturate(.8) contrast(.97) sepia(.12); }
+.fdphoto.fdlat::after{ content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(160deg,rgba(124,74,38,.26),rgba(69,42,24,.32)); }
+.fdnote{ font-size:11px; line-height:1.5; color:var(--v4-sub); margin:-4px 0 12px; }
 .fdmeta{ display:flex; flex-direction:column; gap:7px; margin:0 2px 14px; }
 .fdrow{ display:flex; gap:10px; align-items:baseline; }
 .fk{ flex:0 0 88px; font-family:'PC Mono',ui-monospace,monospace; font-size:9px; letter-spacing:.1em; color:var(--v4-sub); }
