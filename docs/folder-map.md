@@ -32,7 +32,9 @@ This file supersedes the old single-file `scratch/pocketroll35-ui-preview-vN.zip
 
 `releases/vN/` = fresh source copy + `evidence/` screenshots + `MANIFEST.txt` (what changed,
 deployment state, rollback pointer) + `ROLLBACK-PLAN.md` + the zip `pocketroll35-…-vN.zip`.
-Never overwrite an old vN. Current line: v37 = V37 mobile structural repair (v67).
+Never overwrite an old vN. Current line: v38 = V38 UI final refinement (v68: retro
+FRAMES LEFT plate rebuilt to the owner reference + settings exit as a real top nav bar);
+previous: v37 = V37 mobile structural repair (v67).
 
 ## Git topology
 
@@ -49,4 +51,4 @@ Never overwrite an old vN. Current line: v37 = V37 mobile structural repair (v67
 - suite verdicts: console summary + `test/out/*.json` (device matrix rows in `matrix-<theme>.json`)
 - deployment history: `docs/DEPLOY-LOG.md`
 - acceptance gates and their current state: `docs/RELEASE-GATES.md` (Gate 1/2/2V/3)
-- layout law and repairs: `docs/UI-LAYOUT-STANDARDS.md`, `docs/LAYOUT-AUDIT-V66.1.md`, `docs/V37-MOBILE-REPAIR.md`
+- layout law and repairs: `docs/UI-LAYOUT-STANDARDS.md`, `docs/LAYOUT-AUDIT-V66.1.md`, `docs/V37-MOBILE-REPAIR.md`, `docs/V38-REFINEMENT.md` (V38 plate + nav-bar law)
