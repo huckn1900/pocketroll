@@ -69,13 +69,13 @@ production-mode assertions, then stop; probe kept, production untouched).
   builds, garbage code refused by the LIVE Payhip service through the real UI);
   license-check suite also exit 0 against the preview's production build.
 - Data-safety suites on the v67 tree: backup-check, archive-check, storage-blob-check,
-  roll-check ALL GREEN, worker-license 50/0. migration-check is RED on the v67 tree AND on
+  roll-check ALL GREEN, worker-license 50/0. migration-check was RED on the v67 tree AND on
   the untouched master baseline (v65.2, failure even earlier: the seeded chamber roll never
-  returns) — the scratch/profile-seed v64 chamber has drifted from current storage schema,
-  so the suite cannot judge either tree; it is not a V37 regression and not a release
-  blocker (real-user migration runs on real IDBs, covered by the green backup/restore and
-  roll suites). Re-seeding the chamber (v64 tree + fresh expected state) is queued as a
-  separate maintenance window.
+  returns) — the scratch/profile-seed v64 chamber had drifted from the current storage
+  schema. The chamber was re-seeded from the v64 tree (a1c4c95, worktree with server.mjs
+  copied in, seed-v64.mjs re-run, seed-state.json regenerated) and the suite is now
+  ALL GREEN on the v67 tree: the v64 dataset reads, exports and restores untouched. The
+  regression matrix is fully green apart from the three registered retro ellipsis labels.
 - Regression closure post-V37: device matrix day/night/retro 38/38 clean each (the first
   retro run failed 24/38 on the viewfinder-whitespace check when the card was stretched to
   absorb leftover height — fixed by distributing leftover as section spacing instead,

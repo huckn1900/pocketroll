@@ -81,11 +81,11 @@ regression · core export fails.
 
 ## Known limitations (accepted, not regressions)
 
-- migration-check is red on both the release tree and the untouched production baseline:
-  its v64 seed chamber (scratch/profile-seed) has drifted from the current storage schema,
-  so it cannot judge either tree (on master the seeded roll never returns at all). User-data
-  safety on this line is carried by backup-check / archive-check / storage-blob-check /
-  roll-check, all green. Re-seeding the chamber is queued as a maintenance window.
+- (resolved this window) migration-check was red on both the release tree and the
+  production baseline because its v64 seed chamber had drifted from the current storage
+  schema. The chamber was re-seeded from the v64 tree (a1c4c95, worktree + server.mjs
+  copied in, seed-v64.mjs re-run, seed-state.json regenerated) and the suite is now
+  ALL GREEN on the v67 tree: the v64 dataset reads, exports and restores untouched.
 
 - **viewport-stress 390×480 `instr-spill`**: at a 480px-tall viewport the instrument row is
   taller than its band and the band does not scroll internally. Verified identical on the
