@@ -255,12 +255,16 @@ check(jw && jw.inPayload && jw.frames >= 3, 'a latent roll with a notebook carri
    and its journal come back, filled in the deck */
 const JR = `(async () => {
   const j = journalFor(state.rollId);
+  const btn = !!$('journalSave');
+  /* v4.5: the notebook is a disclosure — reopening collapses it; one deliberate tap opens
+     it. The check follows the design: tap, then assert shown + filled + save action. */
+  const tg = $('jToggle'); if (tg) tg.click();
   const deck = $('journalBlock');
-  return { sameRoll: state.rollId, notes: j && j.notes, shown: deck.style.display !== 'none', filled: $('jNotes').value === (j && j.notes), btn: !!$('journalSave') }; })()`;
+  return { sameRoll: state.rollId, notes: j && j.notes, shown: deck.style.display !== 'none', filled: $('jNotes').value === (j && j.notes), btn }; })()`;
 const jr = await J(`${base}/index.html?page=roll`, JR, 3400);
 check(jr.sameRoll === jw.rollId, 'the roll in the camera is the same roll after a reopen', jr.sameRoll);
 check(jr.notes && jr.notes.includes('sharp'), 'the journal survives refresh and restart', JSON.stringify(jr.notes));
-check(jr.shown && jr.filled && jr.btn, 'the deck shows the notebook beside the sheet, filled, with a save action', JSON.stringify(jr));
+check(jr.shown && jr.filled && jr.btn, 'opening the journal disclosure in the deck shows the notebook filled, with a save action', JSON.stringify(jr));
 
 /* still editable after development; editing never changes the roll record */
 const JD = `(async () => {

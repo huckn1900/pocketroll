@@ -1336,8 +1336,11 @@ function closeFrameDetail(){
   return open;
 }
 function closeSheetById(id){ const el = $(id); if (el) el.classList.remove('open'); }
-$('fdDone').addEventListener('click', () => closeFrameDetail());
-$('fdClose').addEventListener('click', () => closeFrameDetail());
+/* Top-level wiring must never assume the page carries every sheet: the calibration page
+   loads app.js without the frame-detail sheet, and one null here takes down the whole
+   script — including every constant declared below it. Guard each hookup. */
+const fdDoneBtn = $('fdDone'); if (fdDoneBtn) fdDoneBtn.addEventListener('click', () => closeFrameDetail());
+const fdCloseBtn = $('fdClose'); if (fdCloseBtn) fdCloseBtn.addEventListener('click', () => closeFrameDetail());
 
 /* ---------- native interaction guards (v4.5.8) ----------
    A camera app does not offer browser menus, page magnification or text selection on
@@ -1395,7 +1398,7 @@ document.addEventListener('gesturestart', (e) => {
   }, { passive: false });
   document.addEventListener('touchend', () => { panning = false; startD = 0; onImg = false; });
 })();
-$('fdFav').addEventListener('click', async () => {
+const fdFavBtn = $('fdFav'); if (fdFavBtn) fdFavBtn.addEventListener('click', async () => {
   if (!fdSrc) return;
   if (fdSrc.kind === 'archive'){
     const f = fdSrc.roll.frames[fdSrc.i];
@@ -1413,14 +1416,14 @@ $('fdFav').addEventListener('click', async () => {
     $('fdFav').textContent = f.fav ? '★ FAVORITED' : '☆ FAVORITE';
   }
 });
-$('fdView').addEventListener('click', () => {
+const fdViewBtn = $('fdView'); if (fdViewBtn) fdViewBtn.addEventListener('click', () => {
   /* full frame replaces the detail sheet instead of stacking on it: the detail's own
      history entry is popped first, so the viewer's back returns to where the roll was */
   if (fdSrc && fdSrc.kind === 'archive'){ closeFrameDetail(); openFrame(fdSrc.roll, fdSrc.i); }
 });
 window.addEventListener('popstate', () => {
   /* the browser already consumed our entry; the sheet closes without popping again */
-  if ($('frameModal').classList.contains('open')){ fdHist = false; closeFrameDetail(); }
+  if ($('frameModal') && $('frameModal').classList.contains('open')){ fdHist = false; closeFrameDetail(); }
 });
 
 /* ---------- INTERFACES (legacy / day / night / retro) ----------
