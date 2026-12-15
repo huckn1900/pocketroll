@@ -4,7 +4,9 @@ Release line: branch `release/four-interface`, commit `7da5add`, marker `pocketr
 Stages already executed (simulator evidence only; see releases/v35/MANIFEST.txt):
 A local acceptance · B test line https://huckn1900.github.io/pocketroll/ (live, verified) ·
 C isolated CF preview of the SECURE production build:
-**https://probe-mxo8i3tg.pocketroll35.pages.dev** (deployment 5567dc6c-2ea4-4388-baaa-5038929a4a65).
+**https://probe-mxodo3pt.pocketroll35.pages.dev** (deployment c2fe3ed3-76c2-4505-9a84-aa1ab633786c,
+marker pocketroll-v66.1). The earlier v66.0 preview (probe-mxo8i3tg, deployment 5567dc6c) is
+superseded but kept for comparison.
 Production https://pocketroll35.pages.dev is still the untouched v65.2 build.
 
 ## Gate 1 — real-device acceptance on the TEST line (owner)
@@ -22,6 +24,12 @@ and the installed PWA if you have it), portrait and landscape:
 5. Kill and reopen the app: same roll, same frames (persistence).
 6. Offline (airplane mode): reopen — app boots from cache, no white screen.
 7. Licence spot-check: a Pro stock/film shows LOCKED·PRO and refuses to load; free ones load.
+8. Control bar on each interface: four equal columns, every icon+text group centered, values
+   whole (no ellipsis) at the narrowest width your line serves; dividers evenly spaced.
+9. Exit buttons: Settings and Manual ✕ are visible and tap-close on each interface.
+10. Proportion decision for pass 3: the V4 island's dark housing chin below the quick bar
+    (`.vfcard` flex slack, measured in docs/LAYOUT-AUDIT-V66.1.md §6) — keep as-is, let the
+    stage grow to fill, or move the slack to the spacer. Then approve or hold Stage D.
 
 The public test line has automation hooks disabled (production posture); shoot manually.
 With `?key=<owner key>` appended once, the hooks (?autoshot=1&shots=N etc.) unlock on the
@@ -41,7 +49,7 @@ Say "approve D" (or equivalent) and the agent will:
    BUILD_MODE to 'production' in memory, probes every file on a throwaway branch, uploads
    production, verifies per-file (200 + not-an-HTML-fallback + marker + production-mode +
    secret-free license.js), and drops stale deployments.
-2. Re-verify live: marker v66.0, four interfaces, SW cache swap, offline boot.
+2. Re-verify live: marker v66.1, four interfaces, SW cache swap, offline boot.
 3. Delete the Stage C probe deployment (or leave it until production verifies).
 
 Stop-ship conditions (§23): user data inaccessible · Pro entitlement lost · Free bypass ·

@@ -74,10 +74,15 @@ Findings:
 - Retro at 320: chin group (EV dial + remaining-number + divider + FRAMES LEFT) reads as one
   centered unit; strip column separate and aligned.
 - Observation for owner decision, unchanged in this window: on tall viewports the V4 island
-  leaves a dark housing chin below the quick bar (the matrix tracks it as `vfWhitespace`,
-  226–300px). It is consistent across Day/Night/Retro and part of the approved island
-  identity; resizing it would be a redesign, not a layout fix, so it is registered here
-  rather than changed.
+  leaves a dark housing chin below the quick bar. Measured ownership at 390×844: `.vfcard`
+  is `flex:1 1 auto` inside the column's flex stack and stretches to 607px while its content
+  (stage 271.6px capped by the 4:3 box + 46px bar) ends at 329.6px — the 289px of dark ground
+  below the bar belongs to the card itself, not to a spacer. It is consistent across
+  Day/Night/Retro and part of the approved island identity ("the dark housing is the
+  ground"); three resolutions exist for the owner — keep as-is, let the stage grow to fill
+  (changes the viewfinder shape), or make the card content-sized and move the slack to the
+  spacer (moves the dark gap between card and instrument). Resizing it would be a redesign,
+  not a layout fix, so it is registered here rather than changed.
 - Pass 2 (secondary surfaces, eight captures `test/out/qa2-<iface>-{settings,roll,gallery,framedetail}.png`
   for day and retro, reviewed in full): sheets fit and align in both skins; the 2×2 interface
   selector reads as one unit with the active tile ringed; deck legend, library tabs, archive
