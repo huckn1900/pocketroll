@@ -4,9 +4,9 @@ Release line: branch `release/four-interface`, commit `7da5add`, marker `pocketr
 Stages already executed (simulator evidence only; see releases/v35/MANIFEST.txt):
 A local acceptance · B test line https://huckn1900.github.io/pocketroll/ (live, verified) ·
 C isolated CF preview of the SECURE production build:
-**https://probe-mxodo3pt.pocketroll35.pages.dev** (deployment c2fe3ed3-76c2-4505-9a84-aa1ab633786c,
-marker pocketroll-v66.1). The earlier v66.0 preview (probe-mxo8i3tg, deployment 5567dc6c) is
-superseded but kept for comparison.
+**https://probe-mxof74xi.pocketroll35.pages.dev** (deployment 4830b6c7-5ac5-4b20-859e-c8183c814cfc,
+marker pocketroll-v66.1). Earlier previews (probe-mxo8i3tg v66.0, probe-mxodo3pt,
+probe-mxoeo8u9, probe-mxoeuvui) are superseded but kept for comparison.
 Production https://pocketroll35.pages.dev is still the untouched v65.2 build.
 
 ## Gate 1 — real-device acceptance on the TEST line (owner)
@@ -49,7 +49,10 @@ Say "approve D" (or equivalent) and the agent will:
    BUILD_MODE to 'production' in memory, probes every file on a throwaway branch, uploads
    production, verifies per-file (200 + not-an-HTML-fallback + marker + production-mode +
    secret-free license.js), and drops stale deployments.
-2. Re-verify live: marker v66.1, four interfaces, SW cache swap, offline boot.
+2. Re-verify live: `node scripts/verify-live.mjs https://pocketroll35.pages.dev pocketroll-v66.1`
+   — one command covering the marker on app.js + sw.js, the css MIME and non-truncated
+   content-length, and the four-interface boot probe (theme, root toggle, column grid).
+   It must print VERIFY-LIVE: ALL GREEN before the release is called done.
 3. Delete the Stage C probe deployment (or leave it until production verifies).
 
 Stop-ship conditions (§23): user data inaccessible · Pro entitlement lost · Free bypass ·

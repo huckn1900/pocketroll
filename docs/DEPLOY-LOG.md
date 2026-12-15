@@ -73,10 +73,21 @@ after Stage C; the test line and preview were refreshed, production untouched.
 - Live test-site boot probe, all four interfaces: theme/data-interface correct, legacy root
   toggles, BUILD `pocketroll-v66.1` served, and the control bar computes a four-column grid
   live (88.5px x4 day/night, 90px x4 retro).
-- Refreshed Stage C preview: **https://probe-mxodo3pt.pocketroll35.pages.dev**
-  (deployment `c2fe3ed3-76c2-4505-9a84-aa1ab633786c`, branch `probe-mxodo3pt`),
+- Refreshed Stage C preview: **https://probe-mxof74xi.pocketroll35.pages.dev**
+  (deployment `4830b6c7-5ac5-4b20-859e-c8183c814cfc`, branch `probe-mxof74xi`),
   production-mode build, marker `pocketroll-v66.1`, all SHELL files 200, license.js
-  secret-free. The earlier v66.0 preview (`probe-mxo8i3tg`) is superseded but kept.
+  secret-free. Earlier previews (probe-mxo8i3tg v66.0, probe-mxodo3pt, probe-mxoeo8u9,
+  probe-mxoeuvui) are superseded but kept.
+- Asset MIME defect found and fixed on this window: the deploy scripts' MIME map lacked
+  `css` and `webp`, so CF stored those blobs as `application/octet-stream` +
+  `X-Content-Type-Options: nosniff`, which makes Chromium refuse the stylesheet and the
+  grain texture while node fetch tolerates it (the page renders unstyled in a real browser).
+  CF asset blobs are content-addressed and immutable, so fixing the map alone was not
+  enough: a `v66.1b` marker comment was appended to ui/v4.css and ui/retro.css and one
+  trailing byte to assets/retro-grain.webp to force fresh blobs under the corrected
+  `text/css` / `image/webp` metadata. `scripts/verify-live.mjs` (new) now asserts the
+  served MIME and a non-truncated content-length, so this class cannot pass silently on
+  any line; both the test site and the refreshed preview verify ALL GREEN with it.
 
 ## Regression scope, v66.0 (b6aa5fa) → v66.1 (e29bab6)
 
