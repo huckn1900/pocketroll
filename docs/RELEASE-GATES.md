@@ -1,0 +1,55 @@
+# POCKETROLL 35 four-interface release — owner gates & acceptance checklist
+
+Release line: branch `release/four-interface`, commit `7da5add`, marker `pocketroll-v66.0`.
+Stages already executed (simulator evidence only; see releases/v35/MANIFEST.txt):
+A local acceptance · B test line https://huckn1900.github.io/pocketroll/ (live, verified) ·
+C isolated CF preview of the SECURE production build:
+**https://probe-mxo8i3tg.pocketroll35.pages.dev** (deployment 5567dc6c-2ea4-4388-baaa-5038929a4a65).
+Production https://pocketroll35.pages.dev is still the untouched v65.2 build.
+
+## Gate 1 — real-device acceptance on the TEST line (owner)
+
+Open https://huckn1900.github.io/pocketroll/ on a real phone (Android Chrome, iOS Safari,
+and the installed PWA if you have it), portrait and landscape:
+
+1. Boot: no white screen; camera image appears; counter reads FRAMES LEFT.
+2. Settings → Interface: the 2×2 selector shows LEGACY / DAY / NIGHT / RETRO with preview
+   swatches; switching changes only the interface — body, stock, roll, counter, EV survive.
+3. Press the shutter once on each interface: exactly +1 frame each time; the film strip
+   advances; no double capture.
+4. Legacy interface: the production main screen (cream chassis, red DEVELOP plate,
+   landscape right-rail dock) — this is the screen current users know.
+5. Kill and reopen the app: same roll, same frames (persistence).
+6. Offline (airplane mode): reopen — app boots from cache, no white screen.
+7. Licence spot-check: a Pro stock/film shows LOCKED·PRO and refuses to load; free ones load.
+
+The public test line has automation hooks disabled (production posture); shoot manually.
+With `?key=<owner key>` appended once, the hooks (?autoshot=1&shots=N etc.) unlock on the
+test line only.
+
+## Gate 2 — real-device acceptance on the STAGE C preview (owner, optional but recommended)
+
+The preview URL above serves the exact SECURE production build (BUILD_MODE='production':
+no owner override, no dev hooks). Same checklist as Gate 1. This is the build Stage D would
+promote; testing it now means Stage D carries no surprises.
+
+## Gate 3 — promote to production (owner approval, then agent executes)
+
+Say "approve D" (or equivalent) and the agent will:
+1. `git checkout` nothing — run `node scripts/deploy-cloudflare.mjs --token <cfat token>`
+   from the release tree: it derives the file list from sw.js SHELL, rewrites
+   BUILD_MODE to 'production' in memory, probes every file on a throwaway branch, uploads
+   production, verifies per-file (200 + not-an-HTML-fallback + marker + production-mode +
+   secret-free license.js), and drops stale deployments.
+2. Re-verify live: marker v66.0, four interfaces, SW cache swap, offline boot.
+3. Delete the Stage C probe deployment (or leave it until production verifies).
+
+Stop-ship conditions (§23): user data inaccessible · Pro entitlement lost · Free bypass ·
+camera will not start · photos will not save · develop fails · white screen · severe UI
+regression · core export fails.
+
+## Rollback
+
+scratch/ROLLBACK-PLAN.md (also copied into every release zip): production re-deploys from
+tag `pre-upgrade-production` (088f01c) with the same script; test line re-pushes tag
+`pre-upgrade-test`; no data-destructive rollback exists by design.
