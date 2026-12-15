@@ -1471,19 +1471,25 @@ document.querySelectorAll('#segTheme .segopt').forEach(b => {
   try { localStorage.setItem(THEME_KEY, auto); localStorage.setItem(MIG_KEY, '1'); } catch {}
   try {
     /* The storage layer owns the one database connection and the schema. This read waits for
-       that connection, counts on it read-only, and NEVER closes it (the connection is shared;
-       closing it here would kill every later transaction). No bare indexedDB.open() here —
-       a bare open without the upgrade handler would create a store-less v3 shell on a fresh
-       origin and break the whole storage layer. */
+       that connection, counts PRE-EXISTING rolls and NEVER closes the connection (it is
+       shared; closing it here would kill every later transaction). Only rolls older than this
+       boot count: boot itself loads a fresh roll a moment later, and counting that one would
+       make every stranger look like an existing user. No bare indexedDB.open() here — a bare
+       open without the upgrade handler would create a store-less v3 shell on a fresh origin
+       and break the whole storage layer. */
+    const bootT = Date.now();
+    window.__bootT = bootT;
     (async () => {
       for (let i = 0; i < 40; i++) {
         await new Promise(r => setTimeout(r, 250));
         if (typeof db !== 'undefined' && db && db.objectStoreNames && db.objectStoreNames.contains('rolls')) {
           try {
-            const c = db.transaction('rolls', 'readonly').objectStore('rolls').count();
-            c.onsuccess = () => {
-              if (c.result > 0 && !ifaceManual && ifaceAutoDefault === 'day') applyTheme('legacy', true);
-            };
+            const all = await new Promise((res2, rej2) => {
+              const rq = db.transaction('rolls', 'readonly').objectStore('rolls').getAll();
+              rq.onsuccess = () => res2(rq.result); rq.onerror = () => rej2(rq.error);
+            });
+            const prior = all.filter(r => (r.loadedAt || 0) < bootT).length;
+            if (prior > 0 && !ifaceManual && ifaceAutoDefault === 'day') applyTheme('legacy', true);
           } catch {}
           return;
         }

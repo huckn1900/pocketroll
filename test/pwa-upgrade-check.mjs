@@ -110,8 +110,11 @@ try {
     ctrl: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
     legacyRoot: !document.getElementById('ifaceLegacy').classList.contains('off') }))()`);
   const nv = newOne.result && newOne.result.result ? newOne.result.result.value : null;
+  const diagRaw = await ev(`(async () => { try { const all = await idbGetAll('rolls'); return ' stored=' + localStorage.getItem('pocketroll-appearance') + ' bootT=' + window.__bootT + ' recs=' + all.map(r => r.status + '@' + (r.loadedAt || 0) + '/' + (r.frames || []).length).join(','); } catch (e) { return ' diagerr ' + e.message; } })()`);
+  const diagExtra = diagRaw && diagRaw.result && diagRaw.result.result ? diagRaw.result.result.value : JSON.stringify(diagRaw).slice(0, 240);
+  if (nv) nv.diag = diagExtra;
   check(!!nv && nv.marker === 'pocketroll-v66.0', `new marker live (${nv && nv.marker})`, 'new marker missing');
-  check(!!nv && nv.theme === 'legacy' && nv.legacyRoot === true, 'existing user migrated to LEGACY by default', 'migration default wrong: ' + (nv && nv.theme));
+  check(!!nv && nv.theme === 'legacy' && nv.legacyRoot === true, 'existing user migrated to LEGACY by default', 'migration default wrong: ' + (nv && nv.theme) + ' ' + (nv && nv.diag || ''));
   check(!!nv && nv.roll === oldV.roll && nv.frames === oldV.frames, `seeded roll survived the swap (${nv && nv.frames} frames, same id)`, 'roll lost across upgrade');
 
   /* offline reload: the offline answer must carry the NEW shell, not the old cache */
