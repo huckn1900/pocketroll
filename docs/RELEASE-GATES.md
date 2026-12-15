@@ -48,6 +48,21 @@ Stop-ship conditions (§23): user data inaccessible · Pro entitlement lost · F
 camera will not start · photos will not save · develop fails · white screen · severe UI
 regression · core export fails.
 
+## Known limitations (accepted, not regressions)
+
+- **viewport-stress 390×480 `instr-spill`**: at a 480px-tall viewport the instrument row is
+  taller than its band and the band does not scroll internally. Verified identical on the
+  v4.6.4 baseline (byte-for-byte same failure) — pre-existing, not introduced by this
+  release; layout is not touched inside the release window.
+- **Gate bodies on locked origins**: p67 (6×7) and ga645 (6×4.5) are Pro tier and no free
+  120 film exists, so a locked origin cannot load them (by design, §14). Their legacy
+  aspect layout is therefore an unlocked-environment / real-device check only.
+- **Retro acceptance 14/17**: the 3 failures are the approved long-name ellipsis policy,
+  identical to the v4.6.4 baseline.
+- **Headless cache witnesses**: `caches.keys()` inside a fresh headless context can lag the
+  worker; upgrade-path assertions use user-visible witnesses (offline boot marker,
+  controller) instead.
+
 ## Rollback
 
 scratch/ROLLBACK-PLAN.md (also copied into every release zip): production re-deploys from
