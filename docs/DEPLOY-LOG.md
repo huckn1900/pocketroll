@@ -66,6 +66,8 @@ after Stage C; the test line and preview were refreshed, production untouched.
   features-check 0 FAIL; cans-check 51 cans 0 overflow/ragged/off-baseline;
   medium-check ALL GREEN (earlier archived 120 rolls not reclassified by the 35mm run,
   main screen does not scroll);
+  deploy-surface-check ok (31 shell entries, 15 page scripts; index.html scripts ⊆ SHELL,
+  every SHELL entry on disk, sw.js explicitly uploaded);
   e2e-live probe phase ALL GREEN on both the test line and the v66.1 Stage C preview
   (real free browser, no owner override, garbage code refused by the live service through
   the real UI). Activate/persist/offline/renew/second/revoke remain owner-run with the
