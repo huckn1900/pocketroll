@@ -100,9 +100,9 @@ const SETNAV = `(async () => {
   const open = document.getElementById('openSettings') || document.getElementById('brSettings');
   if (open) open.click();
   await w(700);
-  const s = document.querySelector('#settingsModal .sheet'); if (!s) return { opened: false };
+  const s = document.querySelector('#settingsModal .setbody'); if (!s) return { opened: false };
   s.scrollTop = s.scrollHeight; await w(400);
-  const b = document.querySelector('#settingsModal .setnav .closebtn');
+  const b = document.querySelector('#settingsModal .setnav .donebtn');
   const r = b ? b.getBoundingClientRect() : null;
   return { opened: true, btnVisible: !!r && r.top >= 0 && r.bottom <= innerHeight };
 })()`;

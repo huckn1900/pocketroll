@@ -1220,7 +1220,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       <button class="retro-dial" id="retroEV" type="button" aria-label="Exposure compensation"><span class="dial-scale">−&nbsp; 0 &nbsp;+</span><span class="dial-knob"><i></i></span><span class="dial-value" id="retroEVValue">EV 0</span></button>
       <div class="v4count">
         <span class="num" id="counter">36</span>
-        <span class="cmeta"><span class="k">FRAMES LEFT</span>
+        <span class="cmeta"><span class="k"><span class="kl">FRAMES</span><span class="kl">LEFT</span></span>
           <span class="cnum"><span id="expTotal">OF 36 EXP</span><span id="shotDone">SHOT 00</span></span></span>
       </div>
       </div>
@@ -1640,18 +1640,15 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 
 <div class="modal" id="settingsModal">
   <div class="sheet">
-    <!-- V37: the exit control lives in a zero-height sticky rail pinned to the scrollport,
-         so it stays on screen for the whole settings scroll instead of travelling away
-         with the content (the old absolute placement scrolled out of view). -->
-    <div class="setnav"><button class="closebtn" data-close aria-label="close settings">✕</button></div>
-    <!-- v4.5.4: the editorial settings page — a solid title block, rectangular group
-         containers, one row grid with a fixed control column, and a single switch
-         component. Scoped to this sheet so no other surface inherits any of it. -->
-    <div class="shead">
-      <div class="skick">PREFERENCES</div>
-      <div class="stitle">SETTINGS</div>
-      <div class="ssub">Configure your photographic experience.</div>
+    <!-- V38: the exit is a real top navigation bar with its own layout space — the
+         title on the left, an orange DONE × on the right, pinned above the scrollport.
+         Only .setbody below it scrolls, so the exit can never travel away, overlap a
+         row, or hide behind the dynamic address bar. -->
+    <div class="setnav">
+      <span class="setnav-t">SETTINGS</span>
+      <button class="donebtn" data-close aria-label="close settings">DONE<span class="dx">✕</span></button>
     </div>
+    <div class="setbody">
 
     <div class="sgroup">
       <div class="sghead">APPEARANCE</div>
@@ -1729,6 +1726,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       </div>
     </div>
     <div class="prohint snote">POCKETROLL is an independent emulation · not affiliated with or endorsed by any film or camera maker · full notice in the USER MANUAL</div>
+    </div>
   </div>
 </div>
 

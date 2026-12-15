@@ -527,14 +527,21 @@ button.v4chip{pointer-events:auto;cursor:pointer}
   #settingsModal .srow.seg-row{grid-template-columns:minmax(0,1fr)}
   #settingsModal #segTheme{width:100%;margin-top:9px}
 }
-/* the close control lives on the dark title block, so it borrows the block's ink —
-   the global closebtn colour would vanish into it */
-#settingsModal .closebtn{color:var(--on-dark);position:absolute;top:24px;right:26px;z-index:2}
-/* V37: sticky exit rail — zero height so layout never shifts, pinned to the top of the
-   scrolling sheet so the exit stays visible no matter how far the settings page scrolls. */
-#settingsModal .setnav{position:sticky;top:0;height:0;z-index:4}
-#settingsModal .setnav .closebtn{top:10px;right:12px;width:40px;height:40px;display:grid;
-  place-items:center;border-radius:50%;background:var(--dark);border:1px solid rgba(254,245,235,.22)}
+/* V38: settings exit = a real top bar with its own layout space. The sheet becomes a
+   flex column: pinned nav (SETTINGS title + orange DONE ×) above, one scrolling body
+   below. The exit therefore never scrolls away, never overlaps a row or switch, and
+   keeps its own safe-area padding instead of floating over content. */
+#settingsModal .sheet{display:flex;flex-direction:column;overflow:hidden;padding:0}
+#settingsModal .setnav{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--v4-bg);border-bottom:1px solid var(--v4-line)}
+#settingsModal .setnav-t{font:700 16px/1 'PC Cond','Roboto Condensed',sans-serif;letter-spacing:.16em;color:var(--v4-ink)}
+/* the retro body's ink token is dark (built for cream cards); its sheet bar is dark too,
+   so the bar title borrows the dark-surface ink instead */
+[data-theme=retro] #settingsModal .setnav-t{color:var(--on-dark)}
+#settingsModal .donebtn{min-width:84px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:0;border-radius:10px;background:var(--red);color:#fff7ef;font:700 14px/1 'PC Cond','Roboto Condensed',sans-serif;letter-spacing:.12em;cursor:pointer}
+#settingsModal .donebtn .dx{font:700 15px/1 'PC Mono','IBM Plex Mono',monospace}
+#settingsModal .setbody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(26px + env(safe-area-inset-bottom))}
 /* the segmented track sits on the page tone, not a floating white card */
 #settingsModal .seg{background:var(--v4-bg)}
 
