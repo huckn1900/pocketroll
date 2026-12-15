@@ -41,6 +41,26 @@ The preview URL above serves the exact SECURE production build (BUILD_MODE='prod
 no owner override, no dev hooks). Same checklist as Gate 1. This is the build Stage D would
 promote; testing it now means Stage D carries no surprises.
 
+## Gate 2V — V37 mobile structural repair acceptance (owner, real-phone screenshots)
+
+The V37 brief (owner) forbade further local CSS patching and set seven structural repairs;
+all are implemented on test main (commits dd7ea6c / 092213d / a878a45, BUILD/CACHE
+pocketroll-v67) and verified on the test site and Stage C preview probe-mxp6ncrq
+(verify-live ALL GREEN on the marker). Agent-side evidence: portrait-feed cross suite
+(real 720x1280 MediaStream x 4 viewport heights x 4 interfaces, 16 screenshots),
+strengthened geometry suite (retro counter group centred on both axes inside the orange
+window; non-vacuous dock selector), device matrix day 38/38 clean, pwa offline PASS,
+export stream==export, stress and sweep ALL GREEN. Details: docs/V37-MOBILE-REPAIR.md.
+
+Owner acceptance requires REAL-PHONE screenshots of, held portrait:
+1. each of the four interfaces' main screen — finder, plates, FRAMES LEFT, film strip and
+   shutter all fully visible, nothing squeezed or covered;
+2. Settings scrolled to the bottom — the exit control still on screen;
+3. Retro main screen — "36 | FRAMES LEFT" centred inside the orange counter window;
+4. Settings > Interface — the four row cards, selection state obvious.
+Automated ALL GREEN is necessary but NOT sufficient (owner rule). Any screenshot that
+disagrees with the simulator evidence is a defect to fix, not to document.
+
 ## Gate 3 — promote to production (owner approval, then agent executes)
 
 Say "approve D" (or equivalent) and the agent will:
