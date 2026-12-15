@@ -58,7 +58,7 @@
    (zero internal whitespace), the band takes the leftover as a tall strip column,
    and the instrument column spreads plate-top / counter-bottom so no region is a
    dead leather void. JS sizes the glass from measured containers as always. */
-@media(orientation:portrait){[data-theme=retro] #v4col{display:flex;flex-direction:column}[data-theme=retro] .vfcard{flex:1 1 auto;min-height:0;overflow:hidden;justify-content:center}[data-theme=retro] .vf-stage{margin:0 auto;max-width:100%}[data-theme=retro] .v4band{flex:0 0 auto;min-height:max-content}[data-theme=retro] .v4instr{display:flex;flex-direction:column}[data-theme=retro] .retro-reading{margin-top:8px}}
+@media(orientation:portrait){[data-theme=retro] #v4col{display:flex;flex-direction:column;justify-content:space-between}[data-theme=retro] .vfcard{flex:0 0 auto;min-height:0;overflow:hidden;justify-content:flex-start}[data-theme=retro] .vf-stage{margin:0 auto;max-width:100%}[data-theme=retro] .v4band{flex:0 0 auto;min-height:max-content}[data-theme=retro] .v4instr{display:flex;flex-direction:column}[data-theme=retro] .retro-reading{margin-top:8px}}
 [data-theme=retro] .retro-dial{cursor:grab;touch-action:none}
 [data-theme=retro] .retro-dial:active .dial-knob{transform:rotate(var(--dial-angle,0deg)) scale(.93)}
 [data-theme=retro] .retro-dial:disabled{cursor:default}

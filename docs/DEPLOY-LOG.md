@@ -60,6 +60,11 @@ production-mode assertions, then stop; probe kept, production untouched).
   suite strengthened (retro counter both axes inside the window; non-vacuous dock
   selector); stress and sweep re-run ALL GREEN after the retro layout change;
   retro-acceptance unchanged at 14/17 (the three registered ellipsis labels).
+- Regression closure post-V37: device matrix day/night/retro 38/38 clean each (the first
+  retro run failed 24/38 on the viewfinder-whitespace check when the card was stretched to
+  absorb leftover height — fixed by distributing leftover as section spacing instead,
+  ui/retro.css); pwa offline PASS; export stream==export; cross suite re-green after the
+  retro fix; geometry, stress, sweep, iface-switch, controls green.
 - Production pocketroll35 still v65.2, untouched; Stage D remains owner-gated.
 
 ## V66.1 layout stabilization window (test line + refreshed preview)
