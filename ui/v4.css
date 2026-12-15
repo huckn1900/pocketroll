@@ -358,7 +358,7 @@ button.v4chip{pointer-events:auto;cursor:pointer}
   /* the valve only works if the instrument band takes its content height when the page is
      allowed to scroll: a fixed band under a scaled font clips the reading instead of
      pushing the page into its safety valve */
-  .v4band{min-height:max-content}
+  .v4band{min-height:max-content;overflow-y:auto;overscroll-behavior:contain}
 }
 /* ── APPEARANCE: NIGHT ─────────────────────────────────────────────────────────────
    One attribute on <html> flips one token set; every screen reads the same tokens, so

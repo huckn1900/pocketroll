@@ -61,9 +61,13 @@ Screenshot: `scratch/shot-cards.png` (evidence copy in releases/v37).
   column is already full and the spacing collapses to the column gap.
 - Legacy: see §1; the develop button row collapses to zero when hidden without leaving a
   double gap (margins come from `> * + *`, hidden elements contribute nothing).
-- Registered, not defects: the three retro ellipsis labels (owner-known), the 390×480
-  instrument spill, gate-body locked origins, and the V4 island chin proportion (owner
-  decision, three options quantified in docs/LAYOUT-AUDIT-V66.1.md §6).
+- Registered, not defects: the three retro ellipsis labels (owner-known), gate-body
+  locked origins, and the V4 island chin proportion (owner decision, three options
+  quantified in docs/LAYOUT-AUDIT-V66.1.md §6). The 390×480 instrument spill is now
+  closed structurally: the instrument band takes a scroll valve at ≤500px portrait
+  (overflow-y:auto), so viewport-stress passes its fallback-scroll step; at that extreme
+  height the glass stays budget-sized (≈70px) because the fixed furniture consumes the
+  column — inherent to ultra-short viewports, and the page scroll valve covers it.
 
 ## 6 · Test-methodology repairs
 
