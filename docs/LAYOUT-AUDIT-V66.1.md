@@ -21,6 +21,7 @@ evidence; physical-device acceptance remains an owner step (docs/RELEASE-GATES.m
 | 3 | Long focus values could clip or displace | fixed 10.5px mono value in a shrinking column | `clamp()` sizes + condensed face (`PC Cond` 9px) at ≤360px and short-height media; ellipsis kept only as last guard |
 | 4 | Icon+text stack left-aligned inside its column | `.qt{align-items:flex-start}` | `align-items:center` — the group centers as one unit |
 | 5 | Retro carried its own ISO min-width/padding override | retro.css restated geometry instead of colour | retro override reduced to colour/border/padding; geometry inherited from the shared grid |
+| 6 | Settings and Manual exit buttons (✕) invisible and unclickable although present in the DOM and in the accessibility tree | base `.closebtn` is `float:right`; `.shead` (settings) and `.manualcover` (manual) are `position:relative` with opaque grounds — CSS paint order puts positioned elements above floats, so the dark/cover ground painted over the ✕ and hit-testing returned the header | both close buttons positioned (`position:absolute` + z-index) in their sheet scope; the surface sweep now hit-tests the close control (`elementFromPoint` must return it), which is what caught both instances |
 
 Cascade findings: retro rules are `[data-theme=retro]`-scoped and now colour-only; the
 `@media (orientation:portrait) and (max-height:620px)` block sits **after** the narrow-width
@@ -77,5 +78,11 @@ Findings:
   226–300px). It is consistent across Day/Night/Retro and part of the approved island
   identity; resizing it would be a redesign, not a layout fix, so it is registered here
   rather than changed.
-- Pass 2 (after any proportion decision) and the physical-device pass remain open; the
+- Pass 2 (secondary surfaces, eight captures `test/out/qa2-<iface>-{settings,roll,gallery,framedetail}.png`
+  for day and retro, reviewed in full): sheets fit and align in both skins; the 2×2 interface
+  selector reads as one unit with the active tile ringed; deck legend, library tabs, archive
+  stats and frame-detail meta grid all hold baseline alignment; no new structural defect.
+  Pass 2 is also what surfaced problem 6 above — a component can render, measure and hit its
+  rect correctly and still be invisible to the eye, which is why the sweep now hit-tests.
+- Pass 3 (after any proportion decision) and the physical-device pass remain open; the
   device checklist lives in docs/RELEASE-GATES.md.

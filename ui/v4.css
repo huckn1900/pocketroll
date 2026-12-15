@@ -529,7 +529,7 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 }
 /* the close control lives on the dark title block, so it borrows the block's ink —
    the global closebtn colour would vanish into it */
-#settingsModal .closebtn{color:var(--on-dark)}
+#settingsModal .closebtn{color:var(--on-dark);position:absolute;top:24px;right:26px;z-index:2}
 /* the segmented track sits on the page tone, not a floating white card */
 #settingsModal .seg{background:var(--v4-bg)}
 

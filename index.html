@@ -551,6 +551,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
   text-align:center;margin-top:16px;padding-bottom:env(safe-area-inset-bottom)}
 /* on a wide screen the booklet stays a column of readable measure, not a spread */
 .manualsheet{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+/* the cover below is position:relative with an opaque ground: a floated ✕ would paint under
+   it and stop being hit-testable, so the manual's exit button is positioned like settings' */
+#manualModal .closebtn{position:absolute;top:8px;right:14px;z-index:2}
 @media (orientation:landscape){ .manualcover{width:min(420px,100%)} }
 /* a roll still in the camera is shown in the archive as what it is: frames the user owns,
    not photos that went missing */

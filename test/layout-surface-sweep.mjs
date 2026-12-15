@@ -45,6 +45,12 @@ const MEASURE = `(async () => {
     if (ox === 'visible' && e.scrollWidth > e.clientWidth + 2) { hOverflow = true; break; }
   }
   const close = sheet.querySelector('.closebtn, [data-close]');
+  let closeHits = false;
+  if (close) {
+    const cr = R(close);
+    const hit = document.elementFromPoint(cr.left + cr.width / 2, cr.top + cr.height / 2);
+    closeHits = !!hit && (hit === close || close.contains(hit));
+  }
   return {
     open: true, id: open.id,
     fits: q.top >= -1 && q.bottom <= vh + 1,
@@ -52,6 +58,7 @@ const MEASURE = `(async () => {
     hOverflow,
     pageScroll: document.documentElement.scrollHeight <= vh + 1,
     closeReachable: close ? R(close).top >= -1 && R(close).bottom <= vh + 1 : false,
+    closeHits,
     minTap: minTap === 999 ? null : +minTap.toFixed(1),
   };
 })()`;
@@ -98,7 +105,7 @@ for (const theme of ['day', 'night', 'retro', 'legacy']) {
       check(m.fits, tag + ': sheet inside viewport', JSON.stringify({ top: m.top, bottom: m.bottom, vh: m.vh }));
       check(!m.hOverflow, tag + ': no horizontal overflow inside sheet', '');
       check(m.pageScroll, tag + ': no page scroll behind sheet', '');
-      check(m.closeReachable, tag + ': close control reachable', '');
+      check(m.closeReachable && m.closeHits, tag + ': close control reachable and hit-testable', JSON.stringify({ reach: m.closeReachable, hits: m.closeHits }));
       check(m.minTap === null || m.minTap >= 24, tag + ': touch floor (informational 24)', String(m.minTap));
     }
   }
