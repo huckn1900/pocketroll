@@ -30,8 +30,8 @@ if (!list) { console.log('devtools never came up'); p.kill('SIGKILL'); process.e
 const t = list.find(x => x.type === 'page') || list[0];
 const ws = new WebSocket(t.webSocketDebuggerUrl);
 await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
-let id = 0; const pend = new Map();
-ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } };
+let id = 0; const pend = new Map(); const excs = [];
+ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); return; } if (m.method === 'Runtime.exceptionThrown') excs.push(((m.params.exceptionDetails.exception && m.params.exceptionDetails.exception.description) || m.params.exceptionDetails.text || '').slice(0, 160)); };
 const send = (method, params = {}) => new Promise(res => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async ex => {
   const r = await send('Runtime.evaluate', { expression: ex, returnByValue: true, awaitPromise: true, timeout: 60000 });
@@ -39,6 +39,7 @@ const ev = async ex => {
   const ro = r.result && r.result.result; return ro ? ro.value : null;
 };
 await send('Page.enable');
+await send('Runtime.enable');
 let failures = 0;
 const check = (cond, pass, fail) => { const line = cond ? `PASS ${pass}` : `FAIL ${fail}`; if (!cond) failures++; console.log(line); };
 
@@ -61,11 +62,15 @@ try {
   const pairs = [];
   for (const a of IFACES) for (const b of IFACES) if (a !== b) pairs.push([a, b]);
 
-  /* seed state: two exposures + an EV offset on an ev-capable body */
+  /* seed state: an EV offset checked on the EV-capable body, then the exposures on a FREE
+     body: on a locked origin a roll shot through Pro gear stays on record by design (§14),
+     so the roll this suite reloads must belong to gear a locked origin may load. */
   await ev(`(async () => {
     state.cam = state.cameras.find(c => c.id === 'contaxt2') || state.cam;
     if (typeof renderCamControls === 'function') renderCamControls();
     state.ev = 1; if (typeof applyEV === 'function') applyEV(1);
+    state.cam = state.cameras.find(c => c.id === 'trip35') || state.cam;
+    if (typeof renderCamControls === 'function') renderCamControls();
     for (let i = 0; i < 2; i++) { if (typeof shoot === 'function') shoot({ noLeak: true }); else if (typeof capture === 'function') capture({ noLeak: true }); }
     await new Promise(r => setTimeout(r, 600));
     return { roll: state.rollId, frames: state.frames.length, ev: state.ev };
@@ -109,10 +114,11 @@ try {
   await ev(`(() => { applyTheme('retro', true); return true; })()`);
   await send('Page.navigate', { url: base + '/index.html' });
   booted = false;
-  for (let i = 0; i < 40; i++) { const b = await ev(`typeof state !== 'undefined' && !!state.film`); if (b === true) { booted = true; break; } await sleep(750); }
-  const after = await ev(`({ theme: document.documentElement.getAttribute('data-theme'), roll: state.rollId, frames: state.frames.length })`);
+  /* restore is async by design: give the chamber restore time to land before reading state */
+  for (let i = 0; i < 20; i++) { const b = await ev(`typeof state !== 'undefined' && !!(state.chamber || state.frames.length)`); if (b === true) { booted = true; break; } await sleep(750); }
+  const after = await ev(`(async () => { let idbN = -1, idbF = -1; try { const rolls = await idbGetAll('rolls'); idbN = rolls.length; idbF = rolls.map(r => (r.frames || []).length).join(','); } catch (e) { idbN = -2; } return { theme: document.documentElement.getAttribute('data-theme'), roll: state.rollId, frames: state.frames.length, sb: storageBroken, idbRolls: idbN, idbFrames: idbF, chamber: state.chamber ? (state.chamber.frames || []).length : -1 }; })()`);
   check(booted && after.theme === 'retro' && after.roll === before.roll && after.frames >= before.frames + 1,
-    `reload restores retro + the same roll (${after.frames} frames)`, `reload restore broken: ${JSON.stringify(after)}`);
+    `reload restores retro + the same roll (${after.frames} frames)`, `reload restore broken: ${JSON.stringify(after)} excs=${JSON.stringify(excs.slice(-4))}`);
 } catch (e) {
   failures++; console.log('FAIL suite exception: ' + (e && e.message || e));
 }

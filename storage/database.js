@@ -7,8 +7,15 @@
 const ARCHIVE_KEY = 'pocketroll-archive-v1'; // legacy shelf: migrated into IDB once
 const DB_NAME = 'pocketroll-db', DB_STORE = 'rolls', SCAN_STORE = 'scans', JOURNAL_STORE = 'journals';
 let db = null, storageBroken = false;
-
+/* Single-flight: boot and the interface-migration read both touch the database at start;
+   two concurrent opens of a shell database would each run the heal (delete + recreate) and
+   one caller would keep an orphaned handle. One promise, one connection, one heal. */
+let openPromise = null;
 function openDB(){
+  if (!openPromise) openPromise = doOpen().catch(e => { openPromise = null; throw e; });
+  return openPromise;
+}
+function doOpen(){
   return new Promise((res, rej) => {
     if (!('indexedDB' in window)) { rej(new Error('no indexedDB')); return; }
     const rq = indexedDB.open(DB_NAME, 3);
@@ -19,7 +26,23 @@ function openDB(){
       if (!d.objectStoreNames.contains(JOURNAL_STORE)) d.createObjectStore(JOURNAL_STORE, { keyPath: 'rollId' });
     };
     rq.onerror = () => rej(rq.error || new Error('db open failed'));
-    rq.onsuccess = () => res(rq.result);
+    rq.onsuccess = () => {
+      const d = rq.result;
+      /* One targeted heal: a v3 database with NONE of the three stores is a shell (a buggy
+         build once opened v3 without the upgrade handler); it cannot hold user data, so it
+         is rebuilt once instead of leaving every transaction broken forever. Any database
+         with at least one store is user data and is never touched here. */
+      if (d.version === 3 && !d.objectStoreNames.contains(DB_STORE) &&
+          !d.objectStoreNames.contains(SCAN_STORE) && !d.objectStoreNames.contains(JOURNAL_STORE)) {
+        const name = d.name, v = d.version; d.close();
+        const del = indexedDB.deleteDatabase(name);
+        del.onsuccess = () => doOpen().then(res).catch(rej);
+        del.onerror = () => rej(del.error || new Error('db heal failed'));
+        del.onblocked = () => rej(new Error('db heal blocked'));
+        return;
+      }
+      res(d);
+    };
   });
 }
 function idbGetAll(store){

@@ -1470,18 +1470,25 @@ document.querySelectorAll('#segTheme .segopt').forEach(b => {
   applyTheme(auto, false);
   try { localStorage.setItem(THEME_KEY, auto); localStorage.setItem(MIG_KEY, '1'); } catch {}
   try {
-    const rq = indexedDB.open('pocketroll-db', 3);
-    rq.onsuccess = () => {
-      const db = rq.result;
-      try {
-        const tx = db.transaction('rolls', 'readonly');
-        const c = tx.objectStore('rolls').count();
-        c.onsuccess = () => {
-          if (c.result > 0 && !ifaceManual && ifaceAutoDefault === 'day') applyTheme('legacy', true);
-          db.close();
-        };
-      } catch { try { db.close(); } catch {} }
-    };
+    /* The storage layer owns the one database connection and the schema. This read waits for
+       that connection, counts on it read-only, and NEVER closes it (the connection is shared;
+       closing it here would kill every later transaction). No bare indexedDB.open() here —
+       a bare open without the upgrade handler would create a store-less v3 shell on a fresh
+       origin and break the whole storage layer. */
+    (async () => {
+      for (let i = 0; i < 40; i++) {
+        await new Promise(r => setTimeout(r, 250));
+        if (typeof db !== 'undefined' && db && db.objectStoreNames && db.objectStoreNames.contains('rolls')) {
+          try {
+            const c = db.transaction('rolls', 'readonly').objectStore('rolls').count();
+            c.onsuccess = () => {
+              if (c.result > 0 && !ifaceManual && ifaceAutoDefault === 'day') applyTheme('legacy', true);
+            };
+          } catch {}
+          return;
+        }
+      }
+    })();
   } catch {}
 })();
 const QPARAMS = new URLSearchParams(location.search);
