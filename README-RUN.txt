@@ -1,12 +1,13 @@
-POCKETROLL 35 — V4.1 PREVIEW · HOW TO RUN
-==========================================
+POCKETROLL 35 — FOUR-INTERFACE RELEASE · HOW TO RUN
+====================================================
 
 WHAT THIS IS
-  The V4 line of the POCKETROLL 35 film-camera PWA: the light-instrument main
-  screen (finder card, unified roll instrument, vertical 35mm strip, quick
-  controls, thumb/shutter/body row, tab bar) on top of the untouched master
-  business logic. Branch: pocketroll-v4-preview. Build identifier:
-  BUILD == sw.js CACHE == "pocketroll-v4.6.4".
+  The four-interface release of POCKETROLL 35: one application, one camera
+  engine, one film engine, one data model, one licensing system, and four
+  switchable interfaces — LEGACY (the production main screen, preserved
+  verbatim), DAY, NIGHT and RETRO (the V4 line, v4.6.4 refinements included).
+  Integration branch: release/four-interface. Build identifier:
+  BUILD == sw.js CACHE == "pocketroll-v66.0".
 
 RUN IT (one of three)
   1. Double-click start.cmd          (Windows; needs Node.js on PATH)

@@ -4,14 +4,14 @@
    Test pages and query-param URLs bypass the SW entirely.
    CACHE is bumped on every deploy; app.js compares it with its own BUILD and shows a
    RELOAD notice when the shipped build is older than this cache name. */
-const CACHE = 'pocketroll-v4.6.4'; // app.js compares BUILD with this; bump the two together when shipping a release users should reload for
-const SHELL = ['./', 'index.html', 'app.js', 'ui/v4.css', 'ui/retro.css', 'assets/retro-grain.webp',
+const CACHE = 'pocketroll-v66.0'; // app.js compares BUILD with this; bump the two together when shipping a release users should reload for
+const SHELL = ['./', 'index.html', 'app.js', 'ui/legacy.js', 'ui/v4.css', 'ui/retro.css', 'assets/retro-grain.webp',
   'storage/database.js', 'storage/journal.js', 'storage/current-roll.js', 'storage/archive.js', 'storage/backup.js',
   'film/roll-manager.js', 'film/development.js',
   'camera/viewfinder.js', 'camera/camera-manager.js', 'camera/capture.js', 'camera/shutter-voice.js', 'camera/self-timer.js',
   'licensing/license.js',
   'manifest.webmanifest', 'assets/brand/pocketroll-logo.png', 'assets/brand/pocketroll-icon-512.png', 'assets/brand/pocketroll-icon-192.png', 'assets/brand/pocketroll-favicon.png', 'assets/brand/pocketroll-apple-touch-icon.png', 'assets/cameras.json', 'assets/films.json', 'assets/samples/street.jpg', 'assets/fonts/roboto-condensed-700.woff2', 'assets/fonts/ibm-plex-mono-400.woff2'];
-const CODE = [/\/app\.js$/, /\/sounds\.js$/, /\/(storage|film|camera|licensing)\/[a-z-]+\.js$/, /\/assets\/.*\.json$/, /\/index\.html$/, /\/sounds\.html$/, /\/ui\/[a-z-]+\.css$/, /\/$/];
+const CODE = [/\/app\.js$/, /\/sounds\.js$/, /\/(storage|film|camera|licensing)\/[a-z-]+\.js$/, /\/ui\/[a-z-]+\.(css|js)$/, /\/assets\/.*\.json$/, /\/index\.html$/, /\/sounds\.html$/, /\/$/];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
