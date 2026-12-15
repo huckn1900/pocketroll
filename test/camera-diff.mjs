@@ -124,7 +124,15 @@ const SCENE = `
 async function shootBody(camId) {
   await send('Page.enable');
   await send('Page.navigate', { url: `${base}/index.html?cam=${camId}` });
-  await new Promise(r => setTimeout(r, 3600));
+  /* V37 methodology fix: a fixed sleep races a cold headless boot — app.js's top-level
+     bindings (engine/state/capture) simply do not exist yet when the sleep expires, and the
+     SCENE then dies with "engine is not defined". Poll for the boot witness instead. */
+  for (let i = 0; i < 40; i++) {
+    const up = await evalIn(`typeof state !== 'undefined' && !!state.rollId`).catch(() => false);
+    if (up) break;
+    await new Promise(r => setTimeout(r, 500));
+  }
+  await new Promise(r => setTimeout(r, 1200));
   return JSON.parse(await evalIn(`(async () => { try { ${SCENE} } catch (e) { return JSON.stringify({ error: String(e) }); } })()`));
 }
 

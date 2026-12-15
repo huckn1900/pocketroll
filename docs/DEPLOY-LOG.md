@@ -60,13 +60,19 @@ production-mode assertions, then stop; probe kept, production untouched).
   suite strengthened (retro counter both axes inside the window; non-vacuous dock
   selector); stress and sweep re-run ALL GREEN after the retro layout change;
   retro-acceptance unchanged at 14/17 (the three registered ellipsis labels).
+- Engine-internal suites re-run on the v67 tree rather than carried over: ae-lock
+  (failures []), film-cal (all green), shutter-voice, camera-diff (vignette/softness/
+  rectilinear all PASS) — camera-diff needed two methodology repairs: a boot poll for the
+  state.rollId witness instead of a fixed 3.6s sleep (a cold headless boot races it), and
+  the base URL must carry NO trailing slash (the harness appends /index.html; a trailing
+  slash makes //index.html 404 and every body loads nothing). probe-grain-inline is a
+  page-side helper for test/grain-cal.html (grain-cal-check covers it), not a node suite.
 - Full-suite sweep on the v67 tree completed: viewfinder-check (18 bodies, 0 failures),
   mobile-check, cans-check (51 cans, no overflow/ragged/off-baseline), medium-check,
   metadata-check, zip-pdf-check, pdf-book-check (every frame page rasterised, ink ratio
   asserted), portrait-sheet, shutter-merge, sound-smoke (8 paths), usage-check — all exit 0.
-  Engine-internal suites (camera-diff, film-cal, ae-lock, shutter-voice, grain probes) carry
-  their v66.1 results by construction: `git diff 8e66ad3..HEAD -- camera/ film/` shows only
-  the 3-line `window.__vfVideo` test hook in camera-manager.js, nothing else.
+  Supporting carry evidence: `git diff 8e66ad3..HEAD -- camera/ film/` shows only the
+  3-line `window.__vfVideo` test hook in camera-manager.js, nothing else.
 - Refreshed Stage C preview after the band-valve commit: **https://probe-mxp951t5.pocketroll35.pages.dev**
   (deployment 5c53193c-1764-4ac8-9449-d72cc8c748c7, branch probe-mxp951t5); valve css and
   marker verified live; verify-live ALL GREEN.
