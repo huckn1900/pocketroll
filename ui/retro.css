@@ -4,7 +4,7 @@
    segment and the dial's own geometry, so Day and Night never see these rules.
    Interaction guards (selection / zoom / drag) live in v4.css from V4.5.8 and
    are deliberately not repeated here. */
-.retro-dial{display:none}#segTheme{grid-template-columns:repeat(3,minmax(0,1fr))}
+.retro-dial{display:none}#segTheme{grid-template-columns:repeat(2,minmax(0,1fr))}
 [data-theme=retro]{--v4-bg:#171613;--v4-card:#e6d0ad;--v4-ink:#201c17;--v4-sub:#6c5035;--v4-line:#987b56;--v4-accent:#b94a12;--v4-accent-soft:#ffc185;--v4-chip-ink:#f7e3c0;--cream:#ecd9bb;--dark:#24221e;--ink:#28221a;--sub:#69523a;--hair:#aa916c;--on-dark:#f4dfbf;--on-dark2:#e0c8a8;--edge:#756044;--inp:#312a23;--done:#80613f;--red:#b54a1d;color-scheme:light}
 [data-theme=retro] body{background:#171613;color:#ead5b3}[data-theme=retro] body::before{display:none}
 [data-theme=retro] #v4col{gap:10px;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 10px);background:linear-gradient(145deg,#24221fe8,#11110ff5),url('../assets/retro-grain.webp') repeat}

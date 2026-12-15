@@ -1406,25 +1406,69 @@ window.addEventListener('popstate', () => {
   if ($('frameModal').classList.contains('open')){ fdHist = false; closeFrameDetail(); }
 });
 
-/* ---------- APPEARANCE (day / night) ----------
-   One attribute on <html>, one token set; the head script restores it before first paint.
-   The engine, the viewfinder glass and every print are untouched by either theme. */
+/* ---------- INTERFACES (legacy / day / night / retro) ----------
+   One application, one core, four interfaces. data-theme carries the day/night/retro
+   token sets; "legacy" matches no token block so the pre-upgrade palette from the
+   inline styles wins, and the main-screen root swaps to the legacy layout. The
+   engine, the viewfinder glass and every print are untouched by any interface. */
 const THEME_KEY = 'pocketroll-appearance';
+const MIG_KEY = THEME_KEY + '-migrated';
+const LEGACY_MARKERS = ['pocketroll-opts-v1', 'pocketroll-owner-key', '__cinema collection__'];
+let ifaceManual = false;   // a real Settings tap — the auto-migration must never override it
+let ifaceAutoDefault = null; // which interface the boot migration chose, if the user never had one
 function applyTheme(t, persist){
-  const theme = ['day', 'night', 'retro'].includes(t) ? t : 'day';
+  const theme = ['legacy', 'day', 'night', 'retro'].includes(t) ? t : 'day';
   document.documentElement.setAttribute('data-theme', theme);
-  const meta = $('metaTheme'); if (meta) meta.content = { day: '#D8C9A9', night: '#191B1C', retro: '#171613' }[theme];
+  document.documentElement.setAttribute('data-interface', theme);
+  const meta = $('metaTheme'); if (meta) meta.content = { legacy: '#D8C9A9', day: '#D8C9A9', night: '#191B1C', retro: '#171613' }[theme];
   document.querySelectorAll('#segTheme .segopt').forEach(b => {
     const on = b.dataset.th === theme;
     b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
   });
+  setInterfaceRoot(theme);
   if (persist !== false) { try { localStorage.setItem(THEME_KEY, theme); } catch {} }
 }
+/* exactly one main-screen root is live at a time, and only one camera/shutter path
+   is bound: the legacy controller owns its own root and routes through the same
+   core capture entry, the V4 root keeps its existing wiring */
+function setInterfaceRoot(theme){
+  const legacy = theme === 'legacy';
+  const lroot = $('ifaceLegacy'), vroot = $('v4col');
+  if (lroot) lroot.hidden = !legacy;
+  if (vroot) vroot.hidden = legacy;
+  if (window.LegacyUI){ if (legacy) LegacyUI.activate(); else LegacyUI.deactivate(); }
+}
 document.querySelectorAll('#segTheme .segopt').forEach(b => {
-  b.addEventListener('click', () => applyTheme(b.dataset.th));
+  b.addEventListener('click', () => { ifaceManual = true; applyTheme(b.dataset.th); });
 });
-applyTheme(document.documentElement.getAttribute('data-theme') || 'day', false);
+/* migration (§10): a user who already owns production data keeps LEGACY unless they
+   choose otherwise; a stranger gets DAY. The signal is durable storage, not a guess:
+   any of the markers the production build writes, else an async IndexedDB roll count. */
+(function(){
+  let stored = null; try { stored = localStorage.getItem(THEME_KEY); } catch {}
+  if (stored){ applyTheme(stored, false); return; }
+  let auto = 'day';
+  for (const k of LEGACY_MARKERS){ try { if (localStorage.getItem(k) != null){ auto = 'legacy'; break; } } catch {} }
+  ifaceAutoDefault = auto;
+  applyTheme(auto, false);
+  try { localStorage.setItem(THEME_KEY, auto); localStorage.setItem(MIG_KEY, '1'); } catch {}
+  try {
+    const rq = indexedDB.open('pocketroll-db', 3);
+    rq.onsuccess = () => {
+      const db = rq.result;
+      try {
+        const tx = db.transaction('rolls', 'readonly');
+        const c = tx.objectStore('rolls').count();
+        c.onsuccess = () => {
+          if (c.result > 0 && !ifaceManual && ifaceAutoDefault === 'day') applyTheme('legacy', true);
+          db.close();
+        };
+      } catch { try { db.close(); } catch {} }
+    };
+  } catch {}
+})();
 const QPARAMS = new URLSearchParams(location.search);
+if (QPARAMS.get('legacy') === '1') applyTheme('legacy', false);
 if (QPARAMS.get('night') === '1') applyTheme('night', false);
 if (QPARAMS.get('retro') === '1') applyTheme('retro', false);
 function scrollStripToLast(){

@@ -7,7 +7,7 @@
 <title>PocketRoll 35</title>
 <script>/* the appearance is read before the first paint: a night preference must never
    flash a cream page on launch. The settings write the same key. */
-try{ const t=localStorage.getItem('pocketroll-appearance'); if(t==='night'||t==='retro') document.documentElement.setAttribute('data-theme',t); }catch(e){}</script>
+try{ const t=localStorage.getItem('pocketroll-appearance'); if(t==='night'||t==='retro'||t==='legacy') document.documentElement.setAttribute('data-theme',t); }catch(e){}</script>
 <!-- the installed app's label: this title and the manifest name/short_name must read alike -->
 <meta name="apple-mobile-web-app-title" content="PocketRoll 35">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1562,8 +1562,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     <div class="sgroup">
       <div class="sghead">APPEARANCE</div>
       <div class="srow seg-row">
-        <div class="stx"><div class="slb">Day / Night / Retro</div><div class="sds">Workshop light, darkroom, or the black retro body — appearance only; the camera and every print stay untouched.</div></div>
+        <div class="stx"><div class="slb">Interface</div><div class="sds">Legacy, workshop light, darkroom, or the black retro body — appearance only; the camera, the roll and every print stay untouched.</div></div>
         <div class="seg" id="segTheme" role="radiogroup" aria-label="appearance">
+          <button class="segopt" data-th="legacy" role="radio" aria-checked="false"><i class="pv"></i>LEGACY</button>
           <button class="segopt on" data-th="day" role="radio" aria-checked="true"><i class="pv"></i>DAY</button>
           <button class="segopt" data-th="night" role="radio" aria-checked="false"><i class="pv"></i>NIGHT</button>
       <button class="segopt" data-th="retro" role="radio" aria-checked="false"><i class="pv"></i>RETRO</button>
