@@ -98,4 +98,7 @@ regression · core export fails.
 
 scratch/ROLLBACK-PLAN.md (also copied into every release zip): production re-deploys from
 tag `pre-upgrade-production` (088f01c) with the same script; test line re-pushes tag
-`pre-upgrade-test`; no data-destructive rollback exists by design.
+`pre-upgrade-test`; no data-destructive rollback exists by design. Verified executable
+again on the v67 line: a throwaway worktree of `master` (088f01c) passes
+deploy-surface-check (27 SHELL entries / 14 page scripts), so the rollback source is
+self-consistent and re-deployable through the same script.
