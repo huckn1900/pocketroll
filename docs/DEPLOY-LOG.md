@@ -91,6 +91,15 @@ The changed surface is covered by the layout window's own suites (device-matrix,
 geometry, stress, surface-sweep with close hit-test, controls, iface-switch,
 retro-acceptance) plus visual QA passes 1–2.
 
+Read against production master (088f01c, v65.2) the same HEAD also carries the whole
+v66.0 integration surface — storage/*.js, film/roll-manager.js, ui/legacy.js,
+camera/viewfinder.js, camera/self-timer.js, server.mjs, scripts — which is the approved
+release scope recorded in the v34/v35 manifests, not new drift; the v66.1 window's scope
+remains the thirteen-file claim above. One clarification for anyone diffing against
+master: the legacy root's markup was restructured in v66.0 for twin-root rendering
+(display:contents root, #vfStage subtree move); its parity is behavioural — verified by
+the iface-switch suite and the legacy boot probes — not byte-identical.
+
 ## Stage D — production promote (GATED, not executed)
 
 Awaiting owner real-device acceptance (docs/RELEASE-GATES.md). On approval:
