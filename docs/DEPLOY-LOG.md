@@ -60,10 +60,13 @@ production-mode assertions, then stop; probe kept, production untouched).
   suite strengthened (retro counter both axes inside the window; non-vacuous dock
   selector); stress and sweep re-run ALL GREEN after the retro layout change;
   retro-acceptance unchanged at 14/17 (the three registered ellipsis labels).
+- Refreshed Stage C preview after the band-valve commit: **https://probe-mxp951t5.pocketroll35.pages.dev**
+  (deployment 5c53193c-1764-4ac8-9449-d72cc8c748c7, branch probe-mxp951t5); valve css and
+  marker verified live; verify-live ALL GREEN.
 - Refreshed Stage C preview after the retro fix: **https://probe-mxp8dwjm.pocketroll35.pages.dev**
   (deployment c5d37471-a93a-4b16-8d47-df314817441f, branch probe-mxp8dwjm); retro.css
   space-between fix confirmed live on both surfaces by strict content match; verify-live
-  ALL GREEN on the new preview (marker pocketroll-v67).
+  ALL GREEN on that preview (marker pocketroll-v67).
 - Live license gate verified without the owner key: `e2e-live.mjs probe` ALL GREEN on both
   the v67 preview and the test site (free browser boots, no owner override on production
   builds, garbage code refused by the LIVE Payhip service through the real UI);
