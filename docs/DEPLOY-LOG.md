@@ -63,7 +63,11 @@ after Stage C; the test line and preview were refreshed, production untouched.
   iface-switch ALL GREEN; retro-acceptance 14/17 (registered approved ellipsis);
   pwa-check offline nav PASS; export-check stream == export 1920x1080;
   license-check 50/0; worker-license-check green; viewfinder-check 18 bodies 0 failures;
-  features-check 0 FAIL; cans-check 51 cans 0 overflow/ragged/off-baseline.
+  features-check 0 FAIL; cans-check 51 cans 0 overflow/ragged/off-baseline;
+  e2e-live probe phase ALL GREEN on both the test line and the v66.1 Stage C preview
+  (real free browser, no owner override, garbage code refused by the live service through
+  the real UI). Activate/persist/offline/renew/second/revoke remain owner-run with the
+  test key (scratch/e2e-key.txt), as designed.
 - Live test-site boot probe, all four interfaces: theme/data-interface correct, legacy root
   toggles, BUILD `pocketroll-v66.1` served, and the control bar computes a four-column grid
   live (88.5px x4 day/night, 90px x4 retro).
