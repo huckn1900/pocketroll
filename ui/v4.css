@@ -586,3 +586,4 @@ button, .v4btn, .v4q, .sidebtn, .frame, .segopt, .sact, .swx, .v4chip{
 #segTheme .segopt[data-th="night"] .pv{ background:radial-gradient(circle at 74% 50%, #DD925A 0 3.5px, transparent 4.5px), linear-gradient(135deg,#191B1C,#34383A); }
 #segTheme .segopt[data-th="retro"] .pv{ background:radial-gradient(circle at 72% 50%, #d75b17 0 4px, transparent 5px), linear-gradient(135deg,#2b2823,#171613); }
 #settingsModal #segTheme .segopt.on{ outline:2px solid var(--v4-accent); outline-offset:1px; }
+/* v66.1b: mime-fix redeploy marker (CF asset blobs are immutable; a content change forces a new blob so the corrected text/css metadata takes effect) */

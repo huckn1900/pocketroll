@@ -39,6 +39,7 @@ if (!FILES.length) throw new Error('sw.js: SHELL is empty');
 const MIME = {
   html: 'text/html', js: 'text/javascript', json: 'application/json',
   woff2: 'font/woff2', jpg: 'image/jpeg', png: 'image/png', svg: 'image/svg+xml',
+  css: 'text/css', webp: 'image/webp',
 };
 
 const accounts = await (await fetch('https://api.cloudflare.com/client/v4/accounts', {
