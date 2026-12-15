@@ -17,10 +17,13 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  /* Only this line's obsolete caches are swept. On a shared origin the other preview lines
-     keep their own caches; a worker may not delete what it does not own. */
+  /* Only this app's own obsolete caches are swept, on any line: the v4 preview family and
+     the test-line family both belong to this application on this origin. Other lines'
+     caches (a worker may not delete what it does not own) are left alone; IndexedDB and
+     localStorage — the user's photographs — are never touched here. */
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k.indexOf('pocketroll-v4') === 0).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== CACHE &&
+      (k.indexOf('pocketroll-v4') === 0 || k.indexOf('pocketroll-test') === 0)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 /* Only ok responses are cached (a 404 or a redirect must not become the offline answer),
