@@ -67,8 +67,10 @@ production-mode assertions, then stop; probe kept, production untouched).
 - Regression closure post-V37: device matrix day/night/retro 38/38 clean each (the first
   retro run failed 24/38 on the viewfinder-whitespace check when the card was stretched to
   absorb leftover height — fixed by distributing leftover as section spacing instead,
-  ui/retro.css); pwa offline PASS; export stream==export; cross suite re-green after the
-  retro fix; geometry, stress, sweep, iface-switch, controls green.
+  ui/retro.css); pwa offline PASS; export stream==export; license E2E (F1–F4 offline/online/
+  dead-key paths) exit 0; features capture suite (autoshot/date stamp/contact sheet) exit 0;
+  cross suite re-green after the retro fix; geometry, stress, sweep, iface-switch, controls
+  green. The v67 tree has now passed the full regression matrix end to end.
 - Production pocketroll35 still v65.2, untouched; Stage D remains owner-gated.
 
 ## V66.1 layout stabilization window (test line + refreshed preview)
