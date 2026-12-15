@@ -47,6 +47,26 @@ production-mode assertions, then stop; probe kept, production untouched).
 - Boot probe on the preview: four interfaces, legacy root + viewfinder subtree move,
   meta theme-color per interface, fresh visitor = DAY.
 
+## V66.1 layout stabilization window (test line + refreshed preview)
+
+Owner addendum (global layout engineering & alignment audit) landed on the release branch
+after Stage C; the test line and preview were refreshed, production untouched.
+
+- Test line pushes (main): `8819b23` control-bar grid rebuild + v66.1 markers;
+  `27383bd` layout-geometry suite; `f46c412` stress + surface-sweep suites + standards +
+  audit report; `4a59f74` settings/manual exit-button paint-order fix + sweep hit-test.
+- Live test site verified per push: BUILD `pocketroll-v66.1`, grid rule present, `v4qsep`
+  gone, both close-button rules served.
+- Suites on the window's tree: device-matrix day/night/retro 38/38 each;
+  layout-geometry-check ALL GREEN; layout-stress-check ALL GREEN;
+  layout-surface-sweep ALL GREEN incl. close-control hit-test; controls 68/68;
+  iface-switch ALL GREEN; retro-acceptance 14/17 (registered approved ellipsis);
+  pwa-check offline nav PASS; export-check stream == export 1920x1080.
+- Refreshed Stage C preview: **https://probe-mxodo3pt.pocketroll35.pages.dev**
+  (deployment `c2fe3ed3-76c2-4505-9a84-aa1ab633786c`, branch `probe-mxodo3pt`),
+  production-mode build, marker `pocketroll-v66.1`, all SHELL files 200, license.js
+  secret-free. The earlier v66.0 preview (`probe-mxo8i3tg`) is superseded but kept.
+
 ## Stage D — production promote (GATED, not executed)
 
 Awaiting owner real-device acceptance (docs/RELEASE-GATES.md). On approval:
