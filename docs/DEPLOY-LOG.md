@@ -62,7 +62,8 @@ after Stage C; the test line and preview were refreshed, production untouched.
   layout-surface-sweep ALL GREEN incl. close-control hit-test; controls 68/68;
   iface-switch ALL GREEN; retro-acceptance 14/17 (registered approved ellipsis);
   pwa-check offline nav PASS; export-check stream == export 1920x1080;
-  license-check 50/0; worker-license-check green.
+  license-check 50/0; worker-license-check green; viewfinder-check 18 bodies 0 failures;
+  features-check 0 FAIL; cans-check 51 cans 0 overflow/ragged/off-baseline.
 - Live test-site boot probe, all four interfaces: theme/data-interface correct, legacy root
   toggles, BUILD `pocketroll-v66.1` served, and the control bar computes a four-column grid
   live (88.5px x4 day/night, 90px x4 retro).
