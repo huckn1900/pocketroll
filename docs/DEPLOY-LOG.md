@@ -76,6 +76,21 @@ after Stage C; the test line and preview were refreshed, production untouched.
   production-mode build, marker `pocketroll-v66.1`, all SHELL files 200, license.js
   secret-free. The earlier v66.0 preview (`probe-mxo8i3tg`) is superseded but kept.
 
+## Regression scope, v66.0 (b6aa5fa) → v66.1 (e29bab6)
+
+`git diff --name-only b6aa5fa..HEAD` = 13 files, and every one of them is in the changed
+surface or the documentation: markers (README-RUN.txt, app.js BUILD, sw.js CACHE),
+index.html (v4qsep removal + manual close-button rule), ui/v4.css + ui/retro.css
+(control-bar grid, close-button paint order), three new test suites, four docs.
+The protected dirs — camera/, film/, licensing/, storage/, assets/, scripts/ — show
+ZERO changed files, so the photographic engine, film/camera data, licence chain,
+storage schema and deploy scripts are byte-identical to the v66.0 tree whose full
+inventory was green (releases/v34 + v35 manifests); those suites inherit that green
+and were spot-re-checked anyway (pwa, export, license, viewfinder, features, cans).
+The changed surface is covered by the layout window's own suites (device-matrix,
+geometry, stress, surface-sweep with close hit-test, controls, iface-switch,
+retro-acceptance) plus visual QA passes 1–2.
+
 ## Stage D — production promote (GATED, not executed)
 
 Awaiting owner real-device acceptance (docs/RELEASE-GATES.md). On approval:
