@@ -47,6 +47,18 @@ production-mode assertions, then stop; probe kept, production untouched).
 - Boot probe on the preview: four interfaces, legacy root + viewfinder subtree move,
   meta theme-color per interface, fresh visitor = DAY.
 
+## V38 window (owner brief: retro plate rebuild + settings top bar)
+
+- v68 committed `100e28f` and pushed to test main; BUILD/CACHE bumped together.
+- Test site https://huckn1900.github.io/pocketroll verify-live ALL GREEN on pocketroll-v68;
+  Stage C preview **https://probe-mxpbk85s.pocketroll35.pages.dev** (deployment 9e376846,
+  branch probe-mxpbk85s) ALL GREEN; SW CACHE v68 + plate-law CSS + nav-bar CSS strictly
+  content-matched on both surfaces; production pocketroll35 untouched (owner gate).
+- Regression after the change: layout-geometry ALL GREEN (retro law updated to the V38
+  plate), device-matrix retro 38/38 clean, portrait-feed-cross 16/16 ALL GREEN,
+  layout-surface-sweep ALL GREEN, iface-switch-check 12/12 + reload, pwa-check offline
+  PASS, v38-check 133/0.
+
 ## V37 mobile structural repair (v67)
 
 - Commits dd7ea6c (legacy structural grid, sticky settings exit rail, retro counter
