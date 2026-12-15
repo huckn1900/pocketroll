@@ -48,13 +48,14 @@ function finishSelfTimer(){
 }
 
 function showTimer(left){
-  const lamp = $('timerLamp'), num = $('timerCount');
-  if (lamp) lamp.classList.toggle('on', left != null);
-  if (num) num.textContent = left != null ? String(left) : '';
+  const lamps = typeof twin === 'function' ? twin('timerLamp') : [$('timerLamp')];
+  const nums = typeof twin === 'function' ? twin('timerCount') : [$('timerCount')];
+  lamps.forEach(l => { if (l) l.classList.toggle('on', left != null); });
+  nums.forEach(n => { if (n) n.textContent = left != null ? String(left) : ''; });
   /* While the deck is closed the countdown is still visible where a real camera shows it:
-     beside the shutter. A quiet red pulse on the shutter ring says "it is counting". */
-  const sh = $('shutter');
-  if (sh) sh.classList.toggle('pending', left != null);
+     beside the shutter. A quiet red pulse on the shutter ring says "it is counting".
+     Both roots carry a shutter; the pulse belongs to the one that is live. */
+  document.querySelectorAll('#shutter, #lgShutter').forEach(sh => sh.classList.toggle('pending', left != null));
 }
 
 /* Subtle audio through WebAudio, no files: a soft tick per second and a rising double

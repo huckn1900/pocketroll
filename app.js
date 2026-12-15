@@ -542,10 +542,11 @@ function v4Sync(){
   setq('qTimer', !!state.timerMode, !cam?.self_timer,
     cam?.self_timer ? (state.timerMode ? 'self-timer ' + state.timerMode + 's · tap to stop' : 'self-timer off · tap to arm') : 'this body has no self-timer');
   /* the card ellipsizes what the body and the stock are called; the title tells the truth */
-  const cm = $('camModel'), fl = $('filmLine');
-  if (cm) cm.textContent = state.cam ? (state.cam.plate || state.cam.model).toUpperCase() : '—';
-  if (cm) cm.title = cm.textContent;
-  if (fl) fl.title = fl.textContent;
+  const cm = twin('camModel'), fl = twin('filmLine');
+  const camName = state.cam ? (state.cam.plate || state.cam.model).toUpperCase() : '—';
+  cm.forEach(n => { n.textContent = camName; n.title = camName; });
+  fl.forEach(n => { n.title = n.textContent; });
+  if (window.LegacyUI && window.LegacyUI.sync) window.LegacyUI.sync();
   /* the stock's identification colour on the instrument: its canister's own body colour,
      the one restrained piece of colour the panel is allowed */
   const sw = $('filmSwatch');
@@ -798,23 +799,35 @@ function wireJournalForm(map, getRollId, btnId, confirmMsg){
 /* main-screen counters: the FRAMES LEFT plate, which states the roll's whole arithmetic in
    one place — what is left, of how many exposures, how many were taken. The bezel no longer
    repeats a count, so this plate is the only exposure readout on the main screen. */
+/* two roots can carry the same reading (V4 card and legacy main screen); every renderer
+   writes BOTH so an interface swap never leaves a stale number on a root that comes back */
+function twin(id){
+  const n = document.getElementById(id);
+  return n ? [n, ...document.querySelectorAll('[data-twin="' + id + '"]')]
+           : [...document.querySelectorAll('[data-twin="' + id + '"]')];
+}
 function renderCounter(){
   // no roll in the camera reads as a blank counter, the way a real camera does
   const threaded = !!state.rollId;
-  $('counter').textContent = threaded ? String(state.shotsLeft).padStart(2, '0') : '—';
-  $('expTotal').textContent = threaded ? `OF ${rollCapacity()} EXP` : 'NO ROLL';
-  $('shotDone').textContent = threaded ? `SHOT ${String(state.frames.length).padStart(2, '0')}` : '';
+  const num = threaded ? String(state.shotsLeft).padStart(2, '0') : '—';
+  const tot = threaded ? `OF ${rollCapacity()} EXP` : 'NO ROLL';
+  const done = threaded ? `SHOT ${String(state.frames.length).padStart(2, '0')}` : '';
+  twin('counter').forEach(n => { n.textContent = num; });
+  twin('expTotal').forEach(n => { n.textContent = tot; });
+  twin('shotDone').forEach(n => { n.textContent = done; });
   // a finished roll is a state, not a broken number: the LED goes dark instead of shouting
   const plate = $('counterPlate') || $('v4instr');
   if (plate) plate.classList.toggle('done', threaded && state.shotsLeft === 0);
+  document.querySelectorAll('#ifaceLegacy .plate.counter').forEach(p => p.classList.toggle('done', threaded && state.shotsLeft === 0));
   renderThumb();
 }
 /* the shutter answers the counter: one short LED blink on the number that just changed.
    It is feedback at the number, not a dialog — the shot itself is shown on the glass. */
 function pulseCounter(){
-  const n = $('counter');
-  n.classList.remove('tick'); void n.offsetWidth;   // restart the animation on every frame
-  n.classList.add('tick');
+  twin('counter').forEach(n => {
+    n.classList.remove('tick'); void n.offsetWidth;   // restart the animation on every frame
+    n.classList.add('tick');
+  });
 }
 /* the camera deck: one dock entry, two pages. The roll this body holds is the left page and
    the bag of bodies is the right page. A swipe moves the track; the tabs follow wherever the
@@ -892,9 +905,9 @@ function renderRollPage(){
      is waiting for the developer, and the darkroom is where it is resolved */
   $('openDarkroom').classList.toggle('ready', !!state.rollId && has && state.shotsLeft === 0 && !state.developed);
   // standalone develop action on the main screen: shoot → develop, right here
-  $('developMain').style.display = !!state.rollId && has && state.shotsLeft === 0 && !state.developed ? '' : 'none';
-  $('developMain').textContent = `DEVELOP ROLL · ${state.frames.length} EXPOSURES DONE`;
-  $('developMain').disabled = isDeveloping;
+  const devShow = !!state.rollId && has && state.shotsLeft === 0 && !state.developed;
+  const devText = `DEVELOP ROLL · ${state.frames.length} EXPOSURES DONE`;
+  twin('developMain').forEach(n => { n.style.display = devShow ? '' : 'none'; n.textContent = devText; n.disabled = isDeveloping; });
   /* The waiting shelf is part of this roll page: undeveloped rolls restored while the chamber
      was busy (or whose gear could not load) are stated here, and thread only once this camera
      is empty — one camera, one roll at a time. */
@@ -1163,8 +1176,7 @@ async function importPhoto(file){
    Exposed frames stay LATENT (dark, numbered, edge marks) until the whole roll
    is developed — the ritual the user asked for; tapping a latent frame only gives
    a brief preview pulse, never a full reveal. */
-function renderStrip(){
-  const g = $('stripFrames');
+function renderStripInto(g){
   // A spool pulled out of the opened door stays out until a new one is threaded; rendering
   // the strip is the moment the chamber changes, so transient motion ends here — otherwise a
   // pulled strip keeps its transform and every later roll sits off the strip forever.
@@ -1202,6 +1214,11 @@ function renderStrip(){
      the way a real camera knows which frame is under the gate. Tapping another cell moves it
      there until the chamber changes again. */
   if (state.frames.length) g.children[state.frames.length - 1]?.classList.add('sel');
+}
+function renderStrip(){
+  renderStripInto($('stripFrames'));
+  const lg = document.querySelector('#ifaceLegacy:not([hidden]) [data-twin="stripFrames"]');
+  if (lg) renderStripInto(lg);
 }
 /* ---------- FRAME DETAIL ----------
    One exposure, told completely, from the records that exist: the gear named is the gear
@@ -1434,7 +1451,7 @@ function applyTheme(t, persist){
 function setInterfaceRoot(theme){
   const legacy = theme === 'legacy';
   const lroot = $('ifaceLegacy'), vroot = $('v4col');
-  if (lroot) lroot.hidden = !legacy;
+  if (lroot){ lroot.hidden = !legacy; lroot.classList.toggle('off', !legacy); }
   if (vroot) vroot.hidden = legacy;
   if (window.LegacyUI){ if (legacy) LegacyUI.activate(); else LegacyUI.deactivate(); }
 }
@@ -1472,8 +1489,10 @@ if (QPARAMS.get('legacy') === '1') applyTheme('legacy', false);
 if (QPARAMS.get('night') === '1') applyTheme('night', false);
 if (QPARAMS.get('retro') === '1') applyTheme('retro', false);
 function scrollStripToLast(){
-  const el = $('stripFrames').children[state.frames.length - 1];
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  for (const g of twin('stripFrames')){
+    const el = g.children[state.frames.length - 1];
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
 }
 /* Archive exports name their files exactly: a print from one roll must never come
    down wearing the film id currently loaded in the camera. */
@@ -2876,6 +2895,11 @@ async function boot(){
   $('drDev').onclick = () => openSheet('developModal');
   $('drArch').onclick = () => openSheet('galleryModal');
   $('devToArch').onclick = () => openSheet('galleryModal');
+  /* the legacy main screen's dock reaches the SAME sheets through the same entries:
+     the interface swap changes the chassis, never the navigation targets */
+  const lgGal = $('openGallery'); if (lgGal) lgGal.onclick = () => openSheet('galleryModal');
+  const lgSet = $('openSettings'); if (lgSet) lgSet.onclick = () => openSheet('settingsModal');
+  const lgDeck = $('openDeck'); if (lgDeck) lgDeck.onclick = () => openDeck('roll');
   $('deckRollTab').onclick = () => deckShow('roll');
   $('deckCamTab').onclick = () => deckShow('camera');
   $('deckTrack').addEventListener('scroll', deckSync, { passive: true });
@@ -3000,7 +3024,7 @@ async function boot(){
   // roll page appears exactly when the camera can accept it (see renderRollPage)
   const wl = $('waitingLoad'); if (wl) wl.onclick = loadWaitingRoll;
   $('developRoll').onclick = developRoll;
-  $('developMain').onclick = () => openSheet('developModal');
+  twin('developMain').forEach(n => { n.onclick = () => openSheet('developModal'); });
   /* the sheet on the deck belongs to the roll most recently developed — that
      record is what names the download, never the film id in the camera now */
   $('sheetBtn').onclick = () => { if (!state.sheet){ toast('develop a roll first'); return; } const r0 = state.rolls[0]; downloadFile(state.sheet, r0 ? `roll_${r0.id}_contact_sheet.jpg` : 'pocketroll_contact_sheet.jpg'); };

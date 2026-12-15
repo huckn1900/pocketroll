@@ -77,34 +77,36 @@ try {
     const r = await ev(`(async () => {
       applyTheme('${a}', false);
       await new Promise(r2 => setTimeout(r2, 250));
-      const pre = { shots: window.__shots, streams: window.__streams, frames: state.frames.length, ev: state.ev };
+      const pre = { shots: window.__shots, streams: window.__streams, frames: state.frames.length, ev: state.ev,
+                    roll: state.rollId, film: state.film && state.film.id, cam: state.cam && state.cam.id };
       document.querySelector('#segTheme .segopt[data-th="${b}"]').click();
       await new Promise(r2 => setTimeout(r2, 350));
-      const st = { theme: document.documentElement.getAttribute('data-theme'), iface: document.documentElement.getAttribute('data-interface'),
+      const post = { theme: document.documentElement.getAttribute('data-theme'), iface: document.documentElement.getAttribute('data-interface'),
                    frames: state.frames.length, ev: state.ev, roll: state.rollId, film: state.film && state.film.id, cam: state.cam && state.cam.id,
                    shotsDelta: window.__shots - pre.shots, streamsDelta: window.__streams - pre.streams,
                    v4hidden: document.getElementById('v4col').hidden,
                    legacyHidden: (document.getElementById('ifaceLegacy') || { hidden: true }).hidden,
                    openModals: [...document.querySelectorAll('.modal.open, .sheet.open')].length };
       /* one press on the live root must add exactly one frame */
-      const btn = document.querySelector('${b} === "legacy" ? "#ifaceLegacy #lgShutter, #ifaceLegacy .shutter" : "#shutter"');
+      const sel = '${b}' === 'legacy' ? '#ifaceLegacy #lgShutter' : '#shutter';
+      const btn = document.querySelector(sel);
+      const preFrames = state.frames.length;
       if (btn) btn.click();
       await new Promise(r2 => setTimeout(r2, 700));
-      st.framesAfter = state.frames.length;
-      st.modalsAfter = [...document.querySelectorAll('.modal.open, .sheet.open')].length;
-      return st;
+      return { ...post, preFrames, framesAfter: state.frames.length,
+               modalsAfter: [...document.querySelectorAll('.modal.open, .sheet.open')].length };
     })()`);
-    const ok = r.theme === b && r.iface === b && r.frames === before.frames && r.ev === before.ev &&
+    const ok = r.theme === b && r.iface === b && r.frames === r.preFrames && r.ev === before.ev &&
       r.roll === before.roll && r.film === before.film && r.cam === before.cam &&
       r.shotsDelta === 0 && r.streamsDelta === 0 &&
       r.v4hidden === (b === 'legacy') && r.legacyHidden === (b !== 'legacy') &&
-      r.framesAfter === before.frames + 1 && r.modalsAfter === r.openModals;
+      r.framesAfter === r.preFrames + 1 && r.modalsAfter === r.openModals;
     check(ok, `${a} → ${b}: state kept, one shutter press = +1 frame, one stream owner`,
       `${a} → ${b}: ${JSON.stringify(r)}`);
   }
 
   /* persistence + reload restore */
-  await ev(`applyTheme('retro', true); return true;`);
+  await ev(`(() => { applyTheme('retro', true); return true; })()`);
   await send('Page.navigate', { url: base + '/index.html' });
   booted = false;
   for (let i = 0; i < 40; i++) { const b = await ev(`typeof state !== 'undefined' && !!state.film`); if (b === true) { booted = true; break; } await sleep(750); }

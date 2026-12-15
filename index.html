@@ -1228,6 +1228,69 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
   </div>
 </div>
 
+<!-- ── LEGACY INTERFACE (production-exact): the pre-upgrade main camera screen, restored
+     from the pre-upgrade-production tag. display:contents keeps its sections as body's
+     direct children so the original layout rules apply verbatim; the engine-owned
+     viewfinder subtree (#vfStage) is MOVED into .lgstagebox while this root is live, so
+     one canvas, one stream and one id set exist at all times. ── -->
+<div id="ifaceLegacy" class="off" hidden>
+  <div class="head">
+    <div class="brand">POCKETROLL <span class="num">35</span></div>
+    <div class="right"><button class="headbtn" id="openSettings">SETTINGS</button></div>
+  </div>
+  <div class="vfbox">
+    <div class="vfmeta"><span class="filmname" id="vfFilm">GOLD 200</span></div>
+    <div class="lgstagebox" id="lgVfBox"></div>
+  </div>
+  <div class="status">
+    <div class="plate counter">
+      <div class="lbl">FRAMES LEFT</div>
+      <div class="num" data-twin="counter">36</div>
+      <div class="foot"><span data-twin="expTotal">OF 36 EXP</span><span data-twin="shotDone">SHOT 00</span></div>
+    </div>
+    <div class="plate">
+      <div class="lbl">CAMERA</div>
+      <div class="model" data-twin="camModel">TRIP 35</div>
+      <div class="filmchip">
+        <span data-twin="filmMark"></span>
+        <span class="fname" data-twin="filmLine">GOLD 200</span>
+        <span class="fiso" data-twin="filmIso">ISO 200</span>
+      </div>
+    </div>
+  </div>
+  <div class="strip"><div class="frames" data-twin="stripFrames"></div></div>
+  <button class="developbtn" data-twin="developMain" style="display:none">DEVELOP ROLL · 36 EXPOSURES DONE</button>
+  <div class="dock">
+    <div class="dockrow">
+      <button class="sidebtn" id="openGallery" title="film archive" aria-label="film archive">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+      </button>
+      <button class="shutter" id="lgShutter" title="shutter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+          <circle cx="12" cy="12" r="8.2"/>
+          <path d="M19.5 14.6 L4.5 14.6"/>
+          <path d="M6 17.2 L13.3 4.1"/>
+          <path d="M10.7 4.1 L18 17.2"/>
+        </svg>
+        <i id="lgTimerLamp" data-twin="timerLamp"></i><b id="lgTimerCount" data-twin="timerCount"></b>
+      </button>
+      <button class="sidebtn deck" id="openDeck" title="the roll in this camera, and the bag of bodies"
+        aria-label="camera: the roll in this body, and the bag of bodies">
+        <svg viewBox="0 0 44 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="2.5" y="4.5" width="15" height="12" rx="2.5"/>
+          <circle cx="10" cy="10.5" r="3.6"/>
+          <rect x="5.5" y="1.8" width="5.4" height="2.6" rx="1.2"/>
+          <g fill="currentColor" stroke="none">
+            <rect x="25.6" y="1.2" width="13.6" height="2.2" rx="1.1"/>
+            <rect x="27.2" y="3.6" width="10.4" height="12.4" rx="2.2"/>
+            <rect x="28.6" y="8.6" width="7.6" height="3.4" rx="1" style="fill:var(--dark)"/>
+          </g>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- ── CAMERA DECK: one entry, two pages. The roll this body holds is the left page, the bag
      of bodies is the right page — swiping sideways moves between them, the tab row follows the
      track so a swipe and a tap mean the same thing. Everything the separate roll page and bag
@@ -2009,6 +2072,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 <!-- the self timer belongs to the body in hand: started by the shutter, cancelled by the door -->
 <script src="camera/self-timer.js"></script>
 <script src="licensing/license.js"></script>
+<script src="ui/legacy.js"></script>
 <script src="app.js"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 </body>

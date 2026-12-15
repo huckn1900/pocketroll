@@ -186,13 +186,14 @@ button.v4chip{pointer-events:auto;cursor:pointer}
   font:500 10px/1 'PC Mono','IBM Plex Mono',monospace;letter-spacing:.06em;color:rgba(244,239,231,.72);
 }
 
-/* the develop prompt: a pill, not a plate — the ritual still interrupts, once */
-.developbtn{
+/* the develop prompt: a pill, not a plate — the ritual still interrupts, once.
+   Scoped to the V4 island so the legacy root keeps its production red plate. */
+#v4col .developbtn{
   flex:0 0 auto;border:0;border-radius:999px;padding:12px 14px;cursor:pointer;
   background:var(--v4-accent);color:#FFF7EF;
   font:600 12px/1 'PC Cond';letter-spacing:.12em;
 }
-.developbtn.ready{animation:v4pulse 1.6s ease-in-out infinite}
+#v4col .developbtn.ready{animation:v4pulse 1.6s ease-in-out infinite}
 @keyframes v4pulse{0%,100%{box-shadow:0 0 0 0 rgba(194,87,31,.45)}50%{box-shadow:0 0 0 9px rgba(194,87,31,0)}}
 
 .v4spacer{flex:1 1 auto;min-height:0}
@@ -550,6 +551,23 @@ button, .v4btn, .v4q, .sidebtn, .frame, .segopt, .sact, .swx, .v4chip{
 /* ── Interface selector (four-interface release): full-width 2×2 with compact previews.
    Equal columns, 64px targets, one preview swatch per interface; the rest of the
    approved Settings design is untouched. ── */
+/* ── Interface roots: exactly one live at a time. display:contents lets the legacy
+   root's sections become body's direct children so the production portrait AND
+   landscape layout rules apply to them verbatim, with no second layout system. ── */
+#v4col[hidden]{ display:none !important; }
+#ifaceLegacy{ display:contents; }
+#ifaceLegacy.off{ display:none !important; }
+/* legacy chassis: outrank the unscoped v4 body rule by specificity, not by order —
+   cream production chassis, centred at 560px, with the dock's reserved bottom band */
+[data-theme="legacy"] body{
+  background:var(--cream); color:var(--ink);
+  padding:calc(14px + env(safe-area-inset-top)) 14px calc(112px + env(safe-area-inset-bottom));
+  max-width:560px; margin:0 auto; overflow:auto;
+}
+[data-theme="legacy"] .vf-stage{ border-radius:8px; }
+/* the legacy glass is sized by its box, not by the V4 slack pass: an inline height left
+   on the stage would fight the aspect ratio and push the glass past the vfbox */
+[data-theme="legacy"] .vf-stage{ width:100% !important; height:auto !important; }
 #settingsModal .srow.seg-row{ grid-template-columns:minmax(0,1fr); }
 #settingsModal .srow.seg-row .stx{ margin-bottom:8px; }
 #settingsModal #segTheme{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; width:100%; }
