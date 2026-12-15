@@ -61,7 +61,11 @@ after Stage C; the test line and preview were refreshed, production untouched.
   layout-geometry-check ALL GREEN; layout-stress-check ALL GREEN;
   layout-surface-sweep ALL GREEN incl. close-control hit-test; controls 68/68;
   iface-switch ALL GREEN; retro-acceptance 14/17 (registered approved ellipsis);
-  pwa-check offline nav PASS; export-check stream == export 1920x1080.
+  pwa-check offline nav PASS; export-check stream == export 1920x1080;
+  license-check 50/0; worker-license-check green.
+- Live test-site boot probe, all four interfaces: theme/data-interface correct, legacy root
+  toggles, BUILD `pocketroll-v66.1` served, and the control bar computes a four-column grid
+  live (88.5px x4 day/night, 90px x4 retro).
 - Refreshed Stage C preview: **https://probe-mxodo3pt.pocketroll35.pages.dev**
   (deployment `c2fe3ed3-76c2-4505-9a84-aa1ab633786c`, branch `probe-mxodo3pt`),
   production-mode build, marker `pocketroll-v66.1`, all SHELL files 200, license.js
