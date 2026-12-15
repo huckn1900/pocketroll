@@ -60,6 +60,10 @@ production-mode assertions, then stop; probe kept, production untouched).
   suite strengthened (retro counter both axes inside the window; non-vacuous dock
   selector); stress and sweep re-run ALL GREEN after the retro layout change;
   retro-acceptance unchanged at 14/17 (the three registered ellipsis labels).
+- Refreshed Stage C preview after the retro fix: **https://probe-mxp8dwjm.pocketroll35.pages.dev**
+  (deployment c5d37471-a93a-4b16-8d47-df314817441f, branch probe-mxp8dwjm); retro.css
+  space-between fix confirmed live on both surfaces by strict content match; verify-live
+  ALL GREEN on the new preview (marker pocketroll-v67).
 - Regression closure post-V37: device matrix day/night/retro 38/38 clean each (the first
   retro run failed 24/38 on the viewfinder-whitespace check when the card was stretched to
   absorb leftover height — fixed by distributing leftover as section spacing instead,
