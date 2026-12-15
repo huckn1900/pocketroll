@@ -64,6 +64,8 @@ after Stage C; the test line and preview were refreshed, production untouched.
   pwa-check offline nav PASS; export-check stream == export 1920x1080;
   license-check 50/0; worker-license-check green; viewfinder-check 18 bodies 0 failures;
   features-check 0 FAIL; cans-check 51 cans 0 overflow/ragged/off-baseline;
+  medium-check ALL GREEN (earlier archived 120 rolls not reclassified by the 35mm run,
+  main screen does not scroll);
   e2e-live probe phase ALL GREEN on both the test line and the v66.1 Stage C preview
   (real free browser, no owner override, garbage code refused by the live service through
   the real UI). Activate/persist/offline/renew/second/revoke remain owner-run with the
