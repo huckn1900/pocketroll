@@ -989,6 +989,14 @@ function v4Below(){
   }
   return below;
 }
+function legacyLive(){
+  /* V37: the legacy root owns its own structural grid (see the #ifaceLegacy block in
+     index.html). While it is the live root, the finder row is sized by CSS, not by the
+     JS vertical budget below — a portrait sensor letterboxes inside its row and can
+     never push the plates, strip or shutter dock around. */
+  const el = $('ifaceLegacy');
+  return !!el && !el.hidden;
+}
 function finderSlack(){
   const stage = $('vfStage');
   if (!stage || stage.offsetParent === null) return 0;
@@ -1056,7 +1064,7 @@ function renderViewfinder(){
   const gate = state.cam?.gate?.aspect;   // what this body prints, when it prints at all
   const stage = $('vfStage');
   let box = gate ? Math.min(1.6, Math.max(0.7, gate)) : 1.333;
-  if (!gate && matchMedia('(orientation:portrait)').matches){
+  if (!gate && !legacyLive() && matchMedia('(orientation:portrait)').matches){
     // the window is the compact's own screen: it takes the feed's shape, standing tall when
     // the phone is held portrait, and grows only into the vertical space the page leaves free
     const feed = Math.min(1.333, Math.max(0.5, FEED_OVERRIDE || sw / sh));
@@ -2664,7 +2672,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v66.1';
+const BUILD = 'pocketroll-v67';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW

@@ -1118,6 +1118,31 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 
 /* landscape is untouched by this scale: a rotated phone keeps the narrow plate it already
    had, and its arithmetic row keeps the 7px gauge print above — the row must not wrap there. */
+/* ── V37 · Legacy structural layout (portrait) ─────────────────────────────────
+   The legacy root becomes a viewport-locked grid: head / finder / status / strip /
+   develop / dock each own exactly one row and the finder row is the only flexible
+   one (minmax(0,1fr)). A real portrait sensor feed can therefore only letterbox
+   inside its own row — it can never push the camera plate, the film plate, the
+   FRAMES LEFT counter, the film strip or the shutter dock off-screen, and the page
+   never scrolls. The dock is an in-flow row here instead of a fixed overlay, so it
+   can neither be covered nor cover anything. The stage fills the finder row and the
+   engine's contain draw letterboxes the feed inside it; the JS vertical budget that
+   sizes the v4 glass stands down while this root is live (legacyLive in app.js). */
+@media (orientation:portrait){
+  body:has(#ifaceLegacy:not([hidden])){height:100dvh;overflow:hidden;
+    padding-bottom:calc(10px + env(safe-area-inset-bottom));}
+  #ifaceLegacy{display:grid!important;grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr) auto auto auto auto;
+    height:100%;min-height:0;overflow:hidden;}
+  #ifaceLegacy > * + *{margin-top:var(--gap);}
+  #ifaceLegacy .vfbox{min-height:0;display:flex;flex-direction:column;overflow:hidden;}
+  #ifaceLegacy .lgstagebox{flex:1;min-height:0;display:flex;justify-content:center;}
+  #ifaceLegacy .vf-stage{height:100%!important;width:auto!important;max-width:100%;margin:0 auto;}
+  #ifaceLegacy .status{flex:none;}
+  #ifaceLegacy .strip{flex:none;}
+  #ifaceLegacy .dock{position:static;transform:none;left:auto;right:auto;bottom:auto;top:auto;
+    width:auto;max-width:none;z-index:auto;flex:none;}
+}
 </style>
 <link rel="stylesheet" href="ui/v4.css">
 <link rel="stylesheet" href="ui/retro.css">
@@ -1615,7 +1640,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
 
 <div class="modal" id="settingsModal">
   <div class="sheet">
-    <button class="closebtn" data-close>✕</button>
+    <!-- V37: the exit control lives in a zero-height sticky rail pinned to the scrollport,
+         so it stays on screen for the whole settings scroll instead of travelling away
+         with the content (the old absolute placement scrolled out of view). -->
+    <div class="setnav"><button class="closebtn" data-close aria-label="close settings">✕</button></div>
     <!-- v4.5.4: the editorial settings page — a solid title block, rectangular group
          containers, one row grid with a fixed control column, and a single switch
          component. Scoped to this sheet so no other surface inherits any of it. -->
@@ -1630,10 +1658,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
       <div class="srow seg-row">
         <div class="stx"><div class="slb">Interface</div><div class="sds">Legacy, workshop light, darkroom, or the black retro body — appearance only; the camera, the roll and every print stay untouched.</div></div>
         <div class="seg" id="segTheme" role="radiogroup" aria-label="appearance">
-          <button class="segopt" data-th="legacy" role="radio" aria-checked="false"><i class="pv"></i>LEGACY</button>
-          <button class="segopt on" data-th="day" role="radio" aria-checked="true"><i class="pv"></i>DAY</button>
-          <button class="segopt" data-th="night" role="radio" aria-checked="false"><i class="pv"></i>NIGHT</button>
-      <button class="segopt" data-th="retro" role="radio" aria-checked="false"><i class="pv"></i>RETRO</button>
+          <button class="segopt" data-th="legacy" role="radio" aria-checked="false"><span class="ifname">LEGACY</span><span class="ifdesc">production main screen</span></button>
+          <button class="segopt on" data-th="day" role="radio" aria-checked="true"><span class="ifname">DAY</span><span class="ifdesc">cream body · bright glass</span></button>
+          <button class="segopt" data-th="night" role="radio" aria-checked="false"><span class="ifname">NIGHT</span><span class="ifdesc">ink body · warm lamps</span></button>
+          <button class="segopt" data-th="retro" role="radio" aria-checked="false"><span class="ifname">RETRO</span><span class="ifdesc">amber dials · leather bay</span></button>
         </div>
       </div>
     </div>

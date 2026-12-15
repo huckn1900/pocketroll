@@ -25,6 +25,9 @@ async function initCamera(){
     const ideal = rear ? { width: { ideal: 1920 }, height: { ideal: 1080 } } : { width: { ideal: 1280 }, height: { ideal: 960 } };
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: rear ? 'environment' : 'user', ...ideal }, audio: false });
     if (!video){ video = document.createElement('video'); video.playsInline = true; video.muted = true; }
+    /* test hook: the finder's feed element is off-DOM, so cross tests inject a synthetic
+       portrait stream through this handle instead of scraping document for a <video>. */
+    if (typeof window !== 'undefined') window.__vfVideo = video;
     video.srcObject = stream;
     for (const t of stream.getTracks()) t.onended = () => {
       if (camPaused || !stream) return; // an intentional stop is not an interruption

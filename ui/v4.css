@@ -530,6 +530,11 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 /* the close control lives on the dark title block, so it borrows the block's ink —
    the global closebtn colour would vanish into it */
 #settingsModal .closebtn{color:var(--on-dark);position:absolute;top:24px;right:26px;z-index:2}
+/* V37: sticky exit rail — zero height so layout never shifts, pinned to the top of the
+   scrolling sheet so the exit stays visible no matter how far the settings page scrolls. */
+#settingsModal .setnav{position:sticky;top:0;height:0;z-index:4}
+#settingsModal .setnav .closebtn{top:10px;right:12px;width:40px;height:40px;display:grid;
+  place-items:center;border-radius:50%;background:var(--dark);border:1px solid rgba(254,245,235,.22)}
 /* the segmented track sits on the page tone, not a floating white card */
 #settingsModal .seg{background:var(--v4-bg)}
 
@@ -578,12 +583,16 @@ button, .v4btn, .v4q, .sidebtn, .frame, .segopt, .sact, .swx, .v4chip{
 [data-theme="legacy"] .vf-stage{ width:100% !important; height:auto !important; }
 #settingsModal .srow.seg-row{ grid-template-columns:minmax(0,1fr); }
 #settingsModal .srow.seg-row .stx{ margin-bottom:8px; }
-#settingsModal #segTheme{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; width:100%; }
-#settingsModal #segTheme .segopt{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:64px; padding:8px 4px; font-size:10px; letter-spacing:.08em; }
-#settingsModal #segTheme .segopt .pv{ width:100%; height:20px; border-radius:6px; border:1px solid var(--v4-line); }
-#segTheme .segopt[data-th="legacy"] .pv{ background:radial-gradient(circle at 50% 50%, #d94b37 0 3.5px, transparent 4.5px), linear-gradient(135deg,#D8C9A9,#c8b693); }
-#segTheme .segopt[data-th="day"] .pv{ background:radial-gradient(circle at 74% 50%, #c05621 0 3.5px, transparent 4.5px), linear-gradient(135deg,#D8C9A9,#f0e4cd); }
-#segTheme .segopt[data-th="night"] .pv{ background:radial-gradient(circle at 74% 50%, #DD925A 0 3.5px, transparent 4.5px), linear-gradient(135deg,#191B1C,#34383A); }
-#segTheme .segopt[data-th="retro"] .pv{ background:radial-gradient(circle at 72% 50%, #d75b17 0 4px, transparent 5px), linear-gradient(135deg,#2b2823,#171613); }
-#settingsModal #segTheme .segopt.on{ outline:2px solid var(--v4-accent); outline-offset:1px; }
+/* V37 · Interface picker: full-width row cards — mode name in condensed caps, a mono
+   one-line description, and a check ring in the right rail; selection inverts the whole
+   row. The old colour-bar-plus-dot tiles are gone (owner V37 item 4); the class name
+   stays .segopt so the existing bindings and aria sync keep working untouched. */
+#settingsModal #segTheme{ grid-template-columns:minmax(0,1fr); gap:6px; width:100%; background:transparent; border:0; padding:0; }
+#settingsModal #segTheme .segopt{ display:grid; grid-template-columns:minmax(0,1fr) 22px; grid-template-rows:auto auto; align-items:center; column-gap:10px; row-gap:2px; min-height:56px; padding:9px 12px; border:1px solid var(--v4-line); border-radius:12px; background:var(--v4-bg); color:var(--v4-sub); text-align:left; font-size:inherit; letter-spacing:0; }
+#settingsModal #segTheme .segopt .ifname{ grid-column:1; grid-row:1; font:700 15px/1.1 'PC Cond',sans-serif; letter-spacing:.12em; color:var(--v4-ink); }
+#settingsModal #segTheme .segopt .ifdesc{ grid-column:1; grid-row:2; font:11px/1.35 'PC Mono',monospace; letter-spacing:.02em; color:var(--v4-sub); }
+#settingsModal #segTheme .segopt::after{ content:''; grid-column:2; grid-row:1/3; width:18px; height:18px; border-radius:50%; border:2px solid var(--v4-sub); opacity:.45; justify-self:center; }
+#settingsModal #segTheme .segopt.on{ background:var(--v4-accent); border-color:var(--v4-accent); outline:0; }
+#settingsModal #segTheme .segopt.on .ifname, #settingsModal #segTheme .segopt.on .ifdesc{ color:#fff7ef; }
+#settingsModal #segTheme .segopt.on::after{ content:'✓'; border:0; width:auto; height:auto; opacity:1; color:#fff7ef; font:700 15px 'PC Mono',monospace; }
 /* v66.1b: mime-fix redeploy marker (CF asset blobs are immutable; a content change forces a new blob so the corrected text/css metadata takes effect) */
