@@ -53,10 +53,12 @@ Screenshot: `scratch/shot-cards.png` (evidence copy in releases/v37).
 
 - Cross matrix (4 modes × 4 heights, portrait feed) green: no scroll, no sideways overflow,
   glass inside housing, v4 control bar four columns, island on screen.
-- Retro portrait: the instrument bay no longer stretches with a dead void — the card takes
-  the leftover (`flex:1 1 auto`) and the glass group centres inside it; on a real portrait
-  feed the glass fills the card (zero slack); on a landscape feed in a portrait window the
-  slack is balanced above/below the glass instead of sitting between plate and counter.
+- Retro portrait: the instrument bay no longer stretches with a dead void — the leftover
+  height is distributed as section spacing (`#v4col` `justify-content:space-between` with
+  content-sized card and bay). The device matrix's viewfinder-whitespace check
+  (`cardH − stageH − qrowH ≤ 8`) failed 24/38 when the card was stretched to absorb the
+  leftover on landscape feeds, so the card stays content-sized; on a real portrait feed the
+  column is already full and the spacing collapses to the column gap.
 - Legacy: see §1; the develop button row collapses to zero when hidden without leaving a
   double gap (margins come from `> * + *`, hidden elements contribute nothing).
 - Registered, not defects: the three retro ellipsis labels (owner-known), the 390×480
