@@ -7,7 +7,7 @@ WHAT THIS IS
   switchable interfaces — LEGACY (the production main screen, preserved
   verbatim), DAY, NIGHT and RETRO (the V4 line, v4.6.4 refinements included).
   Integration branch: release/four-interface. Build identifier:
-  BUILD == sw.js CACHE == "pocketroll-v66.0".
+  BUILD == sw.js CACHE == "pocketroll-v66.1".
 
 RUN IT (one of three)
   1. Double-click start.cmd          (Windows; needs Node.js on PATH)

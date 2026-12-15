@@ -159,32 +159,40 @@ button.v4chip{pointer-events:auto;cursor:pointer}
    dark housing is the ground, hairlines separate, and the ISO of the film in the
    chamber rides the same row as a statement, never over the picture. ── */
 .v4qrow{
-  flex:0 0 auto;display:flex;align-items:stretch;height:46px;padding:0 4px;
-  border-top:1px solid rgba(255,255,255,.07);background:#0d0b09;
+  flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;
+  height:46px;padding:0 4px;border-top:1px solid rgba(255,255,255,.07);background:#0d0b09;
 }
+.v4q,.v4qiso{position:relative;min-width:0;display:flex;align-items:center;justify-content:center;}
 .v4q{
-  flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;
-  padding:0 4px;background:none;border:0;cursor:pointer;color:var(--v4-chip-ink);opacity:.78;
+  gap:clamp(4px,1.8vw,7px);padding:0 4px;background:none;border:0;cursor:pointer;
+  color:var(--v4-chip-ink);opacity:.78;
+}
+/* The hairline is a pseudo-element on the column boundary, not a grid item: the four columns
+   stay truly equal and the dividers stay put whatever the text says. */
+.v4q:not(:first-child)::before,.v4qiso::before{
+  content:'';position:absolute;left:0;top:10px;bottom:10px;width:1px;background:rgba(255,255,255,.10);
 }
 .v4q .qi{width:14px;height:14px;flex:0 0 auto;color:rgba(244,239,231,.8)}
-.v4q .qt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.v4q .qt{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
 .v4q .qk{font:500 8px/1 'PC Cond';letter-spacing:.14em;color:rgba(244,239,231,.6)}
 .v4q .qv{
-  font:600 10.5px/1 'PC Mono','IBM Plex Mono',monospace;color:var(--v4-chip-ink);
+  font:600 clamp(8.5px,2.8vw,10.5px)/1 'PC Mono','IBM Plex Mono',monospace;color:var(--v4-chip-ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
 }
-.v4qsep{flex:0 0 1px;background:rgba(255,255,255,.10);margin:10px 0}
 .v4q:active{background:rgba(255,255,255,.06)}
 /* a control the body in hand does not have is dimmed and says so — it never opens somewhere
    else, and it never pretends. A control that is set wears the rust family. */
 .v4q.off{opacity:.34;cursor:default}
 .v4q.off:active{background:none}
 .v4q.on .qi,.v4q.on .qv{color:var(--v4-accent-soft)}
-/* the film in the chamber, stated once, at the row's right hand */
+/* the film in the chamber: the fourth column of the same grid, centered like the rest */
 .v4qiso{
-  display:flex;align-items:center;padding:0 10px;min-width:74px;justify-content:flex-end;
-  font:500 10px/1 'PC Mono','IBM Plex Mono',monospace;letter-spacing:.06em;color:rgba(244,239,231,.72);
+  font:500 clamp(9px,2.8vw,10px)/1 'PC Mono','IBM Plex Mono',monospace;letter-spacing:.06em;
+  color:rgba(244,239,231,.72);
 }
+/* narrow viewports: the value sets in the condensed face so CROSSHAIR and friends stay whole
+   instead of leaning on the ellipsis — typography absorbs the length, columns never move */
+@media (max-width:360px){.v4q .qv{font-family:'PC Cond';font-size:9px;letter-spacing:0}}
 
 /* the develop prompt: a pill, not a plate — the ritual still interrupts, once.
    Scoped to the V4 island so the legacy root keeps its production red plate. */
@@ -316,7 +324,7 @@ button.v4chip{pointer-events:auto;cursor:pointer}
   .v4count .num{font-size:20px}
   .v4count .cnum{font-size:9px}
   .v4qrow{height:45px}
-  .v4q .qv{font-size:10px}
+  .v4q .qv{font-family:'PC Cond';font-size:9px;letter-spacing:0}
   .v4island{padding:4px 8px;border-radius:14px}
   .v4island .shutter{width:52px;height:52px}
   .v4side{min-height:44px;min-width:72px}
