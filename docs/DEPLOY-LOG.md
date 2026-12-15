@@ -47,6 +47,21 @@ production-mode assertions, then stop; probe kept, production untouched).
 - Boot probe on the preview: four interfaces, legacy root + viewfinder subtree move,
   meta theme-color per interface, fresh visitor = DAY.
 
+## V37 mobile structural repair (v67)
+
+- Commits dd7ea6c (legacy structural grid, sticky settings exit rail, retro counter
+  centring, interface row cards) and 092213d (retro bay void fix, geometry methodology
+  repairs, portrait-feed cross suite, V37 repair doc) on test main.
+- Refreshed Stage C preview: **https://probe-mxp6ncrq.pocketroll35.pages.dev**
+  (deployment 29c6686e-57e0-4503-a264-9b763b59bdaf, branch probe-mxp6ncrq), marker
+  pocketroll-v67; verify-live ALL GREEN on the preview and on the test site.
+- New regression surface: test/portrait-feed-cross.mjs (real 720x1280 MediaStream via the
+  window.__vfVideo hook, 4 heights x 4 modes, 16 screenshots) ALL GREEN; layout-geometry
+  suite strengthened (retro counter both axes inside the window; non-vacuous dock
+  selector); stress and sweep re-run ALL GREEN after the retro layout change;
+  retro-acceptance unchanged at 14/17 (the three registered ellipsis labels).
+- Production pocketroll35 still v65.2, untouched; Stage D remains owner-gated.
+
 ## V66.1 layout stabilization window (test line + refreshed preview)
 
 Owner addendum (global layout engineering & alignment audit) landed on the release branch
