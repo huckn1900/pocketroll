@@ -538,9 +538,13 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 /* the retro body's ink token is dark (built for cream cards); its sheet bar is dark too,
    so the bar title borrows the dark-surface ink instead */
 [data-theme=retro] #settingsModal .setnav-t{color:var(--on-dark)}
-#settingsModal .donebtn{min-width:84px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  border:0;border-radius:10px;background:var(--red);color:#fff7ef;font:700 14px/1 'PC Cond','Roboto Condensed',sans-serif;letter-spacing:.12em;cursor:pointer}
-#settingsModal .donebtn .dx{font:700 15px/1 'PC Mono','IBM Plex Mono',monospace}
+#settingsModal .donebtn{min-width:92px;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid rgba(0,0,0,.3);border-radius:999px;background:linear-gradient(180deg,#e2573f,#c93f2c);color:#fff7ef;
+  font:700 13px/1 'PC Cond','Roboto Condensed',sans-serif;letter-spacing:.14em;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 6px rgba(0,0,0,.3)}
+#settingsModal .donebtn:active{background:linear-gradient(180deg,#c93f2c,#b23522)}
+#settingsModal .donebtn .dx{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
+  background:rgba(0,0,0,.24);font:700 11px/1 'PC Mono','IBM Plex Mono',monospace;letter-spacing:0}
 #settingsModal .setbody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(26px + env(safe-area-inset-bottom))}
 /* the segmented track sits on the page tone, not a floating white card */
 #settingsModal .seg{background:var(--v4-bg)}
@@ -587,7 +591,7 @@ button, .v4btn, .v4q, .sidebtn, .frame, .segopt, .sact, .swx, .v4chip{
 [data-theme="legacy"] .vf-stage{ border-radius:8px; }
 /* the legacy glass is sized by its box, not by the V4 slack pass: an inline height left
    on the stage would fight the aspect ratio and push the glass past the vfbox */
-[data-theme="legacy"] .vf-stage{ width:100% !important; height:auto !important; }
+[data-theme="legacy"] .vf-stage{ width:100%; height:auto; }
 #settingsModal .srow.seg-row{ grid-template-columns:minmax(0,1fr); }
 #settingsModal .srow.seg-row .stx{ margin-bottom:8px; }
 /* V37 · Interface picker: full-width row cards — mode name in condensed caps, a mono

@@ -1093,6 +1093,26 @@ function renderViewfinder(){
     }
     box = feed;
   }
+  if (legacyLive() && matchMedia('(orientation:portrait)').matches){
+    /* V38 (owner real-phone report): the legacy window follows its feed too. The viewport
+       grid still gives the row its height and the page never scrolls; the glass simply takes
+       the feed's shape inside the space the row leaves, so a portrait sensor fills the card
+       instead of living as a narrow column inside a landscape box with black either side.
+       Gate bodies follow the feed here as well: in legacy portrait the window is the live
+       viewfinder, and the print-ratio law governs the v4 interfaces' windows. */
+    const shape = Math.min(1.333, Math.max(0.5, FEED_OVERRIDE || sw / sh));
+    const host = stage.parentElement;
+    const bw = host ? host.clientWidth : innerWidth;
+    const bh = host ? host.clientHeight : 0;
+    const h = Math.max(70, Math.min(bh, Math.round(bw / shape)));
+    const w = Math.min(bw, Math.round(h * shape));
+    if (Math.abs(stage.offsetHeight - h) > 1 || Math.abs(stage.offsetWidth - w) > 1){
+      stage.style.height = h + 'px';
+      stage.style.width = w + 'px';
+      stage.style.marginInline = 'auto';
+    }
+    box = shape;
+  }
   if (Math.abs(vfAspect - box) > 0.005){
     vfAspect = box;
     stage.style.aspectRatio = String(box);
@@ -2672,7 +2692,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v68';
+const BUILD = 'pocketroll-v68.1';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
