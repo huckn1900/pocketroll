@@ -1,6 +1,0 @@
-v4 — V2 Darkroom reconstruction COMPLETE (owner issue list A–I)
-zip: pocketroll35-ui-preview-v4.zip (11.83 MB)
-inside: reconstructed app + 8 screen screenshots + before/after + docs/v2-recon-report.md
-QA: 37/37 viewport matrix clean; controls 68/0; features/viewfinder/roll/license/pwa green
-shipped: huckn1900.github.io/pocketroll-v2 @ a4a850e (BUILD/CACHE pocketroll-v65.4,
-        ui/mobile.css in sw.js SHELL; public verification passed incl. live 390x844 probe)

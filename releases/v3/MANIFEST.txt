@@ -1,5 +1,0 @@
-v3 — V2 Darkroom Language preview, BEFORE the reconstruction pass
-zip: pocketroll35-ui-preview-v3.zip (5.96 MB)
-inside: darkroom V2 app + v2-* evidence + docs + server/start/README
-rollback era: matches branch backup/v2-darkroom-pre-reconstruct @ 26bebbb
-shipped: huckn1900.github.io/pocketroll-v2 (pre-reconstruction state)

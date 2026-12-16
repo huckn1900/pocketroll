@@ -1,6 +1,0 @@
-v5 — V3 "The Analog Experience" first pass (independent presentation layer)
-zip: pocketroll35-ui-preview-v5.zip (14.60 MB)
-inside: v3 layer (ui/v3.css) + V3 screenshots + docs/v3-research-report.md
-        + docs/v3-design-system.md + V2 reconstruction package
-QA: 37/37 matrix; full regression green; BUILD/CACHE pocketroll-v3.0
-shipped: huckn1900.github.io/pocketroll-v3 (branch pocketroll-v3-preview)
