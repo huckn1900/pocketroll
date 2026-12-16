@@ -72,6 +72,13 @@ const evalIn = async (expression) => {
   const ro = r.result && r.result.result;
   return ro ? ro.value : null;
 };
+/* named clicks: a missing id reports its own name instead of a bare null-deref
+   (V38 settings rebuild changed the DOM under this suite once already) */
+const clickId = async (id) => {
+  const r = await evalIn(`(() => { const el = document.getElementById(${JSON.stringify(id)}); if (!el) return 'missing'; el.click(); return 'ok'; })()`);
+  if (r !== 'ok') throw new Error('clickId: #' + id + ' -> ' + r);
+  return r;
+};
 await send('Page.enable');
 await send('Runtime.enable');
 
@@ -83,10 +90,17 @@ const boot = async (wait = 9000) => {
   }
   await sleep(wait);
 };
-const openSettings = async () => { await evalIn(`document.getElementById('openBackroom').click()`); await sleep(400); await evalIn(`document.getElementById('brSettings').click()`); await sleep(600); };
+/* the settings entry differs per interface: the v4 island routes through BACKROOM →
+   brSettings, legacy's production head has #openSettings straight to the sheet */
+const openSettings = async () => {
+  const v4 = await evalIn(`!!document.getElementById('openBackroom')`);
+  if (v4) { await clickId('openBackroom'); await sleep(400); await clickId('brSettings'); }
+  else { await clickId('openSettings'); }
+  await sleep(600);
+};
 const enterCode = async (key) => {
   await evalIn(`(() => { const i = document.getElementById('proCode'); i.value = ${JSON.stringify(key)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-  await evalIn(`document.getElementById('verifyCode').click()`);
+  await clickId('verifyCode');
   await sleep(6000); // the live round trip: browser → Worker → Payhip → signed credential
 };
 const statusLine = () => evalIn(`document.getElementById('proStatus').textContent`);
