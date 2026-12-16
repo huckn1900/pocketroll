@@ -73,7 +73,7 @@ const geo = await ev(`(() => {
     plate: { x: r.x, y: r.y, w: r.width, h: r.height },
     cols: cs.gridTemplateColumns,
     num: { cx: nr.x + nr.width / 2, cy: nr.y + nr.height / 2, w: nr.width },
-    meta: { x: cr.x, h: cr.height, borderLeft: getComputedStyle(cm).borderLeftWidth, dividerH: cr.height / inner },
+    meta: { x: cr.x, right: cr.right, h: cr.height, borderLeft: getComputedStyle(cm).borderLeftWidth, dividerH: cr.height / inner },
     lines: kls.map(k => ({ x: k.x, y: k.y, w: k.width, h: k.height })),
     tabular: getComputedStyle(num).fontVariantNumeric,
     italic: getComputedStyle(num).fontStyle,
@@ -85,8 +85,9 @@ geo.groupCy = geo.lines && geo.lines.length === 2
   : null;
 check(geo && !geo.err, 'plate present', JSON.stringify(geo));
 if (geo && !geo.err) {
-  const half = geo.plate.w / 2;
-  check(Math.abs(geo.num.cx - (geo.plate.x + half / 2)) <= 4, 'numeral centred in left 50% zone', JSON.stringify([geo.num.cx, geo.plate.x + half / 2]));
+  const clusterL = Math.min(geo.num.cx - geo.num.w / 2, geo.meta.x);
+  const clusterR = Math.max(geo.num.cx + geo.num.w / 2, geo.meta.right);
+  check(Math.abs((clusterL + clusterR) / 2 - (geo.plate.x + geo.plate.w / 2)) <= 3, 'numeral + divider + label cluster centred in the plate (equal side margins)', JSON.stringify([(clusterL + clusterR) / 2, geo.plate.x + geo.plate.w / 2]));
   check(parseFloat(geo.meta.borderLeft) >= 1, 'thin divider present', geo.meta.borderLeft);
   check(Math.abs(geo.meta.dividerH - 0.65) <= 0.06, 'divider ≈65% of inner height', String(geo.meta.dividerH));
   check(geo.lines.length === 2, 'FRAMES LEFT is two lines', String(geo.lines.length));
@@ -94,8 +95,6 @@ if (geo && !geo.err) {
   check(geo.groupCy !== null && Math.abs(geo.groupCy - geo.num.cy) <= 4, 'numeral and label share one horizontal centre line', JSON.stringify([geo.num.cy, geo.groupCy]));
   check(/tabular/.test(geo.tabular || ''), 'numeral uses tabular figures', geo.tabular);
   check(geo.italic === 'italic', 'numeral slightly italic', geo.italic);
-  const [c1, c2] = (geo.cols || '').split(' ').map(parseFloat);
-  check(c1 && c2 && Math.abs(c1 - c2) <= 2, 'zones are 50/50', geo.cols);
 }
 await shoot('counter-zoom', { x: geo.plate.x - 8, y: geo.plate.y - 8, w: geo.plate.w + 16, h: geo.plate.h + 16 });
 

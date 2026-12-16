@@ -64,13 +64,14 @@ const MEASURE = `(async () => {
   if (rc) {
     const host = R(rc);
     const num = rc.querySelector('.num'); const nr = R(num);
+    const cmEl = rc.querySelector('.cmeta'); const cm = R(cmEl);
     const kls = [...rc.querySelectorAll('.k .kl')].map(R);
-    const cm = rc.querySelector('.cmeta');
-    out.retro = +((nr.x + nr.width / 2) - (host.left + host.width / 4)).toFixed(2);
+    const clusterCx = (Math.min(nr.x, cm.x) + Math.max(nr.x + nr.width, cm.x + cm.width)) / 2;
+    out.retro = +(clusterCx - (host.left + host.width / 2)).toFixed(2);
     out.retroY = kls.length === 2
       ? +(((Math.min(kls[0].y, kls[1].y) + Math.max(kls[0].y + kls[0].height, kls[1].y + kls[1].height)) / 2) - (nr.y + nr.height / 2)).toFixed(2)
       : 99;
-    out.retroD = kls.length === 2 && parseFloat(getComputedStyle(cm).borderLeftWidth) >= 1 ? 0 : 99;
+    out.retroD = kls.length === 2 && parseFloat(getComputedStyle(cmEl).borderLeftWidth) >= 1 ? 0 : 99;
   }
   return out;
 })()`;
@@ -113,7 +114,7 @@ for (const theme of ['day', 'night', 'retro']) {
     check(b && JSON.stringify(a.cols) === JSON.stringify(b.cols) && Math.max(...a.bounds.map((x, i) => Math.abs(x - b.bounds[i]))) <= 0.5,
       tag + ': column boundaries stable under content change', JSON.stringify([a && a.bounds, b && b.bounds]));
     check(a && a.nav.length >= 2 && a.nav.every(g => Math.abs(g) <= 2), tag + ': dock side entries centered', JSON.stringify(a && a.nav));
-    if (theme === 'retro') check(a && Math.abs(a.retro) <= 4 && Math.abs(a.retroY) <= 4 && a.retroD === 0, tag + ': retro counter follows the V38 plate law (numeral centred in left zone, label group on the same centre line, divider present)', JSON.stringify([a && a.retro, a && a.retroY, a && a.retroD]));
+    if (theme === 'retro') check(a && Math.abs(a.retro) <= 4 && Math.abs(a.retroY) <= 4 && a.retroD === 0, tag + ': retro counter cluster centred in the plate (numeral + divider + label group), label on the numeral centre line, divider present', JSON.stringify([a && a.retro, a && a.retroY, a && a.retroD]));
   }
 }
 proc.kill('SIGKILL');
