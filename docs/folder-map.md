@@ -32,9 +32,10 @@ This file supersedes the old single-file `scratch/pocketroll35-ui-preview-vN.zip
 
 `releases/vN/` = fresh source copy + `evidence/` screenshots + `MANIFEST.txt` (what changed,
 deployment state, rollback pointer) + `ROLLBACK-PLAN.md` + the zip `pocketroll35-…-vN.zip`.
-Never overwrite an old vN. Current line: v38 = V38 UI final refinement (v68: retro
-FRAMES LEFT plate rebuilt to the owner reference + settings exit as a real top nav bar);
-previous: v37 = V37 mobile structural repair (v67).
+Never overwrite an old vN. Current line: v38.2 = V38 final (v68.2: counter cluster centred
+as one unit + legacy portrait glass follows its feed + DONE brand pill); previous: v38.1 =
+v68.1 (legacy fit + first DONE cut), v38 = v68 (plate rebuild + settings nav bar);
+v37 = V37 mobile structural repair (v67).
 
 ## Git topology
 
