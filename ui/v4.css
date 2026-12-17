@@ -484,8 +484,43 @@ button.v4chip{pointer-events:auto;cursor:pointer}
 .mtoc{display:flex;flex-wrap:wrap;gap:6px;padding:2px 16px 12px}
 .mtoc button{min-height:32px;padding:0 10px;border:1px solid var(--v4-line);border-radius:8px;background:none;color:var(--v4-sub);font:500 10px/1 'PC Mono','IBM Plex Mono',monospace;letter-spacing:.1em;cursor:pointer}
 .mtoc button:active{background:var(--v4-line)}
-#camPreview .cpdraw{padding:14px 16px 6px}
-#camPreview .cpdraw svg{width:min(280px,72vw);height:auto}
+/* ── CAMERA PREVIEW (v39): the bag's answer for a body you cannot carry yet, built like a
+   spec sheet in the manual — pinned head, stage hero, fact chips, pull line, definition
+   grid, pinned foot with the offer. Only .cpbody scrolls. Tokens flip with the theme, so
+   night and retro get the same sheet in their own materials. ─────────────────────────── */
+#camPreview .cpsheet{display:flex;flex-direction:column;overflow:hidden;padding:0}
+#camPreview .cphead{display:flex;align-items:flex-start;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--hair)}
+#camPreview .cptitles{flex:1;min-width:0}
+#camPreview .cpkick{font:700 var(--fs-micro)/1 'PC Cond',ui-monospace,monospace;letter-spacing:.16em;color:var(--sub)}
+#camPreview .cpkick.pro{color:var(--red)}
+#camPreview .cphead h2{margin:7px 0 0;font:700 var(--fs-page)/1.15 'PC Cond',ui-monospace,monospace;letter-spacing:.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#camPreview .cphead .closebtn{flex:0 0 auto}
+#camPreview .cpbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 18px 22px}
+/* the stage: a paper light behind the body so the drawing sits on a surface like an object
+   under a lamp. A white glow reads on cream and on the night sheet alike; a cast shadow was
+   tried and removed — too far from the object it read as a misaligned bar. */
+#camPreview .cphero{position:relative;display:flex;justify-content:center;align-items:center;padding:26px 0 28px}
+#camPreview .cphero::before{content:'';position:absolute;inset:6px 2px 8px;border-radius:14px;
+  background:radial-gradient(115% 88% at 50% 40%, rgba(255,255,255,.42), rgba(255,255,255,0) 66%)}
+/* the drawing keeps the profile-derived geometry but gains presence: body stroke, heavier
+   line, and the gate legend in the sub tone so it reads as printed ink, not a ghost */
+#camPreview .cphero svg{position:relative;width:min(300px,76vw);height:auto;stroke:var(--sub);stroke-width:1.5}
+#camPreview .cphero svg text{fill:var(--sub)}
+#camPreview .cpchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+#camPreview .cpchip{font:700 var(--fs-micro)/1 'PC Cond',ui-monospace,monospace;letter-spacing:.1em;color:var(--sub);
+  border:1px solid var(--hair);border-radius:999px;padding:6px 11px;white-space:nowrap}
+#camPreview .cpvibe{margin:0 0 18px;padding:2px 0 2px 12px;border-left:2px solid var(--red);
+  font:400 var(--fs-body)/1.7 inherit;color:var(--sub)}
+#camPreview .cpspec{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px 12px;
+  border-top:1px solid var(--hair);padding-top:15px}
+#camPreview .cpspec .cpl{font:700 var(--fs-micro)/1.5 'PC Cond',ui-monospace,monospace;letter-spacing:.12em;color:var(--sub);padding-top:2px}
+#camPreview .cpspec .cpv2{font:400 var(--fs-meta)/1.55 inherit;color:var(--ink);min-width:0;overflow-wrap:break-word}
+#camPreview .cpfoot{border-top:1px solid var(--hair);padding:13px 18px calc(13px + env(safe-area-inset-bottom))}
+#camPreview .cpfoot .getpro{margin-top:0}
+#camPreview .cpfoot .prohint{margin-top:9px}
+/* while any sheet is open the page behind must not move: the sheet owns the viewport.
+   The document's scrollbox is the root element, so the lock lands there, not on body. */
+:root:has(.modal.open){overflow:hidden}
 .v4search{padding-top:2px}
 
 /* ── SETTINGS (v4.5.4): the editorial page — a solid title block, rectangular group

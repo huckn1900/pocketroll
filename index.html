@@ -1144,8 +1144,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
     width:auto;max-width:none;z-index:auto;flex:none;}
 }
 </style>
-<link rel="stylesheet" href="ui/v4.css?v=68.5">
-<link rel="stylesheet" href="ui/retro.css?v=68.5">
+<link rel="stylesheet" href="ui/v4.css?v=68.6">
+<link rel="stylesheet" href="ui/retro.css?v=68.6">
 </head>
 <body>
 
@@ -1479,20 +1479,29 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;m
   </div>
 </div>
 
-<!-- ── CAMERA PREVIEW page: the bag's answer for a body you cannot carry yet — the same
-     logic the film shelf uses: the body's own drawing, its spec sheet, what it is, and when
-     it is Pro, the price and the store, plainly. Opening it loads nothing. ── -->
+<!-- ── CAMERA PREVIEW page: the bag's answer for a body you cannot carry yet. Built like a
+     spec sheet in the manual: pinned head with the body's name, a stage hero for its drawing,
+     fact chips, the pull line, a definition grid, and a pinned foot carrying the offer. Only
+     .cpbody scrolls; the head and the foot never move. Opening it loads nothing. ── -->
 <div class="modal" id="camPreview">
-  <div class="sheet">
-    <button class="closebtn" data-close>✕</button>
-    <h2 id="cpTitle">camera</h2>
-    <div class="cpdraw" id="cpDraw"></div>
-    <div class="note" id="cpMeta"></div>
-    <div class="pvstory" id="cpVibe"></div>
-    <div class="spec on" id="cpSpec"></div>
-    <button class="getpro" id="cpBuy" style="display:none">UNLOCK PRO — US$4.99</button>
-    <button class="darkbtn" id="cpClose">CLOSE</button>
-    <div class="prohint" id="cpHint"></div>
+  <div class="sheet cpsheet">
+    <div class="cphead">
+      <div class="cptitles">
+        <div class="cpkick" id="cpKick">PRO BODY</div>
+        <h2 id="cpTitle">camera</h2>
+      </div>
+      <button class="closebtn" data-close aria-label="close camera preview">✕</button>
+    </div>
+    <div class="cpbody">
+      <div class="cphero" id="cpDraw"></div>
+      <div class="cpchips" id="cpChips"></div>
+      <p class="cpvibe" id="cpVibe"></p>
+      <div class="cpspec" id="cpSpec"></div>
+    </div>
+    <div class="cpfoot" id="cpFoot">
+      <button class="getpro" id="cpBuy" style="display:none">UNLOCK PRO — US$4.99</button>
+      <div class="prohint" id="cpHint"></div>
+    </div>
   </div>
 </div>
 

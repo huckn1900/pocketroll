@@ -2333,13 +2333,16 @@ function gateLine(c){
 /* The body's technical sheet, printed only when it is opened: one line per system, never a
    paragraph. The character line on the card comes from the profile's own vibe; the prose
    stays out of the collection view, which is what makes the bag scannable on a phone. */
-function specLines(c){
+function specRows(c){
   const rows = [['FOCUS', `${c.focus_system}${c.focus_mode ? ` · ${c.focus_mode}` : ''}`],
     ['EXPOSURE', c.exposure_system], ['FILM', gateLine(c)]];
   if (c.lens?.elements) rows.push(['LENS', `${lensLine(c)} · ${c.lens.elements}`]);
   if (c.features?.length) rows.push(['NOTES', c.features.join(' · ')]);
   if (c.price_usd) rows.push(['MARKET', String(c.price_usd)]);
-  return rows.map(([k, v]) => `<span>${k} · ${esc(v)}</span>`).join('');
+  return rows;
+}
+function specLines(c){
+  return specRows(c).map(([k, v]) => `<span>${k} · ${esc(v)}</span>`).join('');
 }
 function buildLists(){
   const cl = $('camList'); cl.innerHTML = '';
@@ -2661,19 +2664,25 @@ async function openFilmPreview(f){
    loads nothing; the camera in hand does not move. */
 function openCamPreview(c){
   const st = shelfState('cam', c);
+  const kick = $('cpKick');
+  kick.textContent = st === 'lock' ? 'PRO BODY · ONE-TIME CODE' : st === 'unlock' ? 'UNLOCKED IN THIS BUILD' : 'IN THE FREE SET';
+  kick.classList.toggle('pro', st === 'lock');
   $('cpTitle').textContent = `${c.brand} ${c.model}`;
   $('cpDraw').innerHTML = camSvg(c);
-  $('cpMeta').textContent = `${c.year} · ${lensLine(c)} · ${gateLine(c)} · ${c.focus_system}${c.focus_mode ? ` · ${c.focus_mode}` : ''} · ${st === 'lock' ? 'LOCKED · PRO BODY' : 'IN THE FREE SET'}`;
+  /* the run-on meta line of the old sheet becomes fact chips: one fact per pill, so a phone
+     reads year, gate, glass and focus without unpicking a sentence */
+  const chips = [c.year, gateLine(c), lensLine(c), `${c.focus_system}${c.focus_mode ? ' · ' + c.focus_mode : ''}`]
+    .filter(Boolean).map(t => `<span class="cpchip">${esc(String(t))}</span>`).join('');
+  $('cpChips').innerHTML = chips;
   $('cpVibe').textContent = c.vibe || '';
-  $('cpSpec').innerHTML = specLines(c);
-  const buy = $('cpBuy'), close = $('cpClose');
+  $('cpSpec').innerHTML = specRows(c).map(([k, v]) => `<span class="cpl">${k}</span><span class="cpv2">${esc(v)}</span>`).join('');
+  const buy = $('cpBuy');
   if (st === 'lock'){
-    buy.style.display = ''; close.style.display = 'none';
+    buy.style.display = '';
     buy.onclick = () => { window.open(PAYHIP_STORE_URL, '_blank', 'noopener'); };
     $('cpHint').textContent = 'this body unlocks with a one-time Pro code · US$4.99, no subscription · already bought? enter your code in ⚙ Settings';
   } else {
-    buy.style.display = 'none'; close.style.display = '';
-    close.onclick = () => $('camPreview').classList.remove('open');
+    buy.style.display = 'none';
     $('cpHint').textContent = st === 'unlock'
       ? 'test build: open here so the body can be tried · in the released web this body unlocks with a Pro code'
       : 'this body is in the free set · close this page and pick it from the bag';
@@ -2692,7 +2701,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v68.5';
+const BUILD = 'pocketroll-v68.6';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
