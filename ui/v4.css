@@ -66,7 +66,7 @@ button.v4chip{pointer-events:auto;cursor:pointer}
    The strip is a real cut of 35mm running vertically: sprocket rails on both edges, frames
    stacked, the cell the camera is holding under the rust hairline; it stretches to the
    band's height and scrolls inside itself for the frames below the fold. ── */
-.v4band{display:flex;gap:12px;flex:0 0 auto;min-height:0}
+.v4band{display:flex;gap:12px;flex:0 0 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 /* the instrument header: two EQUAL engraved halves — CAMERA left, FILM right — split by a
    hairline that sits in the gap between them. The tracks are minmax(0,1fr): a grid track's
    floor is min-content by default, so without the zero floor a long model name would widen
