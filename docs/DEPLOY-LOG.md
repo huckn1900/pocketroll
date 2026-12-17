@@ -3,6 +3,20 @@
 Release tree: branch `release/four-interface`, head `2dc578b`, marker `pocketroll-v66.0`.
 Production https://pocketroll35.pages.dev = untouched `pocketroll-v65.2` until Stage D.
 
+## Stage D — production promotion (v68.4, owner-confirmed)
+
+Owner said "确认走生产". `node scripts/deploy-cloudflare.mjs` promoted the v68.4 tree
+(commit 4034b1e product bytes; CSS links `?v=68.4`) to production; the script re-verified all
+31 SHELL entries + sw.js at 200 with non-DOCTYPE bodies and dropped 14 stale deployments.
+Post-deploy verification, all green: `verify-live https://pocketroll35.pages.dev
+pocketroll-v68.4` ALL GREEN (boot + marker); `/sw.js` CACHE = pocketroll-v68.4; `/app.js`
+BUILD = pocketroll-v68.4; root `/` index carries both `?v=68.4` stylesheet links; `ui/v4.css`
+and `ui/retro.css` served bytes equal the HEAD blobs (an apparent length mismatch during the
+check was a PowerShell codepage decoding artifact, not drift — the first-difference scan
+showed the live em-dash vs a mis-decoded look-alike at byte 17).
+Rollback if ever needed: redeploy `master@088f01c` (v65.2) with the same script; it
+re-verified self-consistent at freeze time and in the v38 window.
+
 ## Stage A — RC (local, complete)
 
 - Freeze: tags `pre-upgrade-production` (088f01c, = production master) and
