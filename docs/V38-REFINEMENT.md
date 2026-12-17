@@ -20,7 +20,10 @@ ui/retro.css, ui/v4.css, app.js BUILD line, sw.js CACHE line, and test files cha
   horizontally in the plate with equal side margins; numeral and group share one horizontal
   centre line (measured cluster-centre offset ≤3px, centre-line offset ≤4px at 390×844 and
   320×568);
-- divider: 1px champagne rule on `.cmeta`'s left edge, `height:65%`, vertically centred;
+- divider: 1px champagne rule on `.cmeta`'s left edge, `height:72%` (v68.3 fill pass; the
+  V38 brief's 65% was superseded by the owner's "fill the plate" instruction), vertically
+  centred; numeral face `clamp(36px,11vw,52px)` italic, label lines `clamp(12px,3.6vw,16px)`
+  so the cluster fills the plate instead of floating small inside it;
 - face: burnt-orange radial with an inset top shadow (recessed feel), champagne 1px
   hairline border inside a 2px dark outer outline (`box-shadow:0 0 0 2px #201810`);
 - ink: warm cream `#f6ecd7`;

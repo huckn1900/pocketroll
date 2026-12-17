@@ -89,7 +89,7 @@ if (geo && !geo.err) {
   const clusterR = Math.max(geo.num.cx + geo.num.w / 2, geo.meta.right);
   check(Math.abs((clusterL + clusterR) / 2 - (geo.plate.x + geo.plate.w / 2)) <= 3, 'numeral + divider + label cluster centred in the plate (equal side margins)', JSON.stringify([(clusterL + clusterR) / 2, geo.plate.x + geo.plate.w / 2]));
   check(parseFloat(geo.meta.borderLeft) >= 1, 'thin divider present', geo.meta.borderLeft);
-  check(Math.abs(geo.meta.dividerH - 0.65) <= 0.06, 'divider ≈65% of inner height', String(geo.meta.dividerH));
+  check(Math.abs(geo.meta.dividerH - 0.72) <= 0.06, 'divider ≈72% of inner height (v68.3 fill pass)', String(geo.meta.dividerH));
   check(geo.lines.length === 2, 'FRAMES LEFT is two lines', String(geo.lines.length));
   check(geo.lines.length === 2 && Math.abs(geo.lines[0].x - geo.lines[1].x) <= 1, 'label lines left-aligned', JSON.stringify(geo.lines));
   check(geo.groupCy !== null && Math.abs(geo.groupCy - geo.num.cy) <= 4, 'numeral and label share one horizontal centre line', JSON.stringify([geo.num.cy, geo.groupCy]));
