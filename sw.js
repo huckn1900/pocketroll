@@ -4,7 +4,7 @@
    Test pages and query-param URLs bypass the SW entirely.
    CACHE is bumped on every deploy; app.js compares it with its own BUILD and shows a
    RELOAD notice when the shipped build is older than this cache name. */
-const CACHE = 'pocketroll-v68.4'; // app.js compares BUILD with this; bump the two together when shipping a release users should reload for
+const CACHE = 'pocketroll-v68.5'; // app.js compares BUILD with this; bump the two together when shipping a release users should reload for
 const SHELL = ['./', 'index.html', 'app.js', 'ui/legacy.js', 'ui/v4.css', 'ui/retro.css', 'assets/retro-grain.webp',
   'storage/database.js', 'storage/journal.js', 'storage/current-roll.js', 'storage/archive.js', 'storage/backup.js',
   'film/roll-manager.js', 'film/development.js',
@@ -20,11 +20,15 @@ self.addEventListener('activate', e => {
   /* Only this app's own obsolete caches are swept, on any line: the v4 preview family and
      the test-line family both belong to this application on this origin. Other lines'
      caches (a worker may not delete what it does not own) are left alone; IndexedDB and
-     localStorage — the user's photographs — are never touched here. */
+     localStorage — the user's photographs — are never touched here.
+     No clients.claim(): claiming a controller mid-load is what made the first post-update
+     phone load feel slow — the new worker swept the cache while the page was still fetching,
+     so in-flight requests raced the sweep and fell back to network. With network-first code
+     plus ?v= stylesheet links the very same load already carries fresh bytes; the new worker
+     takes over cleanly on the next navigation instead of interrupting this one. */
   e.waitUntil(caches.keys()
     .then(keys => Promise.all(keys.filter(k => k !== CACHE &&
-      (k.indexOf('pocketroll-v4') === 0 || k.indexOf('pocketroll-test') === 0)).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+      (k.indexOf('pocketroll-v4') === 0 || k.indexOf('pocketroll-test') === 0)).map(k => caches.delete(k)))));
 });
 /* Only ok responses are cached (a 404 or a redirect must not become the offline answer),
    and a cache write that fails 閳?quota, opaque response, browser refusing it 閳?never breaks

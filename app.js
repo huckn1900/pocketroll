@@ -2692,7 +2692,7 @@ const MANUAL_EDITION = '05';
    shipped with, so a stale cached app says a newer one exists instead of quietly staying
    behind — the user reloads on purpose rather than serving old code forever. BUILD and
    CACHE must be equal in any shipped commit: bump the two together, never apart. */
-const BUILD = 'pocketroll-v68.4';
+const BUILD = 'pocketroll-v68.5';
 async function checkNewVersion(){
   try {
     const res = await fetch('sw.js?cb=' + Date.now(), { cache: 'no-store' }); // a query bypasses the SW
@@ -3169,4 +3169,21 @@ async function boot(){
 }
 window.FilmEngine = FilmEngine;
 window.CAMERA_CAST = CAMERA_CAST;
-if (document.getElementById('viewfinder')) boot();
+if (document.getElementById('viewfinder')) {
+  /* The leader screen must never freeze silently: however boot ends — feed, honest blocked,
+     or an unexpected throw on some browser's state — the page opens into the app with the
+     truth stated. The watchdog covers the one path no catch can see: a promise that never
+     settles (a sensor request some browser leaves pending), after which the leader says so
+     and steps aside instead of holding the phone hostage on "starting camera…". */
+  setTimeout(() => {
+    const b = $('bootScreen'), m = $('bootMsg');
+    if (!b || b.classList.contains('gone')) return;
+    if (m && m.textContent.trim() !== 'starting camera…') return; // boot is still speaking honestly
+    bootSay('camera not answering · SETTINGS → RETRY CAMERA', 'blocked');
+    bootHide();
+  }, 20000);
+  boot().catch(e => {
+    bootSay('startup failed · ' + (e && e.message ? e.message : String(e)) + ' · reload the page', 'blocked');
+    bootHide();
+  });
+}
